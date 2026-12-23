@@ -1,0 +1,34 @@
+# Hardware inventory — Lenovo E41-55 MTM 82FJ00A0IH
+
+## Independently confirmed hardware
+
+None yet. No manufacturer documents, device reports or photographs have been verified in this session.
+
+## User-reported configuration
+
+| Item | Reported configuration | Evidence register |
+|---|---|---|
+| Laptop | Lenovo E41-55; 82FJ00A0IH; India | E01 |
+| CPU | AMD Ryzen 3 3250U | E02 |
+| Memory | 8 GB DDR4 total | E03 |
+| Storage | 2.5-inch SATA HDD | E04 |
+
+These reports define the research target and must not be replaced with another E41-55 variant.
+
+## Unconfirmed inventory and compatibility
+
+- Memory: number of slots and installed modules, per-module size/model, speed, ranks, channel mode, maximum supported configuration.
+- HDD: manufacturer/model, capacity, rotational speed, height, SATA link characteristics.
+- Expansion: M.2 slot presence, supported device types, form factors and coexistence with the HDD.
+- Motherboard: FRU, revision, layout, processor package and component markings.
+- Electronics: power-management devices, MOSFETs, BIOS flash, embedded controller, passives, rail values and wiring.
+- Assemblies: battery model/capacity, charger rating, cooling assembly, display panel, wireless card, speakers, keyboard, touchpad and RTC/CMOS power implementation.
+
+## Minimum useful evidence from the owner
+
+1. Model-label photograph with serial number and other unnecessary identifiers redacted.
+2. System-information screenshot showing laptop model, processor and installed memory; redact username, machine name and identifiers.
+3. Memory-module information (for example CPU-Z SPD for each populated slot) and the storage device's model string. No software installation is required if equivalent reports already exist.
+4. Existing clear interior/board photographs, if available, including readable board identifiers and component labels. Do not open or power a disassembled laptop for this request.
+
+Official documents can establish platform capabilities; actual device reports and photographs are needed to establish the current installed configuration. Further requests should follow the evidence gaps rather than requiring unnecessary disassembly.
