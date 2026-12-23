@@ -1,4 +1,6 @@
-# Inside My Laptop — Current checkpoint 004
+# Inside My Laptop — Current checkpoint 005
+
+Current handoff: checkpoints/CHECKPOINT_005.md. Read it and the research folder, particularly OWNER_EVIDENCE_REQUEST.md and RECONCILIATION_AND_GAPS.md. Earlier sections below are historical.
 
 Read checkpoints/CHECKPOINT_004.md for the current complete handoff and continuation prompt. It records the newly verified Lenovo HMM and AMD specifications, exact-MTM uncertainty, and all remaining tasks. The sections below retain checkpoint 003 history.
 
