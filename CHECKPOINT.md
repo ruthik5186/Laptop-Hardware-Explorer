@@ -1,4 +1,6 @@
-# Inside My Laptop — Checkpoint 003
+# Inside My Laptop — Current checkpoint 004
+
+Read checkpoints/CHECKPOINT_004.md for the current complete handoff and continuation prompt. It records the newly verified Lenovo HMM and AMD specifications, exact-MTM uncertainty, and all remaining tasks. The sections below retain checkpoint 003 history.
 
 ## Latest progress
 

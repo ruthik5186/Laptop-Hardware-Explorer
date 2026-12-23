@@ -1,5 +1,7 @@
 # Phase 1 evidence register
 
+Latest verified additions: see MANUAL_AND_AMD.md for S02 (official 82FJ maintenance manual), S03 (AMD 3250U specifications), and claims H01–H05/A01–A06. See VERIFIED_PLATFORM_FINDINGS.md for S01/P01–P13. The original intake rows below retain their historical provenance; CPU specifications and platform service assemblies now have verified evidence, while exact installed hardware remains unconfirmed.
+
 Target: Lenovo E41-55, machine type 82FJ, MTM 82FJ00A0IH (India).
 Recorded: 2026-12-23 (workspace UTC clock).
 Status: initial register retained below; network access restored in the follow-up session. See VERIFIED_PLATFORM_FINDINGS.md for verified claims P01–P13 and source S01. The older access log records historical failures, not the current network state.

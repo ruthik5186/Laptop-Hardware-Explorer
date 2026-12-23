@@ -1,5 +1,7 @@
 # Hardware inventory — Lenovo E41-55 MTM 82FJ00A0IH
 
+Latest update: official HMM explicitly covers MT 82FJ and documents cooling, CMOS battery, WLAN and other service assemblies. AMD confirms the processor capabilities in MANUAL_AND_AMD.md. These do not identify the owner's installed FRUs. M.2 2280 appears in the HMM for selected models, but remains unverified for this MTM; PSREF lists 2242.
+
 ## Independently confirmed hardware
 
 No installed component has yet been independently confirmed for this individual laptop. Lenovo's official platform specification has now been verified: see VERIFIED_PLATFORM_FINDINGS.md for source S01 and claims P01–P13. Platform capabilities include two DDR4-2400 SO-DIMM slots, up to 32 GB tested memory, and simultaneous 2.5-inch SATA HDD/M.2 2242 PCIe SSD support. Actual module arrangement and drive identities remain unknown.
