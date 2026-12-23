@@ -1,4 +1,10 @@
-# Inside My Laptop — Checkpoint 002
+# Inside My Laptop — Checkpoint 003
+
+## Latest progress
+
+Unrestricted access was successfully applied to the current environment after the owner updated its published configuration. Lenovo E41-55 PSREF (July 13, 2023) was downloaded and read. research/VERIFIED_PLATFORM_FINDINGS.md records source S01, page citations and 13 verified platform claims. The evidence table and hardware inventory now distinguish this progress from their historical blocked intake.
+
+Exact MTM verification remains pending: the fetched SKU lookup HTML did not expose the requested configuration. HMM and official AMD documentation have not yet been retrieved. Phase 1 is in progress, not complete. Next: exact SKU/HMM/AMD investigation and owner device reports. No implementation started. The sections below retain Checkpoint 002 history; its network blocker has been resolved.
 
 Date: 2026-12-23 (workspace UTC clock).
 

@@ -2,7 +2,7 @@
 
 ## Independently confirmed hardware
 
-None yet. No manufacturer documents, device reports or photographs have been verified in this session.
+No installed component has yet been independently confirmed for this individual laptop. Lenovo's official platform specification has now been verified: see VERIFIED_PLATFORM_FINDINGS.md for source S01 and claims P01–P13. Platform capabilities include two DDR4-2400 SO-DIMM slots, up to 32 GB tested memory, and simultaneous 2.5-inch SATA HDD/M.2 2242 PCIe SSD support. Actual module arrangement and drive identities remain unknown.
 
 ## User-reported configuration
 

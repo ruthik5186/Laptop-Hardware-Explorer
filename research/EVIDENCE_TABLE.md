@@ -2,7 +2,7 @@
 
 Target: Lenovo E41-55, machine type 82FJ, MTM 82FJ00A0IH (India).
 Recorded: 2026-12-23 (workspace UTC clock).
-Status: initial research intake; external manufacturer verification blocked.
+Status: initial register retained below; network access restored in the follow-up session. See VERIFIED_PLATFORM_FINDINGS.md for verified claims P01–P13 and source S01. The older access log records historical failures, not the current network state.
 
 No claim below is independently manufacturer verified. User reports are retained as provenance, not promoted to an evidence category such as Exact SKU documented. Within the brief's classification scheme they remain Unknown / needs investigation until supported by suitable evidence.
 
