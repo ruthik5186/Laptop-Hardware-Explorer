@@ -1,5 +1,7 @@
 # Phase 1 evidence register
 
+Checkpoint 009: ARCHIVED_SOURCE_SEARCH.md records legacy AMD paths, empty Toshiba site-search results and an unavailable independent archive index. No new architecture or HDD claims verified; existing uncertainties remain.
+
 Checkpoint 008: OFFICIAL_CATALOG_SEARCH.md records official AMD catalog searches and Toshiba navigation checks. No usable new manuals/datasheets were found; no new hardware claims verified. Empty search results are not evidence of document nonexistence.
 
 Checkpoint 007: CPU_STORAGE_RESEARCH_STATUS.md consolidates existing S03 CPU capabilities and records failed official manual/datasheet retrievals. No new CPU microarchitecture or Toshiba specifications are promoted to verified status. D05 establishes the installed drive model only.

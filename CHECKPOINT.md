@@ -1,4 +1,6 @@
-# Inside My Laptop — Current checkpoint 008
+# Inside My Laptop — Current checkpoint 009
+
+Current handoff: checkpoints/CHECKPOINT_009.md and research/ARCHIVED_SOURCE_SEARCH.md. No new manufacturer architecture manual or Toshiba datasheet retrieved. Earlier sections are historical.
 
 Current handoff: checkpoints/CHECKPOINT_008.md and research/OFFICIAL_CATALOG_SEARCH.md. CPU architecture and Toshiba datasheet verification remain incomplete. Earlier checkpoint pointers below are history.
 
