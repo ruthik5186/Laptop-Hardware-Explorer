@@ -1,3 +1,5 @@
+> Historical checkpoint-001 sharing guide. Current repository handoff and file list are in [README.md](README.md) and [CHECKPOINT.md](CHECKPOINT.md). Statements below about only three files, an old ZIP or no repository publication describe the original session, not current status.
+
 # Sharing storage and continuing across accounts
 
 ## What has been saved

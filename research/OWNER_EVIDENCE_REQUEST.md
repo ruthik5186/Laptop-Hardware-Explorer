@@ -1,3 +1,5 @@
+> Historical research note/request. For current status use [HARDWARE_INVENTORY.md](HARDWARE_INVENTORY.md), [EVIDENCE_TABLE.md](EVIDENCE_TABLE.md) and [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md). Earlier 8 GB or missing-identity statements are superseded by checkpoint 006 observations; do not repeat already fulfilled evidence requests.
+
 # Laptop evidence needed — Phase 1
 
 Target: Lenovo E41-55 MTM 82FJ00A0IH. Start with items 1–3; no disassembly is needed.

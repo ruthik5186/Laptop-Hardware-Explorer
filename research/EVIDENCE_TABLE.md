@@ -1,50 +1,65 @@
-# Phase 1 evidence register
+# Current Phase 1 evidence register — Checkpoint 011
 
-Checkpoint 010: LINK_VERIFICATION_010.md logs additional unsuccessful candidate routes. No new manufacturer hardware claims verified. Existing evidence categories remain unchanged.
+Updated 2026-12-23 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
-Checkpoint 009: ARCHIVED_SOURCE_SEARCH.md records legacy AMD paths, empty Toshiba site-search results and an unavailable independent archive index. No new architecture or HDD claims verified; existing uncertainties remain.
+This register replaces the historical intake as the current index. [Checkpoint 010 register](history/EVIDENCE_TABLE_010.md) preserves earlier claims and access logs. Claim IDs are retained; D-series observations supersede the intake's 8 GB/unidentified-device statements. Source definitions are in [SOURCE_REGISTER.md](SOURCE_REGISTER.md).
 
-Checkpoint 008: OFFICIAL_CATALOG_SEARCH.md records official AMD catalog searches and Toshiba navigation checks. No usable new manuals/datasheets were found; no new hardware claims verified. Empty search results are not evidence of document nonexistence.
+## Classification rules
 
-Checkpoint 007: CPU_STORAGE_RESEARCH_STATUS.md consolidates existing S03 CPU capabilities and records failed official manual/datasheet retrievals. No new CPU microarchitecture or Toshiba specifications are promoted to verified status. D05 establishes the installed drive model only.
+Use Manufacturer verified, Exact SKU documented, Platform-level specification, Photograph verified, Engineering inference, or Unknown / needs investigation. Source authority and device applicability are separate: a protocol document verifies a general fact without verifying its use on this motherboard. Linux documentation is labelled **Platform-level specification (general software/protocol documentation)**, not manufacturer verification. Owner reports remain explicitly identified as provenance under Unknown / needs investigation until corroborated. No factory BOM row currently qualifies as Exact SKU documented.
 
-Checkpoint 006 superseding evidence: DEVICE_EVIDENCE_AND_BOOT.md records D01–D09 (owner screenshots/photos and report) and B01–B04 (official Microsoft PC boot documentation). Exact MTM is now photograph-corroborated; current RAM is 16 GB, superseding the brief's 8 GB assumption. Factory BOM, module identities and board wiring remain unresolved. Earlier intake rows below are historical and must not override these observations.
+## Current device evidence
 
-Checkpoint 005 additions: RECONCILIATION_AND_GAPS.md records exact-MTM lookup limitations and R01–R03 source conflicts/unknowns; OWNER_EVIDENCE_REQUEST.md specifies targeted device evidence. USB-C charging text in S02 p22 conflicts with S01 data-only specification and must not be used to assert charging support.
+| IDs | Current claim | Category | Source/location | Limits |
+|---|---|---|---|---|
+| D01 | Full MTM 82FJ00A0IH on device label | Photograph verified | U05, DEVICE_EVIDENCE_AND_BOOT.md | Factory BOM not retrieved |
+| D02 | Ryzen 3 3250U, 2 cores/4 logical processors | Photograph verified | U02, same file | Screenshot-reported identification |
+| D03–D04 | 16 GB RAM; 2/2 slots, SODIMM, displayed 2400 MHz; 13.9 GB usable/2.1 GB reserved | Photograph verified | U01/U02, same file | Module layout/channel mode and reservation cause unknown |
+| D05 | TOSHIBA MQ04ABF100 drive model | Photograph verified | U03, same file | Drive ratings not manufacturer verified |
+| D06 | UEFI; FECN18WW V1.03; EC 1.18; LNVNB161216 baseboard identifier | Photograph verified | U02, same file | Not physical chip or PCB/FRU identification |
+| D07 | ADLX45NCC3A, 45 W, 20 V/2.25 A adapter label | Photograph verified | U04, same file | Not measured power |
+| D08 | Cooling, RAM sockets, coin cell, battery, radio/antenna leads and drive bay visible | Photograph verified | U06, same file | Historical service photo; not current module-count proof |
+| D09 | Windows 10, no replacements reported | Unknown / needs investigation; owner-report provenance | Owner statement, same file | No independent OS/history verification |
 
-Latest verified additions: see MANUAL_AND_AMD.md for S02 (official 82FJ maintenance manual), S03 (AMD 3250U specifications), and claims H01–H05/A01–A06. See VERIFIED_PLATFORM_FINDINGS.md for S01/P01–P13. The original intake rows below retain their historical provenance; CPU specifications and platform service assemblies now have verified evidence, while exact installed hardware remains unconfirmed.
+U01–U06 originals were inspected in the earlier session only; checkpoint 011 carries forward recorded observations, not a new image inspection.
 
-Target: Lenovo E41-55, machine type 82FJ, MTM 82FJ00A0IH (India).
-Recorded: 2026-12-23 (workspace UTC clock).
-Status: initial register retained below; network access restored in the follow-up session. See VERIFIED_PLATFORM_FINDINGS.md for verified claims P01–P13 and source S01. The older access log records historical failures, not the current network state.
+## Existing manufacturer and boot research
 
-No claim below is independently manufacturer verified. User reports are retained as provenance, not promoted to an evidence category such as Exact SKU documented. Within the brief's classification scheme they remain Unknown / needs investigation until supported by suitable evidence.
+| IDs | Verified scope | Category | Source/location | Limits |
+|---|---|---|---|---|
+| P01–P02 | Processor offering and AMD SoC platform | Platform-level specification | S01 pp2–3; VERIFIED_PLATFORM_FINDINGS.md | Device identity comes from D02 |
+| P03 | Two DDR4-2400 SO-DIMM slots; dual-channel capable; up to 32 GB tested | Platform-level specification | S01 p3 | Active channel mode unknown |
+| P04–P06 | SATA HDD plus M.2 2242 PCIe SSD support and offered capacities | Platform-level specification | S01 p3 | Offerings are not installed parts or universal maxima |
+| P07–P11 | Audio, battery, adapters, display and network offerings | Platform-level specification | S01 pp3–5 | Actual variants mostly unidentified; adapter now D07 |
+| P12–P13 | Ports, data-only USB-C, internal + HDMI displays, stated HDMI 1080p60 limit | Platform-level specification | S01 pp2,5 | USB-C charging/video must not be added |
+| H01 | Maintenance manual covers machine type 82FJ | Manufacturer verified | S02 p23; MANUAL_AND_AMD.md | Not exact-SKU BOM |
+| H02–H05 | Service assemblies and selected-model storage procedures | Platform-level specification | S02 pp36–41,43–48 | Service illustration is not owner's board photo or schematic |
+| A01–A02 | Dali, cores/threads, clocks and cache totals | Manufacturer verified | S03 Specifications; MANUAL_AND_AMD.md | Cache internals/pipeline not established |
+| A03–A04 | TDP/cTDP, process, FP5 and Tjmax | Manufacturer verified | S03 Specifications | Not measured power or Lenovo firmware setting |
+| A05–A06 | DDR4-2400/two channels, PCIe 3.0, Radeon graphics/count/frequency | Manufacturer verified | S03 Connectivity / Graphics Capabilities | No channel-mode, lane-routing or shader-count inference |
+| B01–B04 | PC PreBoot, boot manager, OS loader, kernel and boot-start driver sequence | Manufacturer verified (OS documentation) | S04; DEVICE_EVIDENCE_AND_BOOT.md | General Windows PC behavior; no captured device trace |
 
-| ID | Claim / investigation | Evidence category | Current evidence and exact-SKU applicability | Source / section | Limitation | Next verification |
-|---|---|---|---|---|---|---|
-| E01 | Lenovo E41-55; 82FJ; 82FJ00A0IH; India | Unknown / needs investigation | User-supplied exact target | PROJECT_BRIEF.md §1 | No independently retrieved SKU record | Obtain exact-MTM PSREF entry and redacted model-label confirmation |
-| E02 | Installed AMD Ryzen 3 3250U | Unknown / needs investigation | User-supplied installed CPU | PROJECT_BRIEF.md §1 | No device report or manufacturer SKU verification | Match system CPU report to Lenovo SKU record; consult AMD specifications |
-| E03 | Installed 8 GB DDR4 | Unknown / needs investigation | User-supplied total/type | PROJECT_BRIEF.md §1 | Module count, capacity per module, rank, speed and channel mode unknown | Obtain memory/SPD report; verify platform slot arrangement |
-| E04 | Installed 2.5-inch SATA HDD | Unknown / needs investigation | User-supplied drive/interface | PROJECT_BRIEF.md §1 | Model, capacity, rotational speed and physical dimensions unverified | Obtain drive model and manufacturer datasheet |
-| E05 | CPU cores/threads, architecture, caches, graphics, memory controller and PCIe | Unknown / needs investigation | Research requested; no numerical specifications asserted | PROJECT_BRIEF.md §4A | AMD documentation not retrieved | Retrieve official Ryzen 3 3250U specifications and applicable architecture documentation |
-| E06 | RAM slots, maximum capacity and supported memory speeds | Unknown / needs investigation | Platform investigation pending | PROJECT_BRIEF.md §4B | Installed configuration cannot be inferred from platform compatibility | Compare PSREF/HMM with actual module information |
-| E07 | M.2 NVMe support and simultaneous HDD/SSD installation | Unknown / needs investigation | Compatibility question only | PROJECT_BRIEF.md §4C | No compatibility or connector claim established | Check exact applicable PSREF/HMM and board evidence |
-| E08 | Motherboard revision, FRU and physical layout | Unknown / needs investigation | No board images or identifiers supplied | CHECKPOINT.md, Target device | Generic board pictures cannot establish exact board identity | Obtain board identifier and existing clear photographs; match Lenovo parts documentation |
-| E09 | Power ICs, MOSFETs, capacitors, inductors, BIOS flash and embedded controller | Unknown / needs investigation | Required investigation only | PROJECT_BRIEF.md §4D | No chip markings or circuit evidence | Identify visible markings, then use manufacturer datasheets |
-| E10 | Voltage rails, electrical connections and startup sequence | Unknown / needs investigation | No verified device wiring | PROJECT_BRIEF.md §4F | Conceptual architecture is not a verified circuit | Seek applicable documentation; explicitly label later educational inferences |
-| E11 | Battery, charging circuit, cooling, display, Wi-Fi, speakers, keyboard, touchpad and CMOS battery | Unknown / needs investigation | Assemblies to investigate; specific implementations unconfirmed | PROJECT_BRIEF.md §4E | Presence of separately listed subassemblies and part numbers not established | Use applicable HMM, parts data, system reports and photographs |
+## New independent research
 
-## Source access log
+Explanations and applicability limits: [PROTOCOL_AND_POWER_FOUNDATIONS.md](PROTOCOL_AND_POWER_FOUNDATIONS.md).
 
-| Source lead | URL | Attempt/result | Revision/pages/applicability |
-|---|---|---|---|
-| Exact-MTM PSREF lookup candidate | https://psref.lenovo.com/Detail/Lenovo/Lenovo_E41_55?M=82FJ00A0IH | 2026-12-23: proxy CONNECT 403; repeated with escalated execution, same result | Candidate URL only; page existence and contents not verified; no retrieval date claimed |
-| Lenovo maintenance manual discovery | https://support.lenovo.com/ | Pending access; network grant refused | No manual title, revision or page verified |
-| Lenovo document download host | https://download.lenovo.com/ | Pending access; network grant refused | No PDF retrieved |
-| AMD processor documentation discovery | https://www.amd.com/ | Pending access; network grant refused | No product page retrieved |
+| ID | Claim | Category | Source/location | Exact-device limitation |
+|---|---|---|---|---|
+| N01 | I²C uses SDA/SCL; bidirectional modes use pull-ups/current sources and open-drain/open-collector signaling; documented SCL exception applies | Manufacturer verified (general protocol) | S05 §3.1.1 p8 | Board voltage, pull-ups, devices and speed unknown |
+| N02 | I²C has START/STOP, 8-bit bytes, ACK/NACK on ninth clock and address/RW phase | Manufacturer verified (general protocol) | S05 §§3.1.4–3.1.6 pp9–10; §3.1.10 p13 | No addresses or bus captures collected |
+| N03 | SPI supports clock, separate data lines and chip select; CPOL/CPHA define four modes | Platform-level specification (general protocol documentation) | S06 “What is SPI?” / clock modes | BIOS-flash bus, chip, voltage and mode unknown |
+| N04 | SMBus provides byte/word/block operations; supported transactions depend on adapter capability | Platform-level specification (general protocol documentation) | S07 introduction, Read Byte/Read Word/block operations | Not proof of battery/SPD wiring; shared wires alone do not prove electrical compatibility |
+| N05 | USB devices expose configurations/interfaces/endpoints; default endpoint supports control transfers | Manufacturer verified (OS documentation) | S08 introduction / “Single interface device” | No actual descriptor inventory or internal topology |
+| N06 | ACPI tables describe platform information to the OS; RSDP leads to RSDT/XSDT and description tables | Manufacturer verified (OS documentation) | S09 introduction, RSDP/RSDT | No laptop table dump; no ARM-specific implementation imported |
+| N07 | S3 retains system memory; S4 saves OS context in a hibernate file; available states depend on platform | Manufacturer verified (OS documentation) | S10 introduction and S3/S4 | S3/S4/Modern Standby support on this laptop not established |
+| N08 | Example buck stage contains switch, inductor, diode or synchronous switch, input/output capacitors | Manufacturer verified (general engineering) | S11 §1/Fig1-1 p2 | Not an identified laptop regulator/charging circuit |
+| N09 | Input capacitance supports switching input demand; output capacitance/ESR affect ripple/transient response | Manufacturer verified (general engineering) | S11 §§6–7 p5 | Board values, parts and compensation unknown |
+| N10 | libATA supports ATA host controllers/devices; high-level preparation follows DMA mapping and command issue activates the prepared command | Platform-level specification (Linux software example) | S12 Introduction / High-level taskfile hooks | Not Windows code, exact SATA controller identity or a captured HDD transaction |
+| N11 | Linux PCI discovery notifies a matching driver; initialization includes resources, DMA setup and interrupt handling | Platform-level specification (Linux software example) | S13 §1.1 | Not exact installed devices, PCIe lane allocation or physical protocol verification |
+| C01–C03 | Conceptual CPU/memory/storage, power-function and boot diagrams | Engineering inference | POWER_AND_DATA_FLOW.md; S01–S04/S09–S11 and D01–D09 | Functional teaching maps; no physical routes, rails or timing asserted |
 
-These URLs are research leads, not citations substantiating hardware claims. The environment permits package-manager domains but its published policy refused adding the four manufacturer hosts. No claim of absent or unavailable exact-SKU documentation can be made from this access failure.
+## Unresolved evidence, not claims
 
-## Evidence rules for continuation
+Exact factory BOM; RAM module identity/ranks/timings/channel mode; Toshiba ratings; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; SATA/PCIe detailed research; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
 
-Use Manufacturer verified, Exact SKU documented, Platform-level specification, Photograph verified, Engineering inference, or Unknown / needs investigation. Record claim-level URL, document revision/page or section, actual retrieval date, exact-SKU applicability and limitations. A platform specification does not prove an installed component; a factory SKU does not prove a machine has never been upgraded.
+R01 (USB-C inconsistency), R02 (M.2 2280 applicability) and R03 (capability versus active memory mode) remain open. R03's old 8 GB reference is superseded by D03; channel-mode uncertainty remains.

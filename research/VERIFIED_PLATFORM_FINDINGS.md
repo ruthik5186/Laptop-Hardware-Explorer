@@ -1,3 +1,5 @@
+> Historical research note/request. For current status use [HARDWARE_INVENTORY.md](HARDWARE_INVENTORY.md), [EVIDENCE_TABLE.md](EVIDENCE_TABLE.md) and [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md). Earlier 8 GB or missing-identity statements are superseded by checkpoint 006 observations; do not repeat already fulfilled evidence requests.
+
 # Phase 1 — verified platform findings
 
 Source S01: Lenovo E41-55 PSREF, revision July 13, 2023, retrieved December 23, 2026 (workspace clock).

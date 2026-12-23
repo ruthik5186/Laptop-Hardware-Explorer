@@ -1,3 +1,5 @@
+> Historical research note/request. For current status use [HARDWARE_INVENTORY.md](HARDWARE_INVENTORY.md), [EVIDENCE_TABLE.md](EVIDENCE_TABLE.md) and [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md). Earlier 8 GB or missing-identity statements are superseded by checkpoint 006 observations; do not repeat already fulfilled evidence requests.
+
 # Phase 1: maintenance manual and AMD verification
 
 Retrieved 2026-12-23 (workspace UTC). Exact target remains 82FJ00A0IH.

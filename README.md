@@ -1,0 +1,19 @@
+# Inside My Laptop
+
+Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Current observed RAM is **16 GB**; the original brief's 8 GB is superseded by recorded device evidence.
+
+**Phase 1 is in progress. No application implementation has begun.**
+
+## Current research
+
+- [Current checkpoint](CHECKPOINT.md)
+- [Hardware inventory](research/HARDWARE_INVENTORY.md): observations versus platform capabilities
+- [Evidence register](research/EVIDENCE_TABLE.md): current claims and limitations
+- [Phase 1 checklist](research/PHASE_1_CHECKLIST.md): completion criteria and remaining dependencies
+- [Protocol and power foundations](research/PROTOCOL_AND_POWER_FOUNDATIONS.md): new educational research
+- [Power and data flows](research/POWER_AND_DATA_FLOW.md): evidence-labelled conceptual diagrams
+- [Source register](research/SOURCE_REGISTER.md): citations and retrieval record
+
+[PROJECT_BRIEF.md](PROJECT_BRIEF.md) preserves original input, including the superseded RAM assumption. Earlier research notes and numbered checkpoints are historical; use the current inventory and evidence register to resolve conflicts. Raw personal images and identifiers are not included.
+
+The brief's phase sequence places application architecture in Phase 2 although its initial deliverables list also asks for it. Architecture, dependency rationale, folder design and the development roadmap remain outstanding design work; no phase-boundary change or implementation approval is claimed.

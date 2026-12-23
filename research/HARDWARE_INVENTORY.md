@@ -1,40 +1,45 @@
-# Hardware inventory — Lenovo E41-55 MTM 82FJ00A0IH
+# Current hardware inventory — Checkpoint 011
 
-## Current observed configuration — supersedes historical intake below
+Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-23 (workspace UTC clock).
 
-Owner photographs corroborate full MTM 82FJ00A0IH. Windows reports Ryzen 3 3250U, **16 GB RAM**, two slots used, SODIMM, speed displayed as 2400 MHz, Toshiba MQ04ABF100, and UEFI BIOS FECN18WW V1.03. Adapter label confirms 45 W, 20 V/2.25 A. Owner reports Windows 10 and no hardware replacements. See DEVICE_EVIDENCE_AND_BOOT.md for exact provenance and limits. Current module capacities/channel mode, drive datasheet details, board FRU/PCB revision and IC identities remain unresolved. Historic statements below saying no device evidence was supplied or 8 GB was installed are superseded.
+This is the current inventory. [Checkpoint 010 inventory](history/HARDWARE_INVENTORY_010.md) preserves historical intake. The original **8 GB** assumption is superseded by **16 GB** observed in the owner's screenshots. No upgrade history is inferred.
 
-Latest update: official HMM explicitly covers MT 82FJ and documents cooling, CMOS battery, WLAN and other service assemblies. AMD confirms the processor capabilities in MANUAL_AND_AMD.md. These do not identify the owner's installed FRUs. M.2 2280 appears in the HMM for selected models, but remains unverified for this MTM; PSREF lists 2242.
+## Installed-unit evidence
 
-## Independently confirmed hardware
+Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_AND_BOOT.md), D01–D09. Original images are not in the repository and were not independently reinspected in checkpoint 011. “Photograph verified” includes what a software screenshot displays; it is not an electrical measurement.
 
-No installed component has yet been independently confirmed for this individual laptop. Lenovo's official platform specification has now been verified: see VERIFIED_PLATFORM_FINDINGS.md for source S01 and claims P01–P13. Platform capabilities include two DDR4-2400 SO-DIMM slots, up to 32 GB tested memory, and simultaneous 2.5-inch SATA HDD/M.2 2242 PCIe SSD support. Actual module arrangement and drive identities remain unknown.
-
-## User-reported configuration
-
-| Item | Reported configuration | Evidence register |
+| Item | Current finding | Evidence and limit |
 |---|---|---|
-| Laptop | Lenovo E41-55; 82FJ00A0IH; India | E01 |
-| CPU | AMD Ryzen 3 3250U | E02 |
-| Memory | 8 GB DDR4 total | E03 |
-| Storage | 2.5-inch SATA HDD | E04 |
+| Identity | Lenovo E41-55, full MTM 82FJ00A0IH | D01, photograph verified label; exact factory BOM unknown |
+| CPU | Ryzen 3 3250U; OS reports 2 cores/4 logical processors | D02, photograph verified screenshot |
+| RAM | **16 GB**; Task Manager reports 2/2 slots, SODIMM, 2400 MHz | D03; per-module capacities, part numbers, ranks and active channel mode unknown; do not assume 2 × 8 GB |
+| Usable/reserved memory | 13.9 GB usable, 2.1 GB hardware reserved | D04; do not assign the entire reservation to graphics |
+| Drive | TOSHIBA MQ04ABF100 | D05; model identified, manufacturer capacity/RPM/interface/mechanics not verified |
+| Firmware | FECN18WW V1.03, 14 January 2021; UEFI mode; EC version 1.18 | D06; version does not identify physical EC or flash chip |
+| Baseboard software identifier | LNVNB161216 | D06; not a verified PCB revision or FRU |
+| Adapter | ADLX45NCC3A, 45 W, 20 V DC/2.25 A | D07, photograph verified label; not measured consumption |
+| Interior assemblies | Fan, copper heatpipe/heatsink, two SO-DIMM sockets, coin-cell assembly, battery, wireless card/antenna leads, drive bay | D08, historical interior photo; loose RAM module visible, so not current population proof |
+| OS and replacement history | Windows 10; owner reports no replacements | D09, owner report; not independently verified |
 
-These reports define the research target and must not be replaced with another E41-55 variant.
+## Manufacturer capabilities, not installed-part proof
 
-## Unconfirmed inventory and compatibility
+| Area | Documented baseline | Source / applicability |
+|---|---|---|
+| Processor | Dali; 2 cores/4 threads; 2.6 GHz base/up to 3.5 GHz boost; 192 KB L1, 1 MB L2, 4 MB L3 | S03/A01–A02; product-level facts, not pipeline/cache-partition documentation |
+| Processor power/package | 15 W default TDP, 12–25 W cTDP; 14 nm, FP5, 95°C Tjmax | S03/A03–A04; Lenovo setting, actual power and cooling performance unknown |
+| Memory | CPU: two DDR4 channels, up to 2400 MT/s. Platform: two SO-DIMM slots, up to 32 GB tested | S03/A05; S01 p3/P03; does not prove active dual-channel or absolute capacity ceiling |
+| Graphics / expansion | Radeon graphics, published graphics core count 3, 1200 MHz; PCIe 3.0 | S03/A05–A06; no shader count or board lane assignment inferred |
+| Storage compatibility | One 2.5-inch SATA HDD plus one M.2 2242 PCIe 3.0 x4 SSD | S01 p3/P04; does not prove SSD or mounting hardware present |
+| Audio / display / radio | ALC3287 platform codec; one/two 1.5 W speakers; HD/FHD 14-inch TN offerings; Wi-Fi 5/6 offerings | S01 pp3–5/P07/P10/P11; actual variants unknown |
+| Battery / adapters | 45 Wh battery offering; 45/65 W round-tip adapter offerings; stated Rapid Charge requires 65 W | S01 pp3–4/P08–P09; battery model/health unknown; owner's 45 W adapter does not establish that charging claim |
+| Ports | USB-C data only; USB-A, HDMI, RJ-45, audio and power offerings | S01 p5/P12; exact physical mapping not documented |
 
-- Memory: number of slots and installed modules, per-module size/model, speed, ranks, channel mode, maximum supported configuration.
-- HDD: manufacturer/model, capacity, rotational speed, height, SATA link characteristics.
-- Expansion: M.2 slot presence, supported device types, form factors and coexistence with the HDD.
-- Motherboard: FRU, revision, layout, processor package and component markings.
-- Electronics: power-management devices, MOSFETs, BIOS flash, embedded controller, passives, rail values and wiring.
-- Assemblies: battery model/capacity, charger rating, cooling assembly, display panel, wireless card, speakers, keyboard, touchpad and RTC/CMOS power implementation.
+## Open conflicts and limits
 
-## Minimum useful evidence from the owner
+- S02 HMM p22 has USB-C adapter-checking text, but S01 p5 specifies data-only USB-C. Do not assert charging or video output on USB-C.
+- S02 pp38–39 describes M.2 2280/2242 procedures for selected models; S01 lists 2242. Exact-MTM 2280 support remains unverified.
+- CPU channel capability and Task Manager slots-used do not prove active memory channel mode.
+- PCB revision/FRU, chip markings, charging controller, regulators, rail values, sequencing and physical bus routes remain unknown.
+- Current full-MTM identity is corroborated; manufacturer exact-SKU factory configuration is a separate open question.
 
-1. Model-label photograph with serial number and other unnecessary identifiers redacted.
-2. System-information screenshot showing laptop model, processor and installed memory; redact username, machine name and identifiers.
-3. Memory-module information (for example CPU-Z SPD for each populated slot) and the storage device's model string. No software installation is required if equivalent reports already exist.
-4. Existing clear interior/board photographs, if available, including readable board identifiers and component labels. Do not open or power a disassembled laptop for this request.
-
-Official documents can establish platform capabilities; actual device reports and photographs are needed to establish the current installed configuration. Further requests should follow the evidence gaps rather than requiring unnecessary disassembly.
+Source IDs resolve in [SOURCE_REGISTER.md](SOURCE_REGISTER.md). See the [checklist](PHASE_1_CHECKLIST.md) for next actions. Previously supplied identity, CPU, BIOS and charger evidence need not be requested again.
