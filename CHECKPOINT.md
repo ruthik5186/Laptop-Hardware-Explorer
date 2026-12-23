@@ -1,4 +1,6 @@
-# Inside My Laptop — Current checkpoint 006
+# Inside My Laptop — Current checkpoint 007
+
+Current continuation: checkpoints/CHECKPOINT_007.md and research/CPU_STORAGE_RESEARCH_STATUS.md. No new AMD architecture manual or Toshiba datasheet was verified this session. Earlier pointers below are historical.
 
 Current handoff: checkpoints/CHECKPOINT_006.md. Full MTM is photograph-corroborated; observed installed RAM is **16 GB**, superseding the original 8 GB report. Read research/DEVICE_EVIDENCE_AND_BOOT.md. All earlier checkpoint pointers and status below are historical.
 

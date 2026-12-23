@@ -1,5 +1,7 @@
 # Phase 1 evidence register
 
+Checkpoint 007: CPU_STORAGE_RESEARCH_STATUS.md consolidates existing S03 CPU capabilities and records failed official manual/datasheet retrievals. No new CPU microarchitecture or Toshiba specifications are promoted to verified status. D05 establishes the installed drive model only.
+
 Checkpoint 006 superseding evidence: DEVICE_EVIDENCE_AND_BOOT.md records D01–D09 (owner screenshots/photos and report) and B01–B04 (official Microsoft PC boot documentation). Exact MTM is now photograph-corroborated; current RAM is 16 GB, superseding the brief's 8 GB assumption. Factory BOM, module identities and board wiring remain unresolved. Earlier intake rows below are historical and must not override these observations.
 
 Checkpoint 005 additions: RECONCILIATION_AND_GAPS.md records exact-MTM lookup limitations and R01–R03 source conflicts/unknowns; OWNER_EVIDENCE_REQUEST.md specifies targeted device evidence. USB-C charging text in S02 p22 conflicts with S01 data-only specification and must not be used to assert charging support.
