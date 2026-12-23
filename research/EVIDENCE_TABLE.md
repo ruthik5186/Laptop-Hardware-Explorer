@@ -1,5 +1,7 @@
 # Phase 1 evidence register
 
+Checkpoint 006 superseding evidence: DEVICE_EVIDENCE_AND_BOOT.md records D01–D09 (owner screenshots/photos and report) and B01–B04 (official Microsoft PC boot documentation). Exact MTM is now photograph-corroborated; current RAM is 16 GB, superseding the brief's 8 GB assumption. Factory BOM, module identities and board wiring remain unresolved. Earlier intake rows below are historical and must not override these observations.
+
 Checkpoint 005 additions: RECONCILIATION_AND_GAPS.md records exact-MTM lookup limitations and R01–R03 source conflicts/unknowns; OWNER_EVIDENCE_REQUEST.md specifies targeted device evidence. USB-C charging text in S02 p22 conflicts with S01 data-only specification and must not be used to assert charging support.
 
 Latest verified additions: see MANUAL_AND_AMD.md for S02 (official 82FJ maintenance manual), S03 (AMD 3250U specifications), and claims H01–H05/A01–A06. See VERIFIED_PLATFORM_FINDINGS.md for S01/P01–P13. The original intake rows below retain their historical provenance; CPU specifications and platform service assemblies now have verified evidence, while exact installed hardware remains unconfirmed.

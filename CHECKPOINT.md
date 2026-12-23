@@ -1,4 +1,6 @@
-# Inside My Laptop — Current checkpoint 005
+# Inside My Laptop — Current checkpoint 006
+
+Current handoff: checkpoints/CHECKPOINT_006.md. Full MTM is photograph-corroborated; observed installed RAM is **16 GB**, superseding the original 8 GB report. Read research/DEVICE_EVIDENCE_AND_BOOT.md. All earlier checkpoint pointers and status below are historical.
 
 Current handoff: checkpoints/CHECKPOINT_005.md. Read it and the research folder, particularly OWNER_EVIDENCE_REQUEST.md and RECONCILIATION_AND_GAPS.md. Earlier sections below are historical.
 
