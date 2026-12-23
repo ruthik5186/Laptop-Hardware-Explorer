@@ -1,5 +1,7 @@
 # Phase 1 evidence register
 
+Checkpoint 010: LINK_VERIFICATION_010.md logs additional unsuccessful candidate routes. No new manufacturer hardware claims verified. Existing evidence categories remain unchanged.
+
 Checkpoint 009: ARCHIVED_SOURCE_SEARCH.md records legacy AMD paths, empty Toshiba site-search results and an unavailable independent archive index. No new architecture or HDD claims verified; existing uncertainties remain.
 
 Checkpoint 008: OFFICIAL_CATALOG_SEARCH.md records official AMD catalog searches and Toshiba navigation checks. No usable new manuals/datasheets were found; no new hardware claims verified. Empty search results are not evidence of document nonexistence.
