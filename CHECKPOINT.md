@@ -1,4 +1,6 @@
-# Inside My Laptop — Current checkpoint 007
+# Inside My Laptop — Current checkpoint 008
+
+Current handoff: checkpoints/CHECKPOINT_008.md and research/OFFICIAL_CATALOG_SEARCH.md. CPU architecture and Toshiba datasheet verification remain incomplete. Earlier checkpoint pointers below are history.
 
 Current continuation: checkpoints/CHECKPOINT_007.md and research/CPU_STORAGE_RESEARCH_STATUS.md. No new AMD architecture manual or Toshiba datasheet was verified this session. Earlier pointers below are historical.
 
