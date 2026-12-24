@@ -1,8 +1,8 @@
-# Source register — Checkpoint 015
+# Source register — Checkpoint 016
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
-**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
+**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. S47–S58 support the assembly guide. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
 ## Existing sources
 
@@ -144,3 +144,22 @@ Reviewed 2026-12-24 UTC. S11 was also reviewed in §§2–3 and 5 for inductor r
 | S46 | [System Management Bus Specification 3.2](https://www.smbus.org/specs/SMBus_3_2_20220112.pdf), 12 January 2022 | Fig. 3, §4.2.2 and table 2, pull-ups and clock-low timeout |
 
 S43–S45 illustrate distinct design choices. None identifies the E41-55 charger, pack electronics or firmware.
+
+## Checkpoint 016 sources
+
+Reviewed 2026-12-24 UTC. Rechecked S01 pp. 3–5 and S02 printed pp. 29, 39–41, 43–44 and 48–52. S02 p. 29 describes silicone grease. Pages 40–41 use CMOS and RTC for the same battery procedure. The following sources explain general mechanisms.
+
+| ID | Source | Scope |
+|---|---|---|
+| S47 | Intel [How to Apply Thermal Paste](https://www.intel.com/content/www/us/en/gaming/resources/how-to-apply-thermal-paste.html) | Microscopic contact gaps only. Desktop application instructions excluded |
+| S48 | Celsia [Heat Pipe Technology](https://www.celsiainc.com/technology/heat-pipe/) | Working fluid, wick and two-phase heat transfer to cooling fins |
+| S49 | Linux [PWM fan driver](https://docs.kernel.org/hwmon/pwm-fan.html) | Example control output and tachometer feedback |
+| S50 | Cisco [What Is Wi-Fi?](https://www.cisco.com/c/en/us/products/wireless/what-is-wifi.html) | Wireless access point and router roles |
+| S51 | Intel [Multiple-Input Multiple-Output](https://www.intel.com/content/www/us/en/support/articles/000005714/wireless/legacy-intel-wireless-products.html) | Multiple signal paths, streams and diversity. Legacy speed examples excluded |
+| S52 | Explain That Stuff [LCDs](https://www.explainthatstuff.com/lcdtv.html) | Liquid crystals, polarized light and colored pixels |
+| S53 | Texas Instruments [TLV320AIC3100](https://www.ti.com/product/TLV320AIC3100) | Audio DAC and speaker driver example only. Lenovo lists a different codec |
+| S54 | Explain That Stuff [Loudspeakers](https://www.explainthatstuff.com/loudspeakers.html) | Voice coil, magnet and diaphragm |
+| S55 | QMK [How a Keyboard Matrix Works](https://docs.qmk.fm/how_a_matrix_works) | Scanning rows and columns. No firmware attribution |
+| S56 | Espressif [Touch Sensor](https://docs.espressif.com/projects/esp-idf/en/v4.4.8/esp32/api-reference/peripherals/touch_pad.html) | Electrode and capacitance principle only |
+| S57 | Microsoft [Windows Precision Touchpad collection](https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/touchpad-windows-precision-touchpad-collection) | Contact ID, X and Y report fields. Certification unknown |
+| S58 | Linux [Real Time Clock drivers](https://docs.kernel.org/admin-guide/rtc.html) | Battery-backed wall clock concept. No OS driver attribution |

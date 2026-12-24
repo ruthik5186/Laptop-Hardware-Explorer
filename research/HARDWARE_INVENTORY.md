@@ -1,4 +1,4 @@
-# Current hardware inventory — Checkpoint 014
+# Current hardware inventory — Checkpoint 016
 
 Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-24 (workspace UTC clock).
 
@@ -32,7 +32,10 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 | Storage compatibility | One 2.5-inch SATA HDD plus one M.2 2242 PCIe 3.0 x4 SSD | S01 p3/P04; does not prove SSD or mounting hardware present |
 | Audio / display / radio | ALC3287 platform codec; one/two 1.5 W speakers; HD/FHD 14-inch TN offerings; Wi-Fi 5/6 offerings | S01 pp3–5/P07/P10/P11; actual variants unknown |
 | Battery / adapters | 45 Wh battery offering; 45/65 W round-tip adapter offerings; stated Rapid Charge requires 65 W | S01 pp3–4/P08–P09; battery model/health unknown; owner's 45 W adapter does not establish that charging claim |
+| Keyboard / touchpad | Six-row keyboard with multimedia Fn keys and no backlight. Two-button multi-touch pad, 52.3 × 92 mm | S01 p. 4, S02 pp. 48–49. Separate cables, exact controllers unknown |
 | Ports | USB-C data only; USB-A, HDMI, RJ-45, audio and power offerings | S01 p5/P12; exact physical mapping not documented |
+
+See the [assembly guide](ASSEMBLIES.md) for the cooling path, WLAN leads, display options, audio, input devices and CMOS/RTC battery.
 
 ## Open conflicts and limits
 

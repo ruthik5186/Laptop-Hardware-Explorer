@@ -1,4 +1,4 @@
-# Phase 1 research checklist — Checkpoint 015
+# Phase 1 research checklist — Checkpoint 016
 
 Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 remains **in progress**. Updated 2026-12-24 (workspace UTC clock).
 
@@ -42,6 +42,12 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] R5 explain USB enumeration, four transfer types and SMBus signaling and timeout rules (N21–N22, N27).
 - [x] R6 explain [board regulation, source selection, battery charging and pack protection](BOARD_POWER_AND_CHARGING.md) with example circuits and a conditional power budget (N23–N26, Q03).
 
+## Checkpoint 016 additions
+
+- [x] R6 connect the thermal interface, heatsink, heat pipe and fan to the earlier thermal model (J01–J03).
+- [x] R7 document [Wi-Fi, display, speakers, keyboard, touchpad and RTC battery](ASSEMBLIES.md) with per-part evidence limits (J04–J09).
+- [x] Cross-check §4E coverage with the [battery and charging lesson](BOARD_POWER_AND_CHARGING.md). General coverage is complete. Device identification remains open.
+
 ## Research status and remaining independent work
 
 | ID | Work and current state | Next action | Measurable completion criterion |
@@ -51,13 +57,13 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 | R3 | Model ratings and general HDD/SSD comparison complete | Track diagnostics under R8 and mounting uncertainty under R10 | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
 | R4 | General SATA, PCIe and NVMe paths complete | Keep device-specific controller and routing questions separate | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
 | R5 | General bus lessons complete | Preserve USB-C conflict under R10 and exact bus routing under D14 | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
-| R6 | General regulation, charging, protection and thermal principles covered | Connect heat flow to the cooling assembly and fan in R7. Keep actual parts and rails under D11–D14 | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
-| R7 | Battery and charger roles covered. Other assembly internals mostly open | Cover fan, heatsink, thermal interface, coin cell, WLAN, audio, display and input devices | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
+| R6 | General power, charging, protection and cooling lessons complete | Keep exact parts and rails under D11–D14 | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
+| R7 | All §4E assemblies covered at teaching level | Reconcile part identifiers under D11–D13 if evidence becomes available | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
 | R8 | Diagnostics/failure mechanisms not developed | Develop evidence-backed conceptual failure/diagnostic lessons consistent with documented hardware | Distinguish symptoms from confirmed fault causes; no unsupported component diagnosis, live-board instructions or claimed repair outcome |
 | R9 | Exact factory configuration unresolved | Seek public exact-MTM manufacturer record or relevant parts catalog | Either a verified exact-MTM record with citation, or a documented unavailable-BOM limitation submitted for owner acceptance |
 | R10 | Source inconsistencies unresolved | Retain USB-C and M.2 conflicts; pursue exact applicability when a suitable official source is available | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
 
-The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a candidate reference pending revision confirmation. DDR4 general operation can now be taught with an explicit example-chip boundary. Assembly research, diagnostics and the evidence review remain open.
+The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a candidate reference pending revision confirmation. DDR4 general operation can now be taught with an explicit example-chip boundary. Diagnostics, exact part identification and the evidence review remain open.
 
 ## Installed-unit findings dependent on more evidence
 
@@ -103,4 +109,4 @@ Application module boundaries, TypeScript/evidence schema, 3D fidelity, performa
 
 ## Recommended next independent work
 
-Prioritize the remaining R7 assemblies, including cooling details shared with R6. Then develop symptom-based diagnostics (R8), review exact-MTM documentation and conflicts (R9–R10), and consolidate the report for review. Revisit R1 if direct CPU revision evidence emerges. Device-specific gaps remain listed above.
+Develop symptom-based diagnostics (R8), then review exact-MTM documentation and conflicts (R9–R10). Consolidate the report with the remaining device-specific limits and revisit R1 if direct CPU revision evidence emerges.

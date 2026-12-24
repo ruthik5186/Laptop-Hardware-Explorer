@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 015
+# Current Phase 1 evidence register — Checkpoint 016
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -132,3 +132,19 @@ See [DDR4](DDR4_FOUNDATIONS.md) and [storage paths](STORAGE_PATHS.md).
 | Q03 | 45 W input less example loads and losses leaves 12 W or 2 W | Engineering inference | D07 and N23 | Only the adapter rating is observed |
 
 See [PCIe, NVMe and USB](PCIE_NVME_USB.md) and [board power and charging](BOARD_POWER_AND_CHARGING.md).
+
+## Checkpoint 016 findings
+
+[J01–J09](ASSEMBLIES.md) combine general teaching examples with the specific evidence below. D08 refers to a historical photo transcription. The general sources do not identify installed parts.
+
+| ID | Assembly and scope | Evidence | Unresolved |
+|---|---|---|---|
+| J01 | Lenovo describes silicone grease filling contact gaps | S02 p. 29, S47 | Material in use and condition |
+| J02 | Observed heatsink and pipe, generic two-phase cycle | D08, S02 pp. 39–40, S48 | Fluid, wick and thermal performance |
+| J03 | Observed fan, documented connector, example speed feedback | D08, S02 p. 40, S24, S49 | Pinout, speed and control policy |
+| J04 | Observed WLAN assembly, main/auxiliary connections and platform radio options | D08, S01 p. 5, S02 pp. 43, 52, S50–S51 | Card identity and active streams |
+| J05 | HD/FHD TN options, LCD cable, pixel operation | S01 p. 4, S02 pp. 48, 50–52, S52 | Installed panel and link |
+| J06 | Single or stereo options, example conversion and speaker motion | S01 p. 3, S02 pp. 43–44, S53–S54 | Count, amplifier and driver construction |
+| J07 | Six-row unlit keyboard, separate cable, example matrix | S01 p. 4, S02 pp. 48–49, S55 | Electrical matrix and controller |
+| J08 | Two-button multi-touch pad, example sensing and contact reporting | S01 p. 4, S02 pp. 48–49, S56–S57 | Sensor, interface and certification |
+| J09 | Observed coin cell, CMOS/RTC naming and backup role | D08, S02 pp. 40–41, S58 | Cell specification and condition |

@@ -13,6 +13,7 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Current o
 - [Protocol and power foundations](research/PROTOCOL_AND_POWER_FOUNDATIONS.md): new educational research
 - [PCIe transactions, NVMe queues and USB transfers](research/PCIE_NVME_USB.md)
 - [Motherboard power and charging](research/BOARD_POWER_AND_CHARGING.md)
+- [Cooling, Wi-Fi, display, speakers, input devices and RTC battery](research/ASSEMBLIES.md)
 - [Power and data flows](research/POWER_AND_DATA_FLOW.md): evidence-labelled conceptual diagrams
 - [Source register](research/SOURCE_REGISTER.md): citations and retrieval record
 - [Toshiba MQ04ABF100](research/TOSHIBA_MQ04ABF100.md): verified model specifications
