@@ -6,7 +6,8 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 ## Current research
 
-- [Priority hardware checks for the actual laptop](research/DEVICE_CHECK.md)
+- [Windows hardware results](research/DEVICE_RESULTS.md)
+- [Read-only check procedure](research/DEVICE_CHECK.md)
 - [Current checkpoint](CHECKPOINT.md)
 - [Motherboard and firmware review](research/MOTHERBOARD_AND_FIRMWARE.md)
 - [Exact sales configuration and specification conflicts](research/FACTORY_AND_CONFLICTS.md)

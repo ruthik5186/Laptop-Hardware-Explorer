@@ -40,9 +40,11 @@ The manual predates the overview. S15 explicitly states drive-managed SMR; the a
 
 **Lifetime — limitation:** S15 gives an MTTF of 600,000 hours but explicitly states that it is a population statistic, not a guarantee or prediction of an individual drive's life. No remaining-life estimate or failure diagnosis follows from it.
 
+[U07](DEVICE_RESULTS.md) reports JU0A2E and a SATA HDD marked Healthy by Windows. The provider size difference is consistent with geometry rounding.
+
 ## What remains unknown
 
-- Actual SMART attributes, health, power-on hours, temperature, firmware, link negotiation and measured performance.
+- Actual SMART attributes, detailed condition, power-on hours, temperature, link negotiation and measured performance.
 - Platter/head count and detailed actuator/servo construction; do not infer these from a generic product illustration. Toshiba warns that the image may be a design model.
 - Actual partitions, free space and filesystem behavior.
 - Exact motherboard SATA routing and power regulation.

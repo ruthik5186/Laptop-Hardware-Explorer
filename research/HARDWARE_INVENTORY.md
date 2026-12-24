@@ -1,4 +1,4 @@
-# Current hardware inventory — Checkpoint 019
+# Current hardware inventory — Checkpoint 020
 
 Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-24 (workspace UTC clock).
 
@@ -6,17 +6,19 @@ This is the current inventory. [Checkpoint 010 inventory](history/HARDWARE_INVEN
 
 ## Installed-unit evidence
 
+[Owner-supplied Windows results U07](DEVICE_RESULTS.md) add Realtek 8822CE 802.11ac PCI-E, active display CMN14D6 and battery name LNV-5B10. Both battery capacity fields are blank.
+
 Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_AND_BOOT.md), D01–D09. Original images are not in the repository and were not independently reinspected in checkpoint 011. “Photograph verified” includes what a software screenshot displays; it is not an electrical measurement.
 
 | Item | Current finding | Evidence and limit |
 |---|---|---|
 | Identity | Lenovo E41-55, full MTM 82FJ00A0IH | D01, photograph verified label; S59 confirms sales configuration, no serial-level parts list |
-| CPU | Ryzen 3 3250U; OS reports 2 cores/4 logical processors | D02, photograph verified screenshot |
-| RAM | **16 GB**; Task Manager reports 2/2 slots, SODIMM, 2400 MHz | D03; per-module capacities, part numbers, ranks and active channel mode unknown; do not assume 2 × 8 GB |
+| CPU | Ryzen 3 3250U; OS reports 2 cores/4 logical processors | D02 and U07, Family 17h Model 18h stepping 1 |
+| RAM | **16 GB**; Task Manager reports 2/2 slots, SODIMM, 2400 MHz | D03 and U07, 2 × 8 GiB Samsung M471A1K43EB1-CWE, one rank reported each. Channel mode unknown |
 | Usable/reserved memory | 13.9 GB usable, 2.1 GB hardware reserved | D04; do not assign the entire reservation to graphics |
-| Drive | TOSHIBA MQ04ABF100 | D05 identifies installed model; S14–S16 now verify 1 TB, 5400 rpm, 128 MiB, SATA up to 6 Gbit/s, 512e, SMR and 7 mm model ratings; S16 pp. 9–12 confirms 5 V drive supply and queued ATA commands. Actual health/link speed unmeasured |
+| Drive | TOSHIBA MQ04ABF100 | D05 identifies installed model; S14–S16 now verify 1 TB, 5400 rpm, 128 MiB, SATA up to 6 Gbit/s, 512e, SMR and 7 mm model ratings; S16 pp. 9–12 confirms 5 V drive supply and queued ATA commands. U07 reports JU0A2E and SATA HDD Healthy. Link speed unknown |
 | Firmware | FECN18WW V1.03, 14 January 2021; UEFI mode; EC version 1.18 | D06; version does not identify physical EC or flash chip |
-| Baseboard software identifier | LNVNB161216 | D06; not a verified PCB revision or FRU |
+| Baseboard software identifier | LNVNB161216, Version No DPK (U07) | D06; not a verified PCB revision or FRU |
 | Adapter | ADLX45NCC3A, 45 W, 20 V DC/2.25 A | D07, photograph verified label; not measured consumption |
 | Interior assemblies | Fan, copper heatpipe/heatsink, two SO-DIMM sockets, coin-cell assembly, battery, wireless card/antenna leads, drive bay | D08, historical interior photo; loose RAM module visible, so not current population proof |
 | OS and replacement history | Windows 10; owner reports no replacements | D09, owner report; not independently verified |
@@ -34,7 +36,7 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 | Memory | CPU: two DDR4 channels, up to 2400 MT/s. Platform: two SO-DIMM slots, up to 32 GB tested | S03/A05; S01 p3/P03; does not prove active dual-channel or absolute capacity ceiling |
 | Graphics / expansion | Radeon graphics, published graphics core count 3, 1200 MHz; PCIe 3.0 | S03/A05–A06; no shader count or board lane assignment inferred |
 | Storage compatibility | One 2.5-inch SATA HDD plus one M.2 2242 PCIe 3.0 x4 SSD | S01 p3/P04; does not prove SSD or mounting hardware present |
-| Audio / display / radio | ALC3287 platform codec; one/two 1.5 W speakers; HD/FHD 14-inch TN offerings; Wi-Fi 5/6 offerings | S01 pp3–5/P07/P10/P11; actual variants unknown |
+| Audio / display / radio | ALC3287 platform codec; one/two 1.5 W speakers; HD/FHD 14-inch TN offerings; Wi-Fi 5/6 offerings | S01 pp3–5/P07/P10/P11; see U07 for current radio and monitor IDs |
 | Battery / adapters | 45 Wh battery offering; 45/65 W round-tip adapter offerings; stated Rapid Charge requires 65 W | S01 pp3–4/P08–P09; battery model/health unknown; owner's 45 W adapter does not establish that charging claim |
 | Keyboard / touchpad | Six-row keyboard with multimedia Fn keys and no backlight. Two-button multi-touch pad, 52.3 × 92 mm | S01 p. 4, S02 pp. 48–49. Separate cables, exact controllers unknown |
 | Ports | USB-C data only; USB-A, HDMI, RJ-45, audio and power offerings | S01 p5/P12; exact physical mapping not documented |
@@ -57,4 +59,4 @@ Source IDs resolve in [SOURCE_REGISTER.md](SOURCE_REGISTER.md). See the [checkli
 
 - [Toshiba model specifications](TOSHIBA_MQ04ABF100.md): manufacturer documentation gap resolved for listed ratings; internal platter/head layout and actual condition remain unknown.
 - [DDR4 foundations](DDR4_FOUNDATIONS.md): example-chip banks, commands, refresh and timing; no installed-module identity inferred.
-- [CPU baseline](CPU_ARCHITECTURE_BASELINE.md): general execution/ISA lesson and Zen-generation applicability caution; see the [Model 20h comparison](RYZEN_3250U_ARCHITECTURE.md) and the checkpoint 019 correction. Comparable systems report 18h. Device stepping remains unknown.
+- [CPU baseline](CPU_ARCHITECTURE_BASELINE.md): general execution/ISA lesson and Zen-generation applicability caution; see the [Model 20h comparison](RYZEN_3250U_ARCHITECTURE.md) and the checkpoint 019 correction. Comparable systems report 18h. U07 confirms the reported 18h signature, stepping 1.

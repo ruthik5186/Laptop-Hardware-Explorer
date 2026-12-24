@@ -1,10 +1,10 @@
-# Inside My Laptop — Current checkpoint 019
+# Inside My Laptop — Current checkpoint 020
 
-[Checkpoint 019](checkpoints/CHECKPOINT_019.md) · 2026-12-24 UTC · **Phase 1 ready for owner review**
+[Checkpoint 020](checkpoints/CHECKPOINT_020.md) · 2026-12-24 UTC · **Phase 1 ready for owner review**
 
 Start with the [consolidated research report](research/PHASE_1_REPORT.md) and [unresolved hardware details](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision). The [motherboard and firmware review](research/MOTHERBOARD_AND_FIRMWARE.md) explains what can be shown at the functional level and where board-specific evidence ends.
 
-Checkpoint 019 corrects the [CPU comparison](research/RYZEN_3250U_ARCHITECTURE.md). Comparable 82FJ records report Model 18h. The [Windows check](research/DEVICE_CHECK.md) prioritizes this unit’s CPU signature and RAM layout.
+The [Windows hardware results](research/DEVICE_RESULTS.md) confirm the reported Model 18h stepping 1 signature, 2 × 8 GiB Samsung RAM, Realtek 8822CE, CMN14D6 monitor ID and Toshiba firmware JU0A2E. Active memory channel mode and battery capacity remain open.
 
 For Lenovo E41-55 **82FJ00A0IH**, retain **16 GB observed** and **Windows 10 owner-reported** separately from Lenovo's **1 × 8 GB and FreeDOS** sales configuration. Owner acceptance of the research limits remains pending.
 

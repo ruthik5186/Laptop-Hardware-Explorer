@@ -4,13 +4,13 @@
 
 ## C01: processor, memory and storage roles
 
-Sources: S01 pp2–3/P02–P04; S03/A01–A06; D02–D05. Layout below is conceptual. The identified HDD model is D05; SATA is the platform interface, and its manufacturer model-specific ratings are now verified in S14–S16 (checkpoint 012).
+Sources: S01 pp2–3/P02–P04; S03/A01–A06; D02–D05 and [U07](DEVICE_RESULTS.md). Layout below is conceptual. The identified HDD model is D05; SATA is the platform interface, and its manufacturer model-specific ratings are now verified in S14–S16 (checkpoint 012).
 
 ```mermaid
 flowchart LR
     CPU["CPU: 2 cores / 4 threads"] <--> CACHE["Cache totals: L1 192 KB / L2 1 MB / L3 4 MB"]
     CACHE <--> MEM["DDR4 memory-controller capability"]
-    MEM <--> RAM["Observed RAM: 16 GB; module/channel mode unknown"]
+    MEM <--> RAM["Observed RAM: 2 × 8 GiB, channel mode unknown"]
     CPU <--> IO["Platform I/O functions: internal topology unknown"]
     IO -.->|"SATA platform path; routing unknown"| HDD["Observed drive: MQ04ABF100"]
     IO -.->|"PCIe platform capability"| SLOT["M.2 2242 SSD support; installation not established"]
@@ -47,7 +47,7 @@ Actual firmware internals, BCD entries, partition map, enabled devices and stage
 
 ## Evidence required for greater fidelity
 
-- The [CPU comparison](RYZEN_3250U_ARCHITECTURE.md) gives a candidate model. Confirm the revision before assigning its internal layout to the laptop.
+- The [CPU comparison](RYZEN_3250U_ARCHITECTURE.md) gives a candidate model. U07 reports Model 18h, so keep Model 20h internals separate.
 - RAM SPD/channel information before drawing populated channels or claiming per-channel bandwidth.
 - Use the now-verified HDD model ratings S14–S16; follow the [SATA read example](STORAGE_PATHS.md) for command and data flow. The [PCIe and NVMe walkthrough](PCIE_NVME_USB.md) covers a possible expansion path. Physical routing remains unknown.
 - Correct PCB/FRU and chip identities plus reliable circuit documentation before adding rail names, enable order, bus addresses or PCB trace highlights.

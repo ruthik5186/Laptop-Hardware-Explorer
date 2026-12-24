@@ -1,6 +1,6 @@
 # DDR4 organization, commands and timing — Checkpoint 014
 
-Initial sources retrieved 2026-12-23, expanded 2026-12-24 (workspace UTC). This is a general DDR4 lesson anchored in a public manufacturer-linked example datasheet. It does **not** identify the laptop's memory chips or modules.
+Initial sources retrieved 2026-12-23, expanded 2026-12-24 (workspace UTC). This is a general DDR4 lesson anchored in a public manufacturer-linked example datasheet. It uses example chips. Installed module data is covered below.
 
 ## Sources and applicability
 
@@ -12,7 +12,7 @@ S01/S03 already establish this laptop platform's DDR4-2400 capability; D03 estab
 
 **M01 — Manufacturer verified, example chips:** S17 pp1–2/Table 2 gives the x8 part four bank groups of four banks (16 total), and the x16 part two groups of four banks (8 total). Both are 8 Gb devices with different I/O widths. Row and column addressing choose locations within a bank. The x8/x16 notation describes per-chip data width, not module capacity or number of CPU channels.
 
-This also shows why a generic DDR4 marketing statement about 16 banks cannot be applied to every DDR4 device. The laptop's actual chip organization, module ranks and channel population remain unknown. Two populated sockets reported by firmware do not establish those details.
+This also shows why a generic DDR4 marketing statement about 16 banks cannot be applied to every DDR4 device. U07 reports one rank per module. The active channel mode remains unknown. Two populated sockets reported by firmware do not establish those details.
 
 ## Double data rate and bursts
 
@@ -72,6 +72,6 @@ Both Kingston examples below are non-ECC 260-pin DDR4-2400 SO-DIMMs with 1G × 8
 
 For either example, eight devices × 8 bits = 64 bits per transfer. With a full eight-transfer burst, that is 8 × 64 / 8 = **64 bytes**. Adding the second rank doubles capacity here while keeping the same 64-bit path. The two-channel peak calculated above requires two independent channels.
 
-Both datasheets specify a programmed SPD timing profile of 17-17-17 at 1.2 V for DDR4-2400. SPD describes module capabilities. Selected operating timings and channel mode require runtime evidence. The laptop's 16 GB total and two reported occupied slots (D03) leave the capacity split, device widths, ranks, part numbers and active channel mode unresolved. Neither example identifies an installed part.
+Both datasheets specify a programmed SPD timing profile of 17-17-17 at 1.2 V for DDR4-2400. SPD describes module capabilities. Selected operating timings and channel mode require runtime evidence. [U07](DEVICE_RESULTS.md) reports two Samsung M471A1K43EB1-CWE modules of 8 GiB each, Attributes 1 and configured speed 2400. S82 lists 1Rx8 DDR4-3200 for that part. The configured rate and module rating serve different purposes. Neither example identifies an installed part.
 
 See the [source register](SOURCE_REGISTER.md) and [device evidence requirements](PHASE_1_CHECKLIST.md) D10.

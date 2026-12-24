@@ -1,4 +1,4 @@
-# Phase 1 research checklist — Checkpoint 019
+# Phase 1 research checklist — Checkpoint 020
 
 Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 is **ready for owner review**. Updated 2026-12-24 (workspace UTC clock).
 
@@ -63,14 +63,19 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 ## Checkpoint 019 additions
 
 - [x] Reassess CPU applicability using ten comparable reports (X08–X09). Keep S21 as a comparison only.
-- [x] Prioritize D16 and D10 in the [read-only Windows check](DEVICE_CHECK.md). Local results have not been received.
+- [x] Prioritize D16 and D10 in the [read-only Windows check](DEVICE_CHECK.md). Results recorded in 020.
+
+## Checkpoint 020 additions
+
+- [x] Reconcile [Windows results U07](DEVICE_RESULTS.md) with the prior observations. D16 reports 17h/18h stepping 1. D10 reports two Samsung 8 GiB modules, rank field 1 each.
+- [x] Record board, Wi-Fi, monitor and battery identifiers plus drive firmware and storage status. Keep blank capacities and unreported settings open.
 
 ## Research status and remaining evidence
 
 | ID | Work and current state | Next action | Measurable completion criterion |
 |---|---|---|---|
-| R1 | Comparable 82FJ reports show Model 18h. Cache totals cannot distinguish models | Seek a direct AMD SKU-to-revision mapping and Dali-specific execution documentation. Retain the conditional comparison if unavailable | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
-| R2 | General DDR4 lesson complete | Keep installed rank, timing and channel questions under D10 | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
+| R1 | Local Windows identifier reports Model 18h. Cache totals cannot distinguish models | Seek a direct AMD SKU-to-revision mapping and Dali-specific execution documentation. Retain the conditional comparison if unavailable | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
+| R2 | General DDR4 lesson complete | Keep socket mapping, timing and channel questions under D10 | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
 | R3 | Model ratings and general HDD/SSD comparison complete | Track diagnostics under R8 and mounting uncertainty under R10 | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
 | R4 | General SATA, PCIe and NVMe paths complete | Keep device-specific controller and routing questions separate | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
 | R5 | General bus lessons complete | Preserve USB-C conflict under R10 and exact bus routing under D14 | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
@@ -86,14 +91,14 @@ The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 
 
 | ID | Unknown | Minimum useful evidence | Completion criterion |
 |---|---|---|---|
-| D10 | Per-module memory configuration, ranks/timings, channel mode | Existing CPU-Z Memory/SPD pages for populated slots or equivalent report; targeted Win32_PhysicalMemory output can establish some module fields but normally not active channel mode | Report each established field with provenance; leave unsupported ranks/timings/channel mode unknown |
+| D10 | Socket mapping, active timings and channel mode | Existing CPU-Z Memory/SPD pages for populated slots or equivalent report; targeted Win32_PhysicalMemory output can establish some module fields but normally not active channel mode | Report each established field with provenance; rank reported as 1, active channel mode unknown |
 | D11 | Board FRU/PCB revision and IC identities | Existing readable board/label photos or suitable exact-board parts documentation | Match markings to applicable datasheets; SMBIOS LNVNB161216 alone is insufficient |
-| D12 | Battery and wireless-card models | Existing label photo and physical network-adapter name | Identify current parts with evidence, then source their specifications |
-| D13 | Current panel, speakers and other parts beyond F05–F07 | Existing panel/parts reports, service records or photos where available | Separate family offerings from the actual installed variant |
+| D12 | Battery and Wi-Fi FRUs beyond LNV-5B10 and Realtek 8822CE | Existing label photo and physical network-adapter name | Identify current parts with evidence, then source their specifications |
+| D13 | Panel part behind CMN14D6, speakers and other parts beyond F05–F07 | Existing panel/parts reports, service records or photos where available | Separate family offerings from the actual installed variant |
 | D14 | Physical rails, routing and power sequence | Reliable documentation applicable to the identified board; photos alone may be insufficient | Verify each connection/value or explicitly defer it; never fabricate a schematic |
 | D15 | Actual supported sleep modes and firmware resource contents | Optional existing OS reports if later needed | Verify support separately from generic ACPI state definitions; not required to write general lessons |
-| D16 | CPU model and stepping | Windows identifier or CPUID report | Compare decimal model 24 versus 32 and obtain matching documentation before assigning revision-specific details |
-| D17 | HDD firmware, health, controller mode, negotiated speed, partitions and SSD presence | Existing drive health summary, storage controller and disk inventory reports | Distinguish observed operating data from model ratings and expansion options |
+| D16 | CPU signature recorded, detailed internals open | U07 reports 23/24/1 decimal | Require Model 18h documentation for revision-specific claims |
+| D17 | Detailed HDD condition, controller mode, negotiated speed, partitions and M.2 population | Existing drive health summary, storage controller and disk inventory reports | Distinguish observed operating data from model ratings and expansion options |
 
 No need to resend identity, CPU, BIOS or charger evidence. No new disassembly or live measurements are requested. These are a dependency list, not a claim that the owner must provide every item before any further research can proceed.
 
@@ -115,7 +120,7 @@ The brief's §9 assigns technical architecture/component database to Phase 2, wh
 | 1. Exact-MTM hardware research | S59 verifies the sales configuration. Serial-level parts list unavailable |
 | 2. Evidence table with links | Current consolidated baseline exists; grows with research |
 | 3. Confirmed/unconfirmed inventory | Current consolidated baseline exists; device gaps explicit |
-| 4. Ryzen technical architecture | Product specs and Model 18h versus 20h evidence reviewed. Exact revision and pipeline details open |
+| 4. Ryzen technical architecture | Product specs and Model 18h versus 20h evidence reviewed. Signature recorded. Pipeline details open |
 | 5. Motherboard investigation | Board and firmware review complete at functional level. Exact-board gaps D11 and D14 remain |
 | 6. Power/data-flow architecture | Conceptual diagrams, transfer examples, regulation and charging covered. Board implementation unverified |
 | 7. Complete application architecture | Not yet drafted; Phase 2 design work |

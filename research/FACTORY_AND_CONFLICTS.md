@@ -4,23 +4,23 @@ Lenovo's [exact model sheet](https://psref.lenovo.com/api/model/pdfexport/single
 
 ## Published configuration compared with device evidence
 
-The middle column is **Exact SKU documented** (S59 p. 2, also p. 1 for key specifications). The right column uses [device evidence](EVIDENCE_TABLE.md) D01–D08 (photograph transcriptions) and D09 (owner report). Unobserved details remain unknown.
+The middle column is **Exact SKU documented** (S59 p. 2, also p. 1 for key specifications). The right column uses [device evidence](EVIDENCE_TABLE.md) D01–D08 (photograph transcriptions) and D09 (owner report) and [U07](DEVICE_RESULTS.md) (Windows output). Unobserved details remain unknown.
 
 | ID | Lenovo sales configuration | What is established about this unit |
 |---|---|---|
 | F01 | Ryzen 3 3250U, 2 cores/4 threads, integrated Radeon, AMD SoC | D02 agrees on CPU and thread count. CPU revision still open |
-| F02 | One 8 GB DDR4-2400 SO-DIMM | D03 shows **16 GB**, 2/2 slots used, displayed 2400 MHz. Per-slot sizes, ranks and channel mode remain unknown |
+| F02 | One 8 GB DDR4-2400 SO-DIMM | D03 shows **16 GB**, 2/2 slots used, displayed 2400 MHz. U07 reports 2 × 8 GiB, one rank each. Active channel mode remains unknown |
 | F03 | 1 TB 5400 rpm 2.5-inch HDD | D05 identifies Toshiba MQ04ABF100. Its ratings agree. S59 names no drive vendor and lists no SSD |
 | F04 | FreeDOS, no bundled software | D09 reports Windows 10. D06 records UEFI. The Windows boot lesson describes the reported environment |
-| F05 | 14-inch 1366 × 768 TN, 220 nits, anti-glare, 45% NTSC, non-touch | HD is the exact sales option. The current panel identifier is unknown |
-| F06 | 802.11ac 2×2 with Bluetooth 5.1, 100/1000M Ethernet | D08 shows wireless hardware and antenna leads. Card model and connection rate remain unknown |
+| F05 | 14-inch 1366 × 768 TN, 220 nits, anti-glare, 45% NTSC, non-touch | HD is the exact sales option. U07 reports active display CMN14D6 |
+| F06 | 802.11ac 2×2 with Bluetooth 5.1, 100/1000M Ethernet | D08 shows wireless hardware and antenna leads. U07 identifies Realtek 8822CE. Connection rate remains unknown |
 | F07 | Stereo speakers, mono microphone, 720p camera, English (India) non-backlit keyboard | These specify the original options. Current part numbers and condition are unknown |
 | F08 | Integrated 45 Wh battery and 45 W round-tip three-pin adapter | D07 confirms a 45 W label at 20 V, 2.25 A. D08 shows a battery. Capacity today is unknown |
 | F09 | Iron Grey textured PC-ABS top and bottom, firmware TPM 2.0 enabled, no fingerprint reader, optical drive or card reader | Current firmware state and part revisions were not checked |
 
 ## Decisions for the research and teaching material
 
-**R03 — memory and software.** Use 16 GB for the observed laptop and 1 × 8 GB for Lenovo's published configuration. D09 reports no replacements. A model sheet, a later screenshot and an owner account cannot date or explain a change. Do not infer a module addition, replacement, current 2 × 8 GB layout or installation history. Use the same distinction for FreeDOS and Windows 10.
+**R03 — memory and software.** Use 16 GB for the observed laptop and 1 × 8 GB for Lenovo's published configuration. D09 reports no replacements. A model sheet, a later screenshot and an owner account cannot date or explain a change. Do not infer a module addition, replacement or installation history. Use the same distinction for FreeDOS and Windows 10.
 
 **Memory ceiling.** The December 2020 shared guide (S60 p. 5) says up to 16 GB. The July 2023 E41-55 PSREF (S01 p. 3) lists two slots and up to 32 GB based on Lenovo testing. Use 32 GB as the later platform test result. It is neither the shipping amount nor a guarantee for an arbitrary kit. The 16 GB observation fits both documents.
 

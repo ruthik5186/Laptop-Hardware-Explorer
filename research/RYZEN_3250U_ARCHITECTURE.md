@@ -1,6 +1,6 @@
 # Ryzen 3 3250U architecture
 
-The E41-55 record shows two physical cores and four logical processors (D02). AMD identifies the 3250U as Dali and specifies 192 KB L1, 1 MB L2 and 4 MB L3 (S03). The installed processor's family, model and stepping have not been captured.
+The E41-55 record shows two physical cores and four logical processors (D02). AMD identifies the 3250U as Dali and specifies 192 KB L1, 1 MB L2 and 4 MB L3 (S03). [U07](DEVICE_RESULTS.md) reports **Family 23 Model 24 Stepping 1** in decimal, or **17h/18h stepping 1**. This rules out treating the Model 20h A1 manual as the installed CPU reference.
 
 ## Why cache totals cannot identify the revision (X08–X09)
 
@@ -46,8 +46,8 @@ S21 describes a system management unit with voltage, clock and thermal control. 
 
 For this SKU, S03 gives 2.6 GHz base, up to 3.5 GHz boost and 15 W default TDP. The boost figure describes a conditional peak (S18). Neither sustained clocks nor Lenovo's configured power limit can be recovered from those ratings.
 
-## What would confirm or change the match
+## Interpreting the local signature
 
-An existing bare-metal CPUID report could resolve the revision. Under S21 CPUID function 1 EAX, base family Fh plus extended family 08h gives 17h. Extended model 2h with base model 0h gives 20h. A1 here expects stepping 1. The manual allows the base model field to vary by product. A different result requires reconsidering applicability.
+The Windows identifier agrees with S74. A direct CPUID capture could corroborate it. Under S21 CPUID function 1 EAX, base family Fh plus extended family 08h gives 17h. Extended model 2h with base model 0h gives 20h. A1 here expects stepping 1. The manual allows the base model field to vary by product. The local model is 18h, so its model field differs despite the same stepping.
 
 If available, compare functions 80000005h ECX/EDX (L1 data/instructions), 80000006h ECX/EDX (L2/L3) and 8000001Eh EBX bits 15–8 plus one (threads per core when topology extensions are available). No such capture is in the device record. Even matching fields would leave exact execution timings, firmware settings and physical board routing unverified.

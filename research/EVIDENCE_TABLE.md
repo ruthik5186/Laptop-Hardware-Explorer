@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 019
+# Current Phase 1 evidence register — Checkpoint 020
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -60,7 +60,7 @@ Explanations and applicability limits: [PROTOCOL_AND_POWER_FOUNDATIONS.md](PROTO
 
 ## Unresolved evidence, not claims
 
-Serial-specific build list; RAM module identity/ranks/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA mode and PCIe configuration; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
+Serial-specific build list; RAM socket mapping/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA mode and PCIe configuration; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
 
 See [R01–R03 decisions](FACTORY_AND_CONFLICTS.md) for USB-C power direction, M.2 mounting and published versus observed RAM.
 
@@ -182,7 +182,19 @@ See [PCIe, NVMe and USB](PCIE_NVME_USB.md) and [board power and charging](BOARD_
 
 | ID | Claim | Classification | Evidence | Limit |
 |---|---|---|---|---|
-| X08 | Ten matching 82FJ submissions report Family 23 Model 24 Stepping 1 in decimal, equivalent to 17h/18h stepping 1 | Engineering inference from external system reports | S74, S22, S75 | Repeated runs possible. Supersedes X03 as an applicability inference for this laptop. D16 remains open |
+| X08 | Ten matching 82FJ submissions report Family 23 Model 24 Stepping 1 in decimal, equivalent to 17h/18h stepping 1 | Engineering inference from external system reports | S74, S22, S75 | Repeated runs possible. Supersedes X03 as an applicability inference for this laptop. D16 subsequently corroborated by U07 |
 | X09 | Reported cache split is consistent with S03 totals and can occur with a different model identifier from S21 | Engineering inference | S74–S75, A02, X04 | Cache arithmetic cannot select a processor reference or prove associativity |
 
-The [Windows check](DEVICE_CHECK.md) is a collection method only. No results from it have been added to D01–D09.
+The [Windows check](DEVICE_CHECK.md) is a collection method only. The separate U07 record below preserves the original D01–D09 observations.
+
+## Checkpoint 020 — [owner-supplied Windows text U07](DEVICE_RESULTS.md)
+
+These are owner-provided software observations. Interpretations are engineering inferences. Fields not established by the output remain unknown.
+
+| Item | Reported | Interpretation and limit |
+|---|---|---|
+| D16 | CPU 23/24/1 decimal | 17h/18h stepping 1. Excludes S21 as a revision match |
+| D10 | Two 8 GiB Samsung M471A1K43EB1-CWE rows, 2400, Attributes 1 | S76 indicates one rank each. Both say DIMM 0. Channel mode unresolved |
+| D11 | LNVNB161216, No DPK | No PCB revision established |
+| D12–D13 | Realtek 8822CE, LNV-5B10, CMN14D6 | S77–S79, S83. Blank battery capacities. Physical FRUs unknown |
+| D17 | MQ04ABF100 JU0A2E and SATA HDD Healthy | S80–S81. Size difference fits geometry rounding. No detailed SMART or link speed |

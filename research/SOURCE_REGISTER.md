@@ -1,4 +1,4 @@
-# Source register — Checkpoint 019
+# Source register — Checkpoint 020
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
@@ -209,3 +209,12 @@ Reviewed 2026-12-24 UTC. S74 is a convenience sample of public submissions match
 | S79 | Microsoft [Win32_Battery](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-battery) | Name and capacity fields where supported |
 | S80 | Microsoft [Win32_DiskDrive](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-diskdrive) | Model, firmware revision, size and index |
 | S81 | Microsoft [MSFT_PhysicalDisk](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/msft-physicaldisk) | Storage provider bus, media and health fields |
+
+## Checkpoint 020 sources
+
+U07 is the owner-supplied [Windows field summary](DEVICE_RESULTS.md) from the [device check](DEVICE_CHECK.md). Reviewed 2026-12-24 UTC using S65, S67 and S76–S81. S80's Size description documents geometry-based calculation. No raw terminal transcript is published.
+
+| ID | Reference | Scope |
+|---|---|---|
+| S82 | [Memory.NET Samsung M471A1K43EB1-CWE listing](https://memory.net/product/m471a1k43eb1-cwe-samsung-1x-8gb-ddr4-3200-sodimm-pc4-25600s-single-rank-x8-module/) | Secondary part listing for 8 GB DDR4-3200 1Rx8. Samsung's generic DDR landing page did not verify the exact SKU |
+| S83 | [systemd hardware database](https://github.com/systemd/systemd/blob/main/hwdb.d/20-acpi-vendor.hwdb) | CMN vendor prefix maps to Chimei Innolux Corporation. No product-specific mapping claimed |

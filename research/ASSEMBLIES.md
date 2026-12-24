@@ -18,11 +18,11 @@ The main heat path in this model runs from processor through interface, heatsink
 
 D08 records a wireless card with antenna leads. S02 p. 43 identifies main and auxiliary connections, and p. 52 places WLAN cabling in the display assembly procedure. S01 p. 5 lists M.2 2×2 802.11ac and 802.11ax options, each paired with Bluetooth 5.1.
 
-The radio converts data into signals sent through antennas and recovers data from received signals. An access point connects clients to the local network. A router can provide a path onward to other networks (S50). The 2×2 designation describes two transmit and two receive paths. Multiple-input multiple-output (MIMO) can use different propagation paths for concurrent streams or improved reception (S51). Two leads alone cannot determine the card generation, active stream count, speed or internet availability. D12 remains open.
+The radio converts data into signals sent through antennas and recovers data from received signals. An access point connects clients to the local network. A router can provide a path onward to other networks (S50). The 2×2 designation describes two transmit and two receive paths. Multiple-input multiple-output (MIMO) can use different propagation paths for concurrent streams or improved reception (S51). Two leads alone cannot determine the card generation, active stream count, speed or internet availability. U07 identifies the Realtek 8822CE 802.11ac PCI-E adapter. Its physical FRU remains open.
 
 ## Display (J05)
 
-S01 p. 4 lists two 14-inch anti-glare, non-touch twisted nematic (TN) LCDs rated at 220 nits. The HD panel has 1366 × 768 pixels and the FHD panel 1920 × 1080. S02 pp. 48 and 50–52 identifies the LCD connection, panel and cable. Neither panel has been matched to this unit.
+S01 p. 4 lists two 14-inch anti-glare, non-touch twisted nematic (TN) LCDs rated at 220 nits. The HD panel has 1366 × 768 pixels and the FHD panel 1920 × 1080. S02 pp. 48 and 50–52 identifies the LCD connection, panel and cable. [U07](DEVICE_RESULTS.md) reports active display CMN14D6. The replacement part and native timing remain unverified.
 
 In a backlit TN example, the backlight supplies illumination. An electric field changes how the liquid crystals affect polarized light. Polarizing filters turn that change into a difference in transmitted brightness. Controlling red, green and blue subpixels creates color (S52). The panel's pixel count and its brightness rating describe different properties. The listed resolutions correspond to 1,049,088 and 2,073,600 pixels respectively. Neither the HDMI output limit nor a scaled desktop identifies the internal panel, cable protocol or backlight circuit.
 
