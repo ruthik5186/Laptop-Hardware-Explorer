@@ -14,7 +14,8 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Current o
 - [Power and data flows](research/POWER_AND_DATA_FLOW.md): evidence-labelled conceptual diagrams
 - [Source register](research/SOURCE_REGISTER.md): citations and retrieval record
 - [Toshiba MQ04ABF100](research/TOSHIBA_MQ04ABF100.md): verified model specifications
-- [DDR4 foundations](research/DDR4_FOUNDATIONS.md): example-chip organization, commands and timing
+- [DDR4 foundations](research/DDR4_FOUNDATIONS.md): cells, ranks, module examples, commands and timing
+- [Storage paths](research/STORAGE_PATHS.md) covers HDD mechanics, SSD comparisons and a SATA read
 - [CPU architecture baseline](research/CPU_ARCHITECTURE_BASELINE.md): general execution model
 - [Ryzen 3 3250U architecture](research/RYZEN_3250U_ARCHITECTURE.md) covers the candidate Model 20h layout, graphics, memory and power
 

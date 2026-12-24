@@ -49,6 +49,6 @@ Actual firmware internals, BCD entries, partition map, enabled devices and stage
 
 - CPU architecture documentation before expanding execution/cache/internal SoC blocks.
 - RAM SPD/channel information before drawing populated channels or claiming per-channel bandwidth.
-- Use the now-verified HDD model ratings S14–S16; obtain additional mechanics, SATA and PCIe sources before expanding internals or transaction-level diagrams.
+- Use the now-verified HDD model ratings S14–S16; follow the [SATA read example](STORAGE_PATHS.md) for command and data flow. PCIe transactions and physical routing remain open.
 - Correct PCB/FRU and chip identities plus reliable circuit documentation before adding rail names, enable order, bus addresses or PCB trace highlights.
 - Owner review of these limitations before accepting a bounded conceptual model for later implementation.

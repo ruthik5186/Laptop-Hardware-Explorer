@@ -1,6 +1,6 @@
-# DDR4 organization, commands and timing — Checkpoint 012
+# DDR4 organization, commands and timing — Checkpoint 014
 
-Sources retrieved 2026-12-23; consolidated 2026-12-24 (workspace UTC). This is a general DDR4 lesson anchored in a public manufacturer-linked example datasheet. It does **not** identify the laptop's memory chips or modules.
+Initial sources retrieved 2026-12-23, expanded 2026-12-24 (workspace UTC). This is a general DDR4 lesson anchored in a public manufacturer-linked example datasheet. It does **not** identify the laptop's memory chips or modules.
 
 ## Sources and applicability
 
@@ -48,6 +48,30 @@ flowchart LR
 
 **M06 — Manufacturer verified, example voltage:** S17 p1 lists VDD/VDDQ 1.2 V ±60 mV and a separate VPP specification. These values support a generic DRAM supply discussion only. They do not verify the actual board's rail values or routing.
 
-## Remaining memory work
+## How a cell becomes a readable bit (M07)
 
-A source-backed command/bank/refresh/timing baseline now exists. Still open: installed module part numbers, capacities per module, ranks, active channel mode, SPD timing profiles and selected operating timings. The basic OS memory query does not establish all of these. Deeper DRAM cell/sense-amplifier and rank/module organization lessons also require further sources. No claim that Alliance chips are installed, that the unit runs at 3200 MT/s, or that the RAM is 2 × 8 GB has been made.
+In conventional DRAM a capacitor stores charge and a transistor connects it to a bitline. Cells in a row share a control wire called the wordline. The following sequence uses the conventional DRAM background in S26 §2, figures 3–6, and the DDR4 commands in S17. The research paper's proposed segmented design and example timing values are outside this model.
+
+1. Before activation, the bitline is prepared near half the supply voltage. ACTIVATE raises the selected wordline. Each connected cell shares charge with its bitline, moving the voltage slightly up or down.
+2. The sense amplifier detects that small difference and drives the signal toward a full logic level. With the cell still connected, this also restores its charge. Together the sense amplifiers hold the active row as a **row buffer**.
+3. Once the activation delay permits, READ selects columns from that buffer for a burst. The controller can access more columns in the same open row without another activation.
+4. To open a different row in the same bank, the controller must allow restoration and other timing requirements to finish, then precharge the bank and wait before activating the next row. Auto-precharge can arrange the close. Even untouched cells gradually lose charge, so refresh maintains their contents.
+
+A row hit can avoid both closing and opening a row. A closed bank needs activation, while a conflict with a different open row also needs precharge. That is why accesses at the same CAS setting can take different amounts of time. This example assumes a single target bank and omits queueing.
+
+## How chips form a rank (M08–M09)
+
+A **rank** is a set of devices selected together by a chip-select signal. Within the selected rank, the devices contribute different bits of each transfer. A **channel** is the controller's communication path. Two ranks on one module take turns using the same data lines. A **slot** holds the physical module. A row inside a chip and a rank across chips describe different levels of organization (S27).
+
+Both Kingston examples below are non-ECC 260-pin DDR4-2400 SO-DIMMs with 1G × 8-bit devices and a 64-bit module interface (S28–S29).
+
+| Example | Devices | Rank organization | Capacity as labelled |
+|---|---|---|---|
+| KVR24S17S8/8 | 8 | 1Rx8, one group of eight | 8 GB |
+| KVR24S17D8/16 | 16 | 2Rx8, two selectable groups of eight | 16 GB |
+
+For either example, eight devices × 8 bits = 64 bits per transfer. With a full eight-transfer burst, that is 8 × 64 / 8 = **64 bytes**. Adding the second rank doubles capacity here while keeping the same 64-bit path. The two-channel peak calculated above requires two independent channels.
+
+Both datasheets specify a programmed SPD timing profile of 17-17-17 at 1.2 V for DDR4-2400. SPD describes module capabilities. Selected operating timings and channel mode require runtime evidence. The laptop's 16 GB total and two reported occupied slots (D03) leave the capacity split, device widths, ranks, part numbers and active channel mode unresolved. Neither example identifies an installed part.
+
+See the [source register](SOURCE_REGISTER.md) and [device evidence requirements](PHASE_1_CHECKLIST.md) D10.

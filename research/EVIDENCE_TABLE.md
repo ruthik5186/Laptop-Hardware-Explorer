@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 013
+# Current Phase 1 evidence register — Checkpoint 014
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -60,7 +60,7 @@ Explanations and applicability limits: [PROTOCOL_AND_POWER_FOUNDATIONS.md](PROTO
 
 ## Unresolved evidence, not claims
 
-Exact factory BOM; RAM module identity/ranks/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; SATA/PCIe detailed research; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
+Exact factory BOM; RAM module identity/ranks/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA controller mode and PCIe transactions; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
 
 R01 (USB-C inconsistency), R02 (M.2 2280 applicability) and R03 (capability versus active memory mode) remain open. R03's old 8 GB reference is superseded by D03; channel-mode uncertainty remains.
 
@@ -97,3 +97,20 @@ The HDD ratings supersede older missing-datasheet statements. The DDR4 example p
 | N14 | Thermal resistance depends on the test environment | Manufacturer documentation | S24 §1 | Numerical illustration is hypothetical |
 
 See [Ryzen architecture](RYZEN_3250U_ARCHITECTURE.md) and [protocol and power foundations](PROTOCOL_AND_POWER_FOUNDATIONS.md).
+
+## Checkpoint 014 findings
+
+| ID | Claim | Classification | Source | Limit |
+|---|---|---|---|---|
+| M07 | Charge sharing, sensing, restoration and row hit versus conflict | Engineering inference from published model | S26 §2, S17 pp. 30, 131–133 | Conventional DRAM model |
+| M08 | Rank selection and common data path | General technical documentation | S27 chip-select definitions | Installed ranks unknown |
+| M09 | 1Rx8 and 2Rx8 examples both provide 64 bits per transfer | Manufacturer verified for example parts | S28–S29 p. 1 | 64-byte BL8 payload derived with S17. No module match |
+| T09 | Positioning, rotation and transfer explain different access costs | Engineering inference | S30 §§37.1–4, S14–S15 | No exact head count or seek measurement |
+| T10 | NAND page mapping, erasure and reclamation, SATA and NVMe comparison | General technical explanation | S31–S32, S01 p. 3 | No SSD installation inferred |
+| T11 | Device receives on S2/S3, transmits on S5/S6, uses 5 V only | Manufacturer verified | S16 pp. 9–10 | Drive connector only |
+| T12 | DMA EXT and queued read/write command support | Manufacturer verified | S16 pp. 1, 11–12 | Active queueing unknown |
+| N15 | AHCI commands, DMA buffers, data and completion | Specification example | S33 §§4.2, 5.5–5.6 | Controller mode unknown |
+| N16 | Register FIS type, opcode, address and count fields | Software example | S34 lines 151–181 | Illustrative 4 KiB request |
+| N17 | Ready exchange, frame delimiters and CRC response | Implementation example | S35 lines 586–750 | No captured traffic |
+
+See [DDR4](DDR4_FOUNDATIONS.md) and [storage paths](STORAGE_PATHS.md).

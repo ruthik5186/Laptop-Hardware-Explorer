@@ -1,4 +1,4 @@
-# Phase 1 research checklist — Checkpoint 013
+# Phase 1 research checklist — Checkpoint 014
 
 Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 remains **in progress**. Updated 2026-12-24 (workspace UTC clock).
 
@@ -30,14 +30,20 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] Trace an example instruction dependency and explain SMT, memory, graphics and effective clocks with source limits (X05–X07).
 - [x] Explain PCIe link training, CMOS switching and thermal resistance (N12–N14).
 
-## Remaining research that does not require more owner input
+## Checkpoint 014 additions
+
+- [x] R2 general lesson on [cells, sense amplifiers, row timing and ranks](DDR4_FOUNDATIONS.md) with two example SO-DIMMs (M07–M09).
+- [x] R3 general lesson on [HDD mechanics and SSD architecture](STORAGE_PATHS.md) with platform limits (T09–T10).
+- [x] R4 SATA portion covering drive pins, commands, link framing and an AHCI DMA transfer (T11–T12, N15–N17).
+
+## Research status and remaining independent work
 
 | ID | Work and current state | Next action | Measurable completion criterion |
 |---|---|---|---|
 | R1 | Model 20h A1 layout consistent with product totals. Execution example has broader scope | Seek a direct AMD SKU-to-revision mapping and Dali-specific execution documentation. Retain the conditional comparison if unavailable | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
-| R2 | DDR4 bank/burst/command/refresh/timing baseline added; cell and rank/module lessons incomplete | Extend the S17 example-chip baseline with sources on cells, sense amplifiers, ranks/modules and memory-controller behavior; retain example-versus-installed distinction | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
-| R3 | MQ04ABF100 manufacturer ratings verified; internal mechanics and actual condition still incomplete | Use S14–S16 verified ratings; continue generic platter/head/actuator and SSD/NVMe research without inferring internal counts or firmware policy | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
-| R4 | PCIe training and Linux software examples covered | Source PCIe transaction types and SATA frame and command flow | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
+| R2 | General DDR4 lesson complete | Keep installed rank, timing and channel questions under D10 | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
+| R3 | Model ratings and general HDD/SSD comparison complete | Track diagnostics under R8 and mounting uncertainty under R10 | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
+| R4 | SATA command and link examples plus PCIe training covered | Add PCIe memory read/write transactions and completions, then trace an NVMe queue request | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
 | R5 | I²C/SPI/SMBus/USB initial notes added | Extend USB host/transfer model and source SMBus electrical/timing distinctions if needed for planned lessons | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
 | R6 | Regulator, CMOS inverter and thermal metrics covered | Add charging, protection, passive components and cooling assembly details | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
 | R7 | Assemblies identified at family level; most internals unexplained | Expand service-manual-based assembly descriptions and generic display/WLAN/audio/input-device principles | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
@@ -91,4 +97,4 @@ Application module boundaries, TypeScript/evidence schema, 3D fidelity, performa
 
 ## Recommended next independent work
 
-Continue R1 if direct revision evidence emerges. Prioritize the cell/rank/module parts of R2 and mechanics/SSD comparison in R3, then advance SATA/PCIe R4. Toshiba S14–S16 and Alliance S17 are now working source paths and should not be treated as missing. Continue R6–R8 afterward and prepare the research review. Device-dependent unknowns stay visible.
+Continue R4 with PCIe transactions and NVMe queues. Then extend USB and SMBus, charging and protection, assembly descriptions and diagnostics (R5–R8). Continue the exact-MTM and conflict review (R9–R10). Revisit R1 when direct revision evidence emerges. D10 and the other device-specific unknowns remain separate from completed general lessons.

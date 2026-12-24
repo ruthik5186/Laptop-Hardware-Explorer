@@ -47,4 +47,4 @@ The manual predates the overview. S15 explicitly states drive-managed SMR; the a
 - Actual partitions, free space and filesystem behavior.
 - Exact motherboard SATA routing and power regulation.
 
-The model-specific specification retrieval task is complete for the properties above. The broader HDD mechanics, diagnostics and SATA protocol lessons remain partial. No drive tests or disassembly were performed.
+The model-specific specification retrieval task is complete for the properties above. Checkpoint 014 adds [HDD mechanics, SSD comparisons and SATA transfers](STORAGE_PATHS.md), including connector and command details from S16 pp. 9–12. Diagnostics remain open. No drive tests or disassembly were performed.

@@ -1,8 +1,8 @@
-# Source register — Checkpoint 013
+# Source register — Checkpoint 014
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
-**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
+**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
 ## Existing sources
 
@@ -107,3 +107,20 @@ Reviewed 2026-12-24 (workspace UTC). AMD's public document search returned ZIP p
 | S23 | Texas Instruments [PCIe Link Training Overview](https://www.ti.com/lit/an/snla415/snla415.pdf), SNLA415, August 2022 | §§3–5 | Generic link establishment |
 | S24 | Texas Instruments [Semiconductor and IC Package Thermal Metrics](https://www.ti.com/lit/an/spra953d/spra953d.pdf), SPRA953D, March 2024 | §1 pp. 1–2 | Steady-state test conditions and limits |
 | S25 | Computation Structures [CMOS](https://computationstructures.org/notes/cmos/notes.html) | CMOS inverter and parasitic capacitance discussion | Ideal logic example |
+
+## Checkpoint 014 sources
+
+Reviewed 2026-12-24 UTC. Additional review of S16 covers p. 1 (NCQ), pp. 9–10 (connector and supply) and pp. 11–12 (ATA opcodes).
+
+| ID | Reference | Evidence used and limits |
+|---|---|---|
+| S26 | Lee et al., [Tiered-Latency DRAM](https://people.inf.ethz.ch/omutlu/pub/tldram_hpca13.pdf), HPCA 2013 | §2, figs. 3–6 on conventional cells, activation, restoration and precharge. No proposed architecture assumed |
+| S27 | Linux kernel [EDAC documentation](https://docs.kernel.org/driver-api/edac.html) | Chip-select row, single-ranked and double-ranked stick definitions. General terminology |
+| S28 | Kingston [KVR24S17S8/8](https://www.kingston.com/datasheets/KVR24S17S8_8.pdf) | p. 1 description, SPD profile and organization of one example |
+| S29 | Kingston [KVR24S17D8/16](https://www.kingston.com/datasheets/KVR24S17D8_16.pdf) | p. 1 description, SPD profile and organization of a second example |
+| S30 | Arpaci-Dusseau and Arpaci-Dusseau, Operating Systems: Three Easy Pieces, [Hard Disk Drives](https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf) | §§37.1–37.4, generic geometry and timing |
+| S31 | Same authors, [Flash-based SSDs](https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf) | §§44.1–44.10, NAND operations and example translation policies |
+| S32 | Kingston [NVMe versus SATA](https://www.kingston.com/en/blog/pc-performance/nvme-vs-sata) | Local PCIe NVMe, queues and form factors. Laptop compatibility comes from S01 |
+| S33 | Intel [Serial ATA AHCI 1.3.1](https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/serial-ata-ahci-spec-rev1-3-1.pdf) | §§3.3.13–14, 4.2, 5.5, 5.6.2.1, 5.6.2.3 and 5.6.4, controller structures and transfers. AHCI mode unconfirmed |
+| S34 | Linux v6.12 [libata-sata.c](https://github.com/torvalds/linux/blob/v6.12/drivers/ata/libata-sata.c#L151-L181) | ata_tf_to_fis field mapping. Software example only |
+| S35 | LiteSATA [link.py](https://github.com/enjoy-digital/litesata/blob/238b95db5fad5a6542b44d18061588545dd40536/litesata/core/link.py#L586-L750) | Transmit and receive state machines. Illustrates framing and CRC response, independent of the laptop |

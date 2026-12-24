@@ -1,4 +1,4 @@
-# Current hardware inventory — Checkpoint 013
+# Current hardware inventory — Checkpoint 014
 
 Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-24 (workspace UTC clock).
 
@@ -14,7 +14,7 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 | CPU | Ryzen 3 3250U; OS reports 2 cores/4 logical processors | D02, photograph verified screenshot |
 | RAM | **16 GB**; Task Manager reports 2/2 slots, SODIMM, 2400 MHz | D03; per-module capacities, part numbers, ranks and active channel mode unknown; do not assume 2 × 8 GB |
 | Usable/reserved memory | 13.9 GB usable, 2.1 GB hardware reserved | D04; do not assign the entire reservation to graphics |
-| Drive | TOSHIBA MQ04ABF100 | D05 identifies installed model; S14–S16 now verify 1 TB, 5400 rpm, 128 MiB, SATA up to 6 Gbit/s, 512e, SMR and 7 mm model ratings; actual health/link speed unmeasured |
+| Drive | TOSHIBA MQ04ABF100 | D05 identifies installed model; S14–S16 now verify 1 TB, 5400 rpm, 128 MiB, SATA up to 6 Gbit/s, 512e, SMR and 7 mm model ratings; S16 pp. 9–12 confirms 5 V drive supply and queued ATA commands. Actual health/link speed unmeasured |
 | Firmware | FECN18WW V1.03, 14 January 2021; UEFI mode; EC version 1.18 | D06; version does not identify physical EC or flash chip |
 | Baseboard software identifier | LNVNB161216 | D06; not a verified PCB revision or FRU |
 | Adapter | ADLX45NCC3A, 45 W, 20 V DC/2.25 A | D07, photograph verified label; not measured consumption |
