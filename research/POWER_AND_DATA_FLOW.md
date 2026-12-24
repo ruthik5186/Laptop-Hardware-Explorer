@@ -1,4 +1,4 @@
-# Conceptual power and data-flow maps — Checkpoint 015
+# Conceptual power and data-flow maps — Checkpoint 018
 
 **All three diagrams are Engineering inference (C01–C03).** They organize verified capabilities and general documentation into teaching maps. Arrows are functional relationships, not traced PCB nets, physical placement, timing or a schematic. No unknown signal is silently promoted to a verified connection.
 
@@ -34,11 +34,11 @@ The [charging example](BOARD_POWER_AND_CHARGING.md) illustrates how source selec
 
 ## C03: Windows UEFI startup baseline
 
-Sources: S04/B01–B04; observed UEFI D06 and owner-reported Windows 10 D09. The mapping to this laptop is inference, not a recorded boot trace.
+Sources: S04, S60 p. 17, S73 and [firmware review](MOTHERBOARD_AND_FIRMWARE.md) B01–B06; observed UEFI D06 and owner-reported Windows 10 D09. The mapping to this laptop is inference, not a recorded boot trace.
 
 ```mermaid
 flowchart LR
-    F["Firmware initialization / POST"] --> BM["UEFI Windows Boot Manager"]
+    F["Firmware initialization / POST"] --> BM["Windows Boot Manager: bootmgfw.efi"]
     BM --> OL["Windows OS loader: winload.efi"]
     OL --> K["Kernel: ntoskrnl.exe and boot-start drivers"]
 ```
@@ -47,7 +47,7 @@ Actual firmware internals, BCD entries, partition map, enabled devices and stage
 
 ## Evidence required for greater fidelity
 
-- CPU architecture documentation before expanding execution/cache/internal SoC blocks.
+- The [CPU comparison](RYZEN_3250U_ARCHITECTURE.md) gives a candidate model. Confirm the revision before assigning its internal layout to the laptop.
 - RAM SPD/channel information before drawing populated channels or claiming per-channel bandwidth.
 - Use the now-verified HDD model ratings S14–S16; follow the [SATA read example](STORAGE_PATHS.md) for command and data flow. The [PCIe and NVMe walkthrough](PCIE_NVME_USB.md) covers a possible expansion path. Physical routing remains unknown.
 - Correct PCB/FRU and chip identities plus reliable circuit documentation before adding rail names, enable order, bus addresses or PCB trace highlights.

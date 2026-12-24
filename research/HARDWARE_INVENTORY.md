@@ -1,4 +1,4 @@
-# Current hardware inventory — Checkpoint 017
+# Current hardware inventory — Checkpoint 018
 
 Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-24 (workspace UTC clock).
 
@@ -40,6 +40,8 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 | Ports | USB-C data only; USB-A, HDMI, RJ-45, audio and power offerings | S01 p5/P12; exact physical mapping not documented |
 
 See the [assembly guide](ASSEMBLIES.md) for the cooling path, WLAN leads, display options, audio, input devices and CMOS/RTC battery.
+
+See the [board and firmware review](MOTHERBOARD_AND_FIRMWARE.md) for the limits of software identifiers and connector evidence.
 
 ## Open conflicts and limits
 

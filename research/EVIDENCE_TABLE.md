@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 017
+# Current Phase 1 evidence register — Checkpoint 018
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -163,3 +163,17 @@ See [PCIe, NVMe and USB](PCIE_NVME_USB.md) and [board power and charging](BOARD_
 | K05–K08 | Cooling, charging, Wi-Fi and clock comparisons | Engineering inference | J01–J04, J09, N23–N26, S58, S60, S65–S66 | No part diagnosis or repair claim |
 
 [Configuration decisions](FACTORY_AND_CONFLICTS.md) · [Diagnostic reasoning](HARDWARE_DIAGNOSTICS.md)
+
+## Checkpoint 018 findings
+
+| IDs | Finding | Classification | Sources | Limit |
+|---|---|---|---|---|
+| H06 | Baseboard Product maps to SMBIOS Type 2 | Manufacturer verified | D06, S67 Product | LNVNB161216 alone cannot establish PCB revision or FRU |
+| H07 | Board cable and connector groups | Platform-level specification | S02 pp. 27, 40, 43–44, 47–48, S59 p. 2 | Selected options vary. No fingerprint reader listed for this SKU |
+| H08 | Firmware images can reside in flash. Example chip has 256-byte pages and 4 KiB erase sectors | Engineering inference from documented example | S06, S68–S69 | No Lenovo chip, capacity, interface or layout assignment |
+| H09 | Possible EC responsibilities and shared firmware storage | Engineering inference | S70–S71 | D06 reports a version only |
+| H10 | EC notification, query and method dispatch | Engineering inference | S72 | Linux example only |
+| B05 | Lenovo documents startup self-test, initialization and boot priority | Platform-level specification | S60 p. 17 | No POST code list or observed trace |
+| B06 | UEFI boot services, loader and runtime boundary | Manufacturer verified | S04, S73 | Windows reference path. Actual configuration unknown |
+
+[Motherboard and firmware review](MOTHERBOARD_AND_FIRMWARE.md) · [Consolidated report](PHASE_1_REPORT.md)

@@ -2,11 +2,12 @@
 
 Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo lists **1 × 8 GB and FreeDOS** for this model. Screenshots show **16 GB** and the owner reports Windows 10.
 
-**Phase 1 is in progress. No application implementation has begun.**
+**Phase 1 is ready for owner review.** Start with the [consolidated report and unresolved hardware details](research/PHASE_1_REPORT.md). No acceptance or implementation approval is recorded.
 
 ## Current research
 
 - [Current checkpoint](CHECKPOINT.md)
+- [Motherboard and firmware review](research/MOTHERBOARD_AND_FIRMWARE.md)
 - [Exact sales configuration and specification conflicts](research/FACTORY_AND_CONFLICTS.md)
 - [Hardware diagnostics and failure mechanisms](research/HARDWARE_DIAGNOSTICS.md)
 - [Hardware inventory](research/HARDWARE_INVENTORY.md): observations versus platform capabilities

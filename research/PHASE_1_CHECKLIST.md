@@ -1,6 +1,6 @@
-# Phase 1 research checklist — Checkpoint 017
+# Phase 1 research checklist — Checkpoint 018
 
-Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 remains **in progress**. Updated 2026-12-24 (workspace UTC clock).
+Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 is **ready for owner review**. Updated 2026-12-24 (workspace UTC clock).
 
 This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline” means the stated narrow deliverable exists, not that an entire hardware domain or exact motherboard has been fully verified. No percentage is assigned because tasks differ substantially in scope.
 
@@ -54,7 +54,13 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] R9 verify the [exact sales configuration](FACTORY_AND_CONFLICTS.md) in Lenovo S59, separate from current hardware and serial-specific parts.
 - [x] R10 reconcile memory, OS, charging, USB-C direction, M.2 and factory assembly options. Keep unresolved details visible for review.
 
-## Research status and remaining independent work
+## Checkpoint 018 additions
+
+- [x] Audit §4D and §4F against the [board and firmware evidence](MOTHERBOARD_AND_FIRMWARE.md), including firmware storage, EC events, connectors, POST and Windows handoff (H06–H10, B05–B06).
+- [x] Consolidate §4A–F and diagnostic coverage in the [Phase 1 report](PHASE_1_REPORT.md). List unresolved questions, evidence needed and proposed limits.
+- [x] Check the scope labels for all six conceptual diagrams in the CPU, DDR4, charging and power/data notes.
+
+## Research status and remaining evidence
 
 | ID | Work and current state | Next action | Measurable completion criterion |
 |---|---|---|---|
@@ -82,15 +88,16 @@ The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 
 | D14 | Physical rails, routing and power sequence | Reliable documentation applicable to the identified board; photos alone may be insufficient | Verify each connection/value or explicitly defer it; never fabricate a schematic |
 | D15 | Actual supported sleep modes and firmware resource contents | Optional existing OS reports if later needed | Verify support separately from generic ACPI state definitions; not required to write general lessons |
 | D16 | CPU model and stepping | Existing CPUID report if available | Compare family, model, stepping and topology against S21 before assigning revision-specific details |
+| D17 | HDD firmware, health, controller mode, negotiated speed, partitions and SSD presence | Existing drive health summary, storage controller and disk inventory reports | Distinguish observed operating data from model ratings and expansion options |
 
 No need to resend identity, CPU, BIOS or charger evidence. No new disassembly or live measurements are requested. These are a dependency list, not a claim that the owner must provide every item before any further research can proceed.
 
-## Proposed Phase 1 exit criteria — not yet approved or met
+## Proposed Phase 1 exit criteria — research reviewed, owner decision pending
 
-- [ ] Every research area in brief §4 has a cited explanation and/or a clearly justified unresolved-evidence disposition. Marking something unknown records a gap; it does not automatically complete that work.
-- [ ] All current device claims have provenance, classification, exact applicability and limits; no historical 8 GB assertion is used as current fact.
-- [ ] CPU, RAM, storage, motherboard, assemblies, power and data-flow coverage is consolidated into a reviewable research report.
-- [ ] All conceptual diagrams visibly distinguish general mechanisms from verified device details.
+- [x] Every research area in brief §4 has a cited explanation and/or a clearly justified unresolved-evidence disposition. Marking something unknown records a gap; it does not automatically complete that work.
+- [x] All current device claims have provenance, classification, exact applicability and limits; no historical 8 GB assertion is used as current fact.
+- [x] CPU, RAM, storage, motherboard, assemblies, power and data-flow coverage is consolidated into a reviewable research report.
+- [x] All conceptual diagrams visibly distinguish general mechanisms from verified device details.
 - [ ] Open conflicts and missing documentation are reviewed; the owner explicitly accepts any deferred detail or narrower fidelity before Phase 1 is declared complete.
 - [ ] Owner review outcome is recorded in a checkpoint. No acceptance or implementation approval has yet been recorded.
 
@@ -104,7 +111,7 @@ The brief's §9 assigns technical architecture/component database to Phase 2, wh
 | 2. Evidence table with links | Current consolidated baseline exists; grows with research |
 | 3. Confirmed/unconfirmed inventory | Current consolidated baseline exists; device gaps explicit |
 | 4. Ryzen technical architecture | Product specs and candidate Model 20h comparison available. Exact revision and pipeline details open |
-| 5. Motherboard investigation | Family service baseline and historical photo observations; exact-board gaps open |
+| 5. Motherboard investigation | Board and firmware review complete at functional level. Exact-board gaps D11 and D14 remain |
 | 6. Power/data-flow architecture | Conceptual diagrams, transfer examples, regulation and charging covered. Board implementation unverified |
 | 7. Complete application architecture | Not yet drafted; Phase 2 design work |
 | 8. Dependencies with reasons | Required stack exists in brief; rationale document not yet drafted |
@@ -113,6 +120,6 @@ The brief's §9 assigns technical architecture/component database to Phase 2, wh
 
 Application module boundaries, TypeScript/evidence schema, 3D fidelity, performance budgets, dependency rationale and application folders remain design deliverables. Research consolidation is not permission to start application code.
 
-## Recommended next independent work
+## Review decision
 
-Consolidate the report and audit the remaining board-level coverage, particularly firmware flash, embedded-controller roles and physical evidence limits. Revisit R1 if direct CPU revision evidence emerges. Present unresolved items for owner review before declaring Phase 1 complete.
+Review the [report’s unresolved details](PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision). Record which limits are accepted and which need additional evidence. Research coverage does not establish a verified schematic or approval to begin application work. No owner decision has been recorded.

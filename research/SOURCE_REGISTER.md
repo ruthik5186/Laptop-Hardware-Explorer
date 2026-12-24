@@ -1,8 +1,8 @@
-# Source register — Checkpoint 017
+# Source register — Checkpoint 018
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
-**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. S47–S58 support the assembly guide. S59–S66 cover the exact SKU, shared Lenovo guide and diagnostics. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
+**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. S47–S58 support the assembly guide. S59–S66 cover the exact SKU, shared Lenovo guide and diagnostics. S67–S73 cover board identity and firmware roles. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
 ## Existing sources
 
@@ -180,3 +180,17 @@ Reviewed 2026-12-24 UTC. The [PSREF detail page](https://psref.lenovo.com/Detail
 | S66 | Microsoft [Analyze the wireless network report](https://support.microsoft.com/en-us/windows/experience/connectivity-networking/analyze-the-wireless-network-report) | Adapter details, session results and disconnect reasons |
 
 S59 retrieved PDF SHA-256 was `a771ea8b921b38a2c11959da0175391424373f5b5b0fe9bb804e013c9c2dc210`. A regenerated export can differ. Recheck the model heading and table fields. S02 pp. 21–23 and 27 were also reviewed for fault recurrence, charging and port labels.
+
+## Checkpoint 018 sources
+
+Reviewed 2026-12-24 UTC. Rechecked S04 for PC startup phases and reviewed S02 pp. 47–48 and S60 p. 17 for system-board connections and UEFI startup. The hardware and software examples below do not identify Lenovo's installed chips or code.
+
+| ID | Source | Evidence and limits |
+|---|---|---|
+| S67 | Microsoft [Win32_BaseBoard](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-baseboard) | Product property mapping to SMBIOS Type 2. No FRU cross-reference |
+| S68 | [flashrom README](https://www.flashrom.org/) | Introduction and supported interfaces. BIOS/EFI images can reside on flash. No tool use on the laptop |
+| S69 | Microchip [SST26VF064B](https://www.microchip.com/en-us/product/sst26vf064b) | Product features, serial interfaces, page-program and erase sizes. Example device |
+| S70 | Microchip [MEC1723](https://www.microchip.com/en-us/product/mec1723) | Product overview, embedded controller with firmware loaded from shared SPI flash. Example only |
+| S71 | Chromium OS [Embedded Controller](https://chromium.googlesource.com/chromiumos/platform/ec/+/HEAD/README.md) | Introduction, legacy implementation. Example software roles only |
+| S72 | Linux v6.12 [ACPI EC driver](https://raw.githubusercontent.com/torvalds/linux/v6.12/drivers/acpi/ec.c) | Event timing comments and acpi_ec_submit_query, lines 46–83 and 1190–1255. Illustrative query handling |
+| S73 | Microsoft [UEFI requirements for Windows platforms](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/uefi-requirements-that-apply-to-all-windows-platforms) | EFI boot services, image services and runtime variable services. No actual firmware configuration inferred |
