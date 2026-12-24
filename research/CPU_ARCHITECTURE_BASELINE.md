@@ -1,4 +1,4 @@
-# CPU architecture baseline and applicability — Checkpoint 012
+# CPU architecture baseline and applicability — Checkpoint 013
 
 Sources retrieved 2026-12-23; consolidated 2026-12-24 (workspace UTC). This extends the conceptual CPU lesson, but **does not complete the Ryzen 3 3250U microarchitecture investigation**.
 
@@ -35,8 +35,6 @@ flowchart LR
 
 Use the 2-core/4-thread specification to distinguish physical cores from OS-visible logical processors; do not draw four independent physical cores. Show the published cache totals as totals only. Add the separately sourced DDR4 command lesson and Toshiba storage lesson without inventing the SoC's internal bus wiring.
 
-## Research result and next requirement
+## Model-specific follow-up
 
-The general execution/ISA lesson and generation-applicability check have advanced. The exact Zen-generation mapping and detailed Dali microarchitecture remain unverified within this research package. No applicable AMD optimization/architecture manual was obtained. A future source must establish its relevance to the 3250U/Dali before its pipeline/cache details become device claims; neither a newer Zen white paper nor a similar processor's numbers suffice.
-
-Third-party CPU pages and a candidate historical conference PDF were inaccessible in this pass; their URLs/results are recorded in SOURCE_REGISTER.md. Those failures are not proof the relevant documentation does not exist.
+Checkpoint 013 adds the [Ryzen 3 3250U architecture comparison](RYZEN_3250U_ARCHITECTURE.md). AMD documents the candidate Model 20h A1 layout separately from the earlier models shown in the optimization guide. The device revision remains unconfirmed.

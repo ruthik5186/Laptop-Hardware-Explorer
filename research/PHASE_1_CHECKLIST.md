@@ -1,4 +1,4 @@
-# Phase 1 research checklist — Checkpoint 012
+# Phase 1 research checklist — Checkpoint 013
 
 Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 remains **in progress**. Updated 2026-12-24 (workspace UTC clock).
 
@@ -24,22 +24,28 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] Add generic CPU execution/ISA lesson and AMD generation-applicability cautions (S18–S19/X01–X02); detailed Dali microarchitecture is still open.
 - [x] Check conditional unit/latency/bandwidth calculations and label them as inference rather than measurements (Q01–Q02).
 
+## Checkpoint 013 additions
+
+- [x] Compare the [3250U with AMD Model 20h A1](RYZEN_3250U_ARCHITECTURE.md), check cache totals and document the revision test (X03–X04).
+- [x] Trace an example instruction dependency and explain SMT, memory, graphics and effective clocks with source limits (X05–X07).
+- [x] Explain PCIe link training, CMOS switching and thermal resistance (N12–N14).
+
 ## Remaining research that does not require more owner input
 
 | ID | Work and current state | Next action | Measurable completion criterion |
 |---|---|---|---|
-| R1 | CPU product specs and generic execution/ISA lesson available; exact Dali microarchitecture incomplete | Locate applicable AMD documentation through published listings/links; establish relevance to 3250U/Dali before importing family details | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
+| R1 | Model 20h A1 layout consistent with product totals. Execution example has broader scope | Seek a direct AMD SKU-to-revision mapping and Dali-specific execution documentation. Retain the conditional comparison if unavailable | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
 | R2 | DDR4 bank/burst/command/refresh/timing baseline added; cell and rank/module lessons incomplete | Extend the S17 example-chip baseline with sources on cells, sense amplifiers, ranks/modules and memory-controller behavior; retain example-versus-installed distinction | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
 | R3 | MQ04ABF100 manufacturer ratings verified; internal mechanics and actual condition still incomplete | Use S14–S16 verified ratings; continue generic platter/head/actuator and SSD/NVMe research without inferring internal counts or firmware policy | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
-| R4 | SATA/PCIe compatibility and illustrative Linux software layers; wire-level details missing | Obtain accessible protocol-owner or manufacturer architecture sources | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
+| R4 | PCIe training and Linux software examples covered | Source PCIe transaction types and SATA frame and command flow | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
 | R5 | I²C/SPI/SMBus/USB initial notes added | Extend USB host/transfer model and source SMBus electrical/timing distinctions if needed for planned lessons | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
-| R6 | Generic regulator lesson and power/boot maps added | Research charging/protection, semiconductor/passive fundamentals and thermal principles from appropriate sources | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
+| R6 | Regulator, CMOS inverter and thermal metrics covered | Add charging, protection, passive components and cooling assembly details | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
 | R7 | Assemblies identified at family level; most internals unexplained | Expand service-manual-based assembly descriptions and generic display/WLAN/audio/input-device principles | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
 | R8 | Diagnostics/failure mechanisms not developed | Develop evidence-backed conceptual failure/diagnostic lessons consistent with documented hardware | Distinguish symptoms from confirmed fault causes; no unsupported component diagnosis, live-board instructions or claimed repair outcome |
 | R9 | Exact factory configuration unresolved | Seek public exact-MTM manufacturer record or relevant parts catalog | Either a verified exact-MTM record with citation, or a documented unavailable-BOM limitation submitted for owner acceptance |
 | R10 | Source inconsistencies unresolved | Retain USB-C and M.2 conflicts; pursue exact applicability when a suitable official source is available | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
 
-The Toshiba model-documentation gap is resolved for the listed ratings. The applicable AMD microarchitecture manual remains missing. DDR4 general operation can now be taught with an explicit example-chip boundary. Independent protocol, thermal, semiconductor and assembly research can also continue; Phase 1 is not yet complete.
+The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a candidate reference pending revision confirmation. DDR4 general operation can now be taught with an explicit example-chip boundary. Independent protocol, thermal, semiconductor and assembly research can also continue; Phase 1 is not yet complete.
 
 ## Installed-unit findings dependent on more evidence
 
@@ -51,6 +57,7 @@ The Toshiba model-documentation gap is resolved for the listed ratings. The appl
 | D13 | Panel, speakers and other variant assemblies | Existing panel/parts reports, service records or photos where available | Separate family offerings from the actual installed variant |
 | D14 | Physical rails, routing and power sequence | Reliable documentation applicable to the identified board; photos alone may be insufficient | Verify each connection/value or explicitly defer it; never fabricate a schematic |
 | D15 | Actual supported sleep modes and firmware resource contents | Optional existing OS reports if later needed | Verify support separately from generic ACPI state definitions; not required to write general lessons |
+| D16 | CPU model and stepping | Existing CPUID report if available | Compare family, model, stepping and topology against S21 before assigning revision-specific details |
 
 No need to resend identity, CPU, BIOS or charger evidence. No new disassembly or live measurements are requested. These are a dependency list, not a claim that the owner must provide every item before any further research can proceed.
 
@@ -72,7 +79,7 @@ The brief's §9 assigns technical architecture/component database to Phase 2, wh
 | 1. Exact-MTM hardware research | Partial: identity corroborated, exact factory BOM missing |
 | 2. Evidence table with links | Current consolidated baseline exists; grows with research |
 | 3. Confirmed/unconfirmed inventory | Current consolidated baseline exists; device gaps explicit |
-| 4. Ryzen technical architecture | Product specs, generic execution/ISA model and limited maps; detailed Dali microarchitecture open |
+| 4. Ryzen technical architecture | Product specs and candidate Model 20h comparison available. Exact revision and pipeline details open |
 | 5. Motherboard investigation | Family service baseline and historical photo observations; exact-board gaps open |
 | 6. Power/data-flow architecture | Initial conceptual diagrams and generic regulator/protocol lessons; board implementation unverified |
 | 7. Complete application architecture | Not yet drafted; Phase 2 design work |
@@ -84,4 +91,4 @@ Application module boundaries, TypeScript/evidence schema, 3D fidelity, performa
 
 ## Recommended next independent work
 
-Prioritize R1 with an applicable CPU technical source; finish the cell/rank/module parts of R2 and mechanics/SSD comparison in R3, then advance SATA/PCIe R4. Toshiba S14–S16 and Alliance S17 are now working source paths and should not be treated as missing. Continue R6–R8 afterward and prepare the research review. Device-dependent unknowns stay visible.
+Continue R1 if direct revision evidence emerges. Prioritize the cell/rank/module parts of R2 and mechanics/SSD comparison in R3, then advance SATA/PCIe R4. Toshiba S14–S16 and Alliance S17 are now working source paths and should not be treated as missing. Continue R6–R8 afterward and prepare the research review. Device-dependent unknowns stay visible.

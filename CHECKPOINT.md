@@ -1,6 +1,6 @@
-# Inside My Laptop — Current checkpoint 012
+# Inside My Laptop — Current checkpoint 013
 
-Current handoff: [checkpoints/CHECKPOINT_012.md](checkpoints/CHECKPOINT_012.md). Consolidated 2026-12-24 (workspace UTC); new sources were retrieved 2026-12-23 before the session interruption.
+Current handoff: [checkpoints/CHECKPOINT_013.md](checkpoints/CHECKPOINT_013.md). Consolidated 2026-12-24 (workspace UTC).
 
 **Phase 1 remains incomplete. No application implementation or owner approval is claimed.**
 
@@ -12,6 +12,6 @@ Checkpoint 012 resolves the Toshiba model-datasheet gap: manufacturer-linked doc
 
 DDR4 research now covers bank organization, burst operations, ACTIVATE/PRECHARGE/REFRESH, CAS latency and conditional calculations, using a clearly labelled Alliance example datasheet. Actual module identity, ranks and channel mode remain unknown.
 
-The CPU note adds a general execution/ISA model and AMD generation-applicability cautions. An applicable detailed Dali/3250U microarchitecture source remains unresolved. Phase 1's remaining items and Phase 2 design work remain listed in the checklist.
+Checkpoint 013 adds a [Ryzen architecture comparison](research/RYZEN_3250U_ARCHITECTURE.md), PCIe training, CMOS and cooling research. AMD Model 20h A1 matches the published cache totals. The laptop revision remains unconfirmed. Phase 1's remaining items and Phase 2 design work remain listed in the checklist.
 
 Old checkpoints retain historical “Toshiba datasheet missing” and 8 GB statements. Use current documents. The final chat reports the actual pushed commit; this pointer alone does not certify publication.

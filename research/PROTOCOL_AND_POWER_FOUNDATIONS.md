@@ -74,3 +74,17 @@ Initial, cited conceptual baselines now exist for I²C, SMBus, SPI, USB structur
 ## Later research update — Checkpoint 012
 
 [Toshiba model specifications](TOSHIBA_MQ04ABF100.md) now resolve the prior exact-drive datasheet gap. [DDR4 foundations](DDR4_FOUNDATIONS.md) add commands, banks, refresh and timing using example chips. [CPU baseline](CPU_ARCHITECTURE_BASELINE.md) adds a general execution/ISA lesson; exact Dali microarchitecture remains incomplete. The checkpoint-011 completion assessment above is historical.
+
+## From reset to a working PCIe link (N12)
+
+A PCIe root complex connects the processor and memory system to endpoints such as a PCIe SSD. A link can group several lanes. In the simplified startup sequence in S23 §§3–5, after reset release the transmitter detects a receiver, then the two ends exchange training sequences during polling. Configuration establishes lane numbering and link width and compensates for differences in arrival time across lanes. In the normal L0 state the devices can exchange packets.
+
+This explains why an advertised PCIe generation alone cannot tell us how many lanes an endpoint uses. Training establishes communication. Software discovery then identifies devices and their resources (N11). A working link by itself tells us nothing about whether a filesystem is readable. The observed Toshiba HDD uses SATA, so this PCIe example applies to the platform's expansion possibilities. Actual wiring, negotiated speed and width remain unknown.
+
+## Switching a bit and removing heat (N13–N14)
+
+In the ideal CMOS inverter (S25), a low input turns on a p-channel transistor that pulls the output toward the supply. A high input turns on an n-channel transistor that pulls the output toward ground. Charging and discharging the capacitance on the output takes time through a finite resistance. This is one reason real gates have a propagation delay. This example does not identify a motherboard transistor or reproduce a processor circuit.
+
+Heat can travel from silicon through the package and thermal interface to a heatsink and then into moving air. Some also flows through the board. A fan changes airflow, so the same heat input can give a different steady temperature. In S24 §1, junction-to-ambient thermal resistance equals the steady junction temperature rise above ambient divided by dissipated power, in °C/W. It depends on the test board and airflow.
+
+For example, a 30 °C rise at 10 W gives 3 °C/W for that hypothetical setup. Applying it to the 3250U's 15 W default TDP would require both comparable cooling conditions and evidence of actual dissipation. Neither is available. The 95 °C junction limit (A04) is a manufacturer rating. A warm case or audible fan alone cannot establish a fault or a junction temperature.

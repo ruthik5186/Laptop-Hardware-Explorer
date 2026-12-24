@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 012
+# Current Phase 1 evidence register — Checkpoint 013
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -82,3 +82,18 @@ The HDD ratings supersede older missing-datasheet statements. The DDR4 example p
 | X02 | Generic execution/control/datapath/ISA teaching model | Engineering inference grounded in educational documentation | S19 §§14.2.2–14.3; CPU_ARCHITECTURE_BASELINE.md | Not verified Zen pipeline stages, instruction encodings or throughput |
 | Q01 | 1 TB ≈931.32 GiB; half-rotation at 5400 rpm ≈5.56 ms | Engineering inference (arithmetic) | TOSHIBA_MQ04ABF100.md, inputs S15 | Not free space or complete access latency |
 | Q02 | DDR clock/transfer distinction, 13.75 ns CL example and conditional 19.2/38.4 GB/s bandwidth arithmetic | Engineering inference (explicit assumptions) | DDR4_FOUNDATIONS.md, S17/S03 | Not measured memory latency or bandwidth; channel width/population assumptions stated |
+
+## Checkpoint 013 findings
+
+| ID | Claim | Classification | Evidence | Limit |
+|---|---|---|---|---|
+| X03 | Dali likely belongs to Family 17h Model 20h | Engineering inference | S03, S22 and S21 CPUID 1h | A1 stepping unconfirmed |
+| X04 | Two SMT cores with split 64/32 KB L1, 512 KB L2 per core and shared 4 MB L3 | Manufacturer verified for Model 20h A1 | S21 pp. 32–33, §2.1.8 | Agreement with A02 totals does not verify revision |
+| X05 | Decode, translation, scheduling and retirement example | Engineering inference | S20 §§2.3–2.12, 2.14 | Diagram covers Models 00h–0Fh |
+| X06 | Fabric connects CPU, graphics and DRAM. Two DDR4 channels supported | Manufacturer verified for Model 20h A1 | S21 p. 33, ch. 7 | Contention is a possibility. Channel use unknown |
+| X07 | Effective active frequency can differ from requested performance state | Manufacturer verified for Model 20h A1 | S21 §2.1.4 | No clock trace |
+| N12 | Receiver detection, polling, link width configuration and L0 | Manufacturer documentation | S23 §§3–5 | Generic PCIe example |
+| N13 | Complementary transistor paths invert a bit | Educational reference | S25 inverter | Ideal model |
+| N14 | Thermal resistance depends on the test environment | Manufacturer documentation | S24 §1 | Numerical illustration is hypothetical |
+
+See [Ryzen architecture](RYZEN_3250U_ARCHITECTURE.md) and [protocol and power foundations](PROTOCOL_AND_POWER_FOUNDATIONS.md).

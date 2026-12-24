@@ -1,0 +1,47 @@
+# Ryzen 3 3250U architecture
+
+The E41-55 record shows two physical cores and four logical processors (D02). AMD identifies the 3250U as Dali and specifies 192 KB L1, 1 MB L2 and 4 MB L3 (S03). The strongest match found for the internal layout is AMD's **Family 17h Model 20h revision A1** reference. The match is provisional. [Source register](SOURCE_REGISTER.md) entries S20–S22 explain the evidence.
+
+## Why this reference fits (X03)
+
+The open-source libcpuid identification table matches a Ryzen 3 3### brand pattern with effective family 23 and model 32 to Dali. In hexadecimal these are 17h and 20h. The stepping column accepts any stepping. This independent classification connects AMD's product name to a candidate manual, but the table alone cannot identify the laptop's revision.
+
+AMD's Model 20h A1 reference (S21 pp. 32–33) includes FP5 and describes the following configuration. Agreement with S03 is a useful cross-check. Multiple processors can share these totals.
+
+| Resource | Model 20h A1 reference (X04) | Check against the 3250U |
+|---|---|---|
+| Core complex | Two cores, each running one or two hardware threads | Two threads per core would give the four logical processors recorded in D02 |
+| L1 | Each core has 64 KB of instructions (4-way) and 32 KB of data (8-way) | 2 × (64 + 32) = 192 KB |
+| L2 | 512 KB per core | 2 × 512 = 1024 KB, matching AMD's 1 MB |
+| L3 | 4 MB shared between the cores | Count the shared cache once to obtain 4 MB |
+
+A cache set with four ways can hold four different lines that map to that set. With simultaneous multithreading (SMT), two instruction streams on one core can make use of resources that would otherwise sit idle. They also compete for resources such as cache capacity and execution units. Four logical processors therefore give the scheduler four places to run threads, with no fixed speedup (S21 §2.1.8, S20 §§2.6 and 2.14).
+
+## Following a load and an addition (X05)
+
+This is an **illustrative Family 17h execution example**. AMD's optimization guide (S20 pp. 9, 16) references Models 00h–0Fh for its diagram. Its pipeline widths, queue sizes and cycle counts cannot be assigned to Model 20h from that diagram.
+
+1. The front end predicts which instructions will be needed and fetches them. Decoding translates AMD64 instructions into internal operations. Complex instructions can use microcode.
+2. Suppose one instruction loads a value and another adds it to a running total. The load needs an address. A translation lookaside buffer (TLB) caches mappings from virtual pages to physical pages. A TLB miss concerns the mapping. A data cache miss concerns the value. Either can occur independently.
+3. A hit in the first-level data cache can supply the value locally. A miss can require lower cache levels and ultimately a DRAM request. The dependent addition waits for the value. Meanwhile a scheduler may issue unrelated ready operations out of order to integer or floating-point units.
+4. Retirement tracks completed work and handles exceptions. Speculative work on a wrongly predicted path can be discarded. The order in which units finish work can differ from the program order visible to software.
+
+See S20 §§2.3–2.4, 2.6–2.7 and 2.9–2.12. The [ISA lesson](CPU_ARCHITECTURE_BASELINE.md) explains what software sees.
+
+## Where graphics and DDR4 meet (X06)
+
+In S21 p. 33 and chapter 7, a coherent data fabric connects CPU, graphics, multimedia, I/O and DRAM. The unified memory controller provides the interface to two DDR4 channels. In a conceptual read, the fabric carries a request toward the controller, which must arrange DRAM commands according to bank state and timing. For a closed bank this includes opening a row before reading its columns. See the [DDR4 command example](DDR4_FOUNDATIONS.md).
+
+Graphics work and CPU loads that reach the same memory channels can compete for bandwidth. The reference distinguishes graphics processing, video decoding and the display controller that supplies display output. AMD lists three graphics cores at 1200 MHz for this SKU (A06). Those are separate from the two CPU cores. The installed channel mode, graphics memory allocation, display wiring and arbitration policy remain unknown.
+
+## Why clocks vary (X07)
+
+S21 describes a system management unit with voltage, clock and thermal control. It also describes gating sections of L3 to save power. A requested performance state gives an incomplete picture of delivered speed. Section 2.1.4 compares cycles actually delivered during active time (APERF) with cycles at a reference rate (MPERF). The ratio over an active interval multiplied by the P0 reference frequency gives effective active frequency. Idle time matters separately.
+
+For this SKU, S03 gives 2.6 GHz base, up to 3.5 GHz boost and 15 W default TDP. The boost figure describes a conditional peak (S18). Neither sustained clocks nor Lenovo's configured power limit can be recovered from those ratings.
+
+## What would confirm or change the match
+
+An existing bare-metal CPUID report could resolve the revision. Under S21 CPUID function 1 EAX, base family Fh plus extended family 08h gives 17h. Extended model 2h with base model 0h gives 20h. A1 here expects stepping 1. The manual allows the base model field to vary by product. A different result requires reconsidering applicability.
+
+If available, compare functions 80000005h ECX/EDX (L1 data/instructions), 80000006h ECX/EDX (L2/L3) and 8000001Eh EBX bits 15–8 plus one (threads per core when topology extensions are available). No such capture is in the device record. Even matching fields would leave exact execution timings, firmware settings and physical board routing unverified.

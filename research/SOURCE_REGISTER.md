@@ -1,8 +1,8 @@
-# Source register — Checkpoint 012
+# Source register — Checkpoint 013
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
-**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). Detailed Dali microarchitecture remains unresolved; S18–S19 support only the bounded CPU lesson. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
+**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
 ## Existing sources
 
@@ -94,3 +94,16 @@ All six sources below were retrieved on 2026-12-23. Document identities and cite
 | https://old.hotchips.org/wp-content/uploads/hc_archives/hc28/HC28.23-Tuesday-Epub/HC28.23.90-High-Perform-Epub/HC28.23.911-Zen-AMD-MikeClark-v2.pdf | Candidate returned HTTP 406; no slides obtained |
 
 Failures do not prove document absence. Do not repeat these candidate paths as substantive progress. Manufacturer-linked Toshiba and Alliance documents supply the new technical findings; AMD's page and the educational reference have narrower stated scopes.
+
+## Sources reviewed for checkpoint 013
+
+Reviewed 2026-12-24 (workspace UTC). AMD's public document search returned ZIP packages for publications 55723 and 55772-A1. The references below identify the PDFs inside the packages.
+
+| ID | Source | Sections used | Scope |
+|---|---|---|---|
+| S20 | AMD [Software Optimization Guide for AMD Family 17h Processors](https://docs.amd.com/v/u/en-US/55723_3.01_PUB), 55723 rev 3.01, February 2021 | pp. 9, 11, 16 and §§2.3–2.4, 2.6–2.7, 2.9–2.12, 2.14 | Execution example. The diagram names Models 00h–0Fh |
+| S21 | AMD [Processor Programming Reference for Family 17h Model 20h Revision A1](https://docs.amd.com/v/u/en-US/55772-A1-PUB_3.08), 55772-A1 rev 3.08, April 14, 2021 | pp. 32–33, §§2.1.4, 2.1.8, chapter 7, CPUID 1h, 80000005h, 80000006h and 8000001Eh | Candidate model reference. Exact laptop stepping unknown |
+| S22 | libcpuid [AMD recognition table](https://github.com/anrieff/libcpuid/blob/7ac123e3c13013ff6cd2d8c4ec1881177d71357f/libcpuid/recog_amd.c#L327) and [field order](https://github.com/anrieff/libcpuid/blob/7ac123e3c13013ff6cd2d8c4ec1881177d71357f/libcpuid/libcpuid_util.h#L44) | Ryzen 3 Dali pattern and family/model columns | Independent software classification, no unit measurement |
+| S23 | Texas Instruments [PCIe Link Training Overview](https://www.ti.com/lit/an/snla415/snla415.pdf), SNLA415, August 2022 | §§3–5 | Generic link establishment |
+| S24 | Texas Instruments [Semiconductor and IC Package Thermal Metrics](https://www.ti.com/lit/an/spra953d/spra953d.pdf), SPRA953D, March 2024 | §1 pp. 1–2 | Steady-state test conditions and limits |
+| S25 | Computation Structures [CMOS](https://computationstructures.org/notes/cmos/notes.html) | CMOS inverter and parasitic capacitance discussion | Ideal logic example |
