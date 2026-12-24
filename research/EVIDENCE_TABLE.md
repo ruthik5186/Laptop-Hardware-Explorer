@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 018
+# Current Phase 1 evidence register — Checkpoint 019
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -87,7 +87,7 @@ The HDD ratings supersede older missing-datasheet statements. The DDR4 example p
 
 | ID | Claim | Classification | Evidence | Limit |
 |---|---|---|---|---|
-| X03 | Dali likely belongs to Family 17h Model 20h | Engineering inference | S03, S22 and S21 CPUID 1h | A1 stepping unconfirmed |
+| X03 | Historical Dali to Model 20h inference, revised by X08 | Engineering inference | S03, S22 and S21 CPUID 1h | Comparison only, see X08–X09 |
 | X04 | Two SMT cores with split 64/32 KB L1, 512 KB L2 per core and shared 4 MB L3 | Manufacturer verified for Model 20h A1 | S21 pp. 32–33, §2.1.8 | Agreement with A02 totals does not verify revision |
 | X05 | Decode, translation, scheduling and retirement example | Engineering inference | S20 §§2.3–2.12, 2.14 | Diagram covers Models 00h–0Fh |
 | X06 | Fabric connects CPU, graphics and DRAM. Two DDR4 channels supported | Manufacturer verified for Model 20h A1 | S21 p. 33, ch. 7 | Contention is a possibility. Channel use unknown |
@@ -177,3 +177,12 @@ See [PCIe, NVMe and USB](PCIE_NVME_USB.md) and [board power and charging](BOARD_
 | B06 | UEFI boot services, loader and runtime boundary | Manufacturer verified | S04, S73 | Windows reference path. Actual configuration unknown |
 
 [Motherboard and firmware review](MOTHERBOARD_AND_FIRMWARE.md) · [Consolidated report](PHASE_1_REPORT.md)
+
+## Checkpoint 019 correction
+
+| ID | Claim | Classification | Evidence | Limit |
+|---|---|---|---|---|
+| X08 | Ten matching 82FJ submissions report Family 23 Model 24 Stepping 1 in decimal, equivalent to 17h/18h stepping 1 | Engineering inference from external system reports | S74, S22, S75 | Repeated runs possible. Supersedes X03 as an applicability inference for this laptop. D16 remains open |
+| X09 | Reported cache split is consistent with S03 totals and can occur with a different model identifier from S21 | Engineering inference | S74–S75, A02, X04 | Cache arithmetic cannot select a processor reference or prove associativity |
+
+The [Windows check](DEVICE_CHECK.md) is a collection method only. No results from it have been added to D01–D09.

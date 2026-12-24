@@ -6,6 +6,7 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 ## Current research
 
+- [Priority hardware checks for the actual laptop](research/DEVICE_CHECK.md)
 - [Current checkpoint](CHECKPOINT.md)
 - [Motherboard and firmware review](research/MOTHERBOARD_AND_FIRMWARE.md)
 - [Exact sales configuration and specification conflicts](research/FACTORY_AND_CONFLICTS.md)
@@ -23,7 +24,7 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 - [DDR4 foundations](research/DDR4_FOUNDATIONS.md): cells, ranks, module examples, commands and timing
 - [Storage paths](research/STORAGE_PATHS.md) covers HDD mechanics, SSD comparisons and a SATA read
 - [CPU architecture baseline](research/CPU_ARCHITECTURE_BASELINE.md): general execution model
-- [Ryzen 3 3250U architecture](research/RYZEN_3250U_ARCHITECTURE.md) covers the candidate Model 20h layout, graphics, memory and power
+- [Ryzen 3 3250U architecture](research/RYZEN_3250U_ARCHITECTURE.md) covers the Model 18h and 20h comparison, graphics, memory and power
 
 [PROJECT_BRIEF.md](PROJECT_BRIEF.md) preserves original input, including the superseded RAM assumption. Earlier research notes and numbered checkpoints are historical; use the current inventory and evidence register to resolve conflicts. Raw personal images and identifiers are not included.
 

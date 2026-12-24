@@ -1,10 +1,16 @@
 # Ryzen 3 3250U architecture
 
-The E41-55 record shows two physical cores and four logical processors (D02). AMD identifies the 3250U as Dali and specifies 192 KB L1, 1 MB L2 and 4 MB L3 (S03). The strongest match found for the internal layout is AMD's **Family 17h Model 20h revision A1** reference. The match is provisional. [Source register](SOURCE_REGISTER.md) entries S20–S22 explain the evidence.
+The E41-55 record shows two physical cores and four logical processors (D02). AMD identifies the 3250U as Dali and specifies 192 KB L1, 1 MB L2 and 4 MB L3 (S03). The installed processor's family, model and stepping have not been captured.
 
-## Why this reference fits (X03)
+## Why cache totals cannot identify the revision (X08–X09)
 
-The open-source libcpuid identification table matches a Ryzen 3 3### brand pattern with effective family 23 and model 32 to Dali. In hexadecimal these are 17h and 20h. The stepping column accepts any stepping. This independent classification connects AMD's product name to a candidate manual, but the table alone cannot identify the laptop's revision.
+Checkpoint 019 revises the earlier Model 20h hypothesis. Ten public Geekbench 6 submissions in [S74](SOURCE_REGISTER.md) report **LENOVO 82FJ, LNVNB161216, Ryzen 3 3250U** and **Family 23 Model 24 Stepping 1**. Those are decimal fields. Converting the family and model gives **17h/18h**, whereas AMD reference S21 covers **17h/20h** (decimal model 32). The reports may include repeated runs and do not establish this owner's CPU signature.
+
+All ten report two 64 KB instruction caches, two 32 KB data caches, two 512 KB L2 caches and one 4 MB L3. The earlier Geekbench 5 example in S75 also reports those sizes. These corroborate a teaching layout, but the same totals can fit different model numbers.
+
+The libcpuid table labels a Ryzen 3 3### match at decimal model 24 Picasso and at model 32 Dali (S75, S22). **The table uses the model as input.** Reversing a marketing codename to infer the installed signature is unreliable. Keep AMD's Dali product label from S03, use the product totals for this device and reserve S21 for comparisons. The [read-only check](DEVICE_CHECK.md) can distinguish the two signatures locally.
+
+## Model 20h comparison only (X03–X04)
 
 AMD's Model 20h A1 reference (S21 pp. 32–33) includes FP5 and describes the following configuration. Agreement with S03 is a useful cross-check. Multiple processors can share these totals.
 

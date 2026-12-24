@@ -1,4 +1,4 @@
-# Current hardware inventory — Checkpoint 018
+# Current hardware inventory — Checkpoint 019
 
 Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-24 (workspace UTC clock).
 
@@ -57,4 +57,4 @@ Source IDs resolve in [SOURCE_REGISTER.md](SOURCE_REGISTER.md). See the [checkli
 
 - [Toshiba model specifications](TOSHIBA_MQ04ABF100.md): manufacturer documentation gap resolved for listed ratings; internal platter/head layout and actual condition remain unknown.
 - [DDR4 foundations](DDR4_FOUNDATIONS.md): example-chip banks, commands, refresh and timing; no installed-module identity inferred.
-- [CPU baseline](CPU_ARCHITECTURE_BASELINE.md): general execution/ISA lesson and Zen-generation applicability caution; see the [Model 20h comparison](RYZEN_3250U_ARCHITECTURE.md) for checkpoint 013. Device stepping remains unknown.
+- [CPU baseline](CPU_ARCHITECTURE_BASELINE.md): general execution/ISA lesson and Zen-generation applicability caution; see the [Model 20h comparison](RYZEN_3250U_ARCHITECTURE.md) and the checkpoint 019 correction. Comparable systems report 18h. Device stepping remains unknown.

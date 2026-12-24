@@ -37,4 +37,4 @@ Use the 2-core/4-thread specification to distinguish physical cores from OS-visi
 
 ## Model-specific follow-up
 
-Checkpoint 013 adds the [Ryzen 3 3250U architecture comparison](RYZEN_3250U_ARCHITECTURE.md). AMD documents the candidate Model 20h A1 layout separately from the earlier models shown in the optimization guide. The device revision remains unconfirmed.
+Checkpoint 013 adds the [Ryzen 3 3250U architecture comparison](RYZEN_3250U_ARCHITECTURE.md). Checkpoint 019 limits the Model 20h A1 document to a comparison because similar 82FJ reports show Model 18h. The device revision remains unconfirmed.

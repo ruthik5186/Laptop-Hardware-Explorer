@@ -1,6 +1,6 @@
 # Inside My Laptop — Phase 1 research report
 
-**Lenovo E41-55 · 82FJ00A0IH · Checkpoint 018 · 24 December 2026 UTC**
+**Lenovo E41-55 · 82FJ00A0IH · Checkpoint 019 · 24 December 2026 UTC**
 
 **Ready for owner review.** The evidence supports a model of this laptop at the level of assemblies, capabilities and functional paths. It does not support a trace-accurate motherboard, a measured boot sequence or a reconstruction of every installed chip. All six research areas in [the brief](../PROJECT_BRIEF.md) §4 are covered below. The final section lists the limits that still need review.
 
@@ -25,7 +25,7 @@ Use the recorded **Ryzen 3 3250U, 16 GB RAM and Toshiba MQ04ABF100** as the devi
 
 AMD identifies the 3250U as Dali with two cores, four threads, 2.6 GHz base and up to 3.5 GHz boost. It lists 192 KB L1, 1 MB L2 and 4 MB L3 (A01–A06). Two threads on a core can use otherwise idle resources and also contend for them. Four logical processors do not imply four physical cores or a fixed speedup.
 
-AMD's Family 17h Model 20h A1 reference fits the cache totals. The link to Dali uses independent identification software, and the actual stepping remains unknown. The [architecture comparison](RYZEN_3250U_ARCHITECTURE.md) separates that hypothesis from AMD's product data and a broader [instruction execution lesson](CPU_ARCHITECTURE_BASELINE.md). Exact pipeline widths and timings remain outside the verified model (X01–X07).
+Ten comparable 82FJ submissions report Family 17h Model 18h stepping 1 (X08–X09). The cache totals also fit Model 20h A1, so they cannot identify the revision. Treat S21 as a comparison only. The [architecture comparison](RYZEN_3250U_ARCHITECTURE.md) separates that hypothesis from AMD's product data and a broader [instruction execution lesson](CPU_ARCHITECTURE_BASELINE.md). Exact pipeline widths and timings remain outside the verified model (X01–X07).
 
 ### B. Memory
 
@@ -63,6 +63,8 @@ The [diagnostic guide](HARDWARE_DIAGNOSTICS.md) covers eight scenarios (K01–K0
 
 ## Unresolved hardware details and review decision
 
+**Priority.** The [read-only Windows check](DEVICE_CHECK.md) targets CPU signature and per-slot RAM first. Board markings matter for an exact physical map. Drive health and firmware policy can stay unspecified for general lessons.
+
 The [checklist](PHASE_1_CHECKLIST.md) tracks the evidence needed to change each conclusion. Existing records are sufficient for this review. No new disassembly is requested.
 
 | Open question | Evidence that could settle it | Proposed treatment until then |
@@ -71,7 +73,7 @@ The [checklist](PHASE_1_CHECKLIST.md) tracks the evidence needed to change each 
 | D11, D14 — board FRU, PCB revision, flash, EC, power ICs, connectors, rails and sequence | Readable existing part markings and matching board documentation | Label functions only. No pinouts, trace overlays, rail values or precise power sequence |
 | D12–D13 — current battery, radio, panel, audio, inputs, cooling and RTC parts | Existing part records, labels or device IDs appropriate to each assembly | Distinguish sales options from present parts. Leave condition and exact replacements unknown |
 | D15 — boot settings, ACPI resources, EC events and sleep states | Existing firmware, OS power and boot reports | Use the reference boot path. Leave installed policy and timing open |
-| D16 — processor revision and internal organization | CPUID family, model, stepping and cache data plus applicable AMD documentation | Keep Model 20h A1 conditional. Omit unsupported cycle counts |
+| D16 — processor revision and internal organization | CPUID family, model, stepping and cache data plus applicable AMD documentation | Use AMD product totals only. Omit unsupported cycle counts |
 | D17 — drive firmware, condition, controller mode, negotiated link, partitions and SSD presence | Existing drive health, controller and disk inventory records | Use Toshiba ratings and illustrative requests only |
 | R01–R03 — USB-C accessory current, 2280 bracket, RAM and OS history | Exact port and mounting documentation or existing build and service records | Retain documented capabilities. Leave unsupported upgrades and chronology open |
 

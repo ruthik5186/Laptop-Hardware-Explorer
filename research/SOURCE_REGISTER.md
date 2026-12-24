@@ -1,8 +1,8 @@
-# Source register — Checkpoint 018
+# Source register — Checkpoint 019
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
-**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. S47–S58 support the assembly guide. S59–S66 cover the exact SKU, shared Lenovo guide and diagnostics. S67–S73 cover board identity and firmware roles. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
+**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. S47–S58 support the assembly guide. S59–S66 cover the exact SKU, shared Lenovo guide and diagnostics. S67–S73 cover board identity and firmware roles. S74–S81 add comparative processor records and Windows field references. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
 ## Existing sources
 
@@ -102,7 +102,7 @@ Reviewed 2026-12-24 (workspace UTC). AMD's public document search returned ZIP p
 | ID | Source | Sections used | Scope |
 |---|---|---|---|
 | S20 | AMD [Software Optimization Guide for AMD Family 17h Processors](https://docs.amd.com/v/u/en-US/55723_3.01_PUB), 55723 rev 3.01, February 2021 | pp. 9, 11, 16 and §§2.3–2.4, 2.6–2.7, 2.9–2.12, 2.14 | Execution example. The diagram names Models 00h–0Fh |
-| S21 | AMD [Processor Programming Reference for Family 17h Model 20h Revision A1](https://docs.amd.com/v/u/en-US/55772-A1-PUB_3.08), 55772-A1 rev 3.08, April 14, 2021 | pp. 32–33, §§2.1.4, 2.1.8, chapter 7, CPUID 1h, 80000005h, 80000006h and 8000001Eh | Candidate model reference. Exact laptop stepping unknown |
+| S21 | AMD [Processor Programming Reference for Family 17h Model 20h Revision A1](https://docs.amd.com/v/u/en-US/55772-A1-PUB_3.08), 55772-A1 rev 3.08, April 14, 2021 | pp. 32–33, §§2.1.4, 2.1.8, chapter 7, CPUID 1h, 80000005h, 80000006h and 8000001Eh | Comparison only after S74. Exact laptop stepping unknown |
 | S22 | libcpuid [AMD recognition table](https://github.com/anrieff/libcpuid/blob/7ac123e3c13013ff6cd2d8c4ec1881177d71357f/libcpuid/recog_amd.c#L327) and [field order](https://github.com/anrieff/libcpuid/blob/7ac123e3c13013ff6cd2d8c4ec1881177d71357f/libcpuid/libcpuid_util.h#L44) | Ryzen 3 Dali pattern and family/model columns | Independent software classification, no unit measurement |
 | S23 | Texas Instruments [PCIe Link Training Overview](https://www.ti.com/lit/an/snla415/snla415.pdf), SNLA415, August 2022 | §§3–5 | Generic link establishment |
 | S24 | Texas Instruments [Semiconductor and IC Package Thermal Metrics](https://www.ti.com/lit/an/spra953d/spra953d.pdf), SPRA953D, March 2024 | §1 pp. 1–2 | Steady-state test conditions and limits |
@@ -194,3 +194,18 @@ Reviewed 2026-12-24 UTC. Rechecked S04 for PC startup phases and reviewed S02 pp
 | S71 | Chromium OS [Embedded Controller](https://chromium.googlesource.com/chromiumos/platform/ec/+/HEAD/README.md) | Introduction, legacy implementation. Example software roles only |
 | S72 | Linux v6.12 [ACPI EC driver](https://raw.githubusercontent.com/torvalds/linux/v6.12/drivers/acpi/ec.c) | Event timing comments and acpi_ec_submit_query, lines 46–83 and 1190–1255. Illustrative query handling |
 | S73 | Microsoft [UEFI requirements for Windows platforms](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/uefi-requirements-that-apply-to-all-windows-platforms) | EFI boot services, image services and runtime variable services. No actual firmware configuration inferred |
+
+## Checkpoint 019 sources
+
+Reviewed 2026-12-24 UTC. S74 is a convenience sample of public submissions matching LENOVO 82FJ, LENOVO LNVNB161216 and Ryzen 3 3250U. Runs can repeat the same hardware. These records neither identify the owner nor establish a full MTM match. Only system and processor fields are used.
+
+| ID | Source | Scope |
+|---|---|---|
+| S74 | Geekbench 6 [7561346](https://browser.geekbench.com/v6/cpu/7561346), [7561246](https://browser.geekbench.com/v6/cpu/7561246), [7548763](https://browser.geekbench.com/v6/cpu/7548763), [7546876](https://browser.geekbench.com/v6/cpu/7546876), [7532680](https://browser.geekbench.com/v6/cpu/7532680), [7519368](https://browser.geekbench.com/v6/cpu/7519368), [2391153](https://browser.geekbench.com/v6/cpu/2391153), [2374527](https://browser.geekbench.com/v6/cpu/2374527), [2352743](https://browser.geekbench.com/v6/cpu/2352743), [2335325](https://browser.geekbench.com/v6/cpu/2335325) | CPU identifier, cache sizes and topology on comparable systems |
+| S75 | Geekbench 5 [19477876](https://browser.geekbench.com/v5/cpu/19477876) and libcpuid [Ryzen 3 matching rule](https://github.com/anrieff/libcpuid/blob/7ac123e3c13013ff6cd2d8c4ec1881177d71357f/libcpuid/recog_amd.c#L343) | Earlier cache example without signature. Compare classification with S22 line 327 |
+| S76 | Microsoft [Win32_PhysicalMemory](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-physicalmemory) | Capacity, locator, configured speed, part number and Attributes rank field |
+| S77 | Microsoft [WmiMonitorID](https://learn.microsoft.com/en-us/windows/win32/wmicoreprov/wmimonitorid) | Active flag, manufacturer and product code arrays |
+| S78 | Microsoft [Win32_NetworkAdapter](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-networkadapter) | PhysicalAdapter and Name |
+| S79 | Microsoft [Win32_Battery](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-battery) | Name and capacity fields where supported |
+| S80 | Microsoft [Win32_DiskDrive](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-diskdrive) | Model, firmware revision, size and index |
+| S81 | Microsoft [MSFT_PhysicalDisk](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/msft-physicaldisk) | Storage provider bus, media and health fields |
