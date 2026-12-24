@@ -46,6 +46,6 @@ For a classic USB control read such as a descriptor request, the host sends a se
 
 A USB 2.0 keyboard can wait for the host's next IN poll, return a report and receive an acknowledgement. The term *interrupt transfer* describes this service type. The example does not identify the internal keyboard bus or specify SuperSpeed packet behavior.
 
-S01 p. 5 lists USB-C as data only. The conflicting adapter text in S02 p. 22 remains under review. The connector shape alone cannot establish charging, video output, internal hub topology or a negotiated speed.
+S01 p. 5 lists USB-C as data only. S60 p. 3 describes power out to accessories. The [USB-C review](FACTORY_AND_CONFLICTS.md) explains why S02 p. 22 cannot establish laptop charging. The connector shape alone cannot establish charging, video output, internal hub topology or a negotiated speed.
 
 [Source register](SOURCE_REGISTER.md) · [Evidence table](EVIDENCE_TABLE.md)

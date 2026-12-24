@@ -1,4 +1,4 @@
-# Phase 1 research checklist — Checkpoint 016
+# Phase 1 research checklist — Checkpoint 017
 
 Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 remains **in progress**. Updated 2026-12-24 (workspace UTC clock).
 
@@ -48,6 +48,12 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] R7 document [Wi-Fi, display, speakers, keyboard, touchpad and RTC battery](ASSEMBLIES.md) with per-part evidence limits (J04–J09).
 - [x] Cross-check §4E coverage with the [battery and charging lesson](BOARD_POWER_AND_CHARGING.md). General coverage is complete. Device identification remains open.
 
+## Checkpoint 017 additions
+
+- [x] R8 document [eight diagnostic scenarios](HARDWARE_DIAGNOSTICS.md) and the limits of each observation.
+- [x] R9 verify the [exact sales configuration](FACTORY_AND_CONFLICTS.md) in Lenovo S59, separate from current hardware and serial-specific parts.
+- [x] R10 reconcile memory, OS, charging, USB-C direction, M.2 and factory assembly options. Keep unresolved details visible for review.
+
 ## Research status and remaining independent work
 
 | ID | Work and current state | Next action | Measurable completion criterion |
@@ -59,11 +65,11 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 | R5 | General bus lessons complete | Preserve USB-C conflict under R10 and exact bus routing under D14 | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
 | R6 | General power, charging, protection and cooling lessons complete | Keep exact parts and rails under D11–D14 | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
 | R7 | All §4E assemblies covered at teaching level | Reconcile part identifiers under D11–D13 if evidence becomes available | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
-| R8 | Diagnostics/failure mechanisms not developed | Develop evidence-backed conceptual failure/diagnostic lessons consistent with documented hardware | Distinguish symptoms from confirmed fault causes; no unsupported component diagnosis, live-board instructions or claimed repair outcome |
-| R9 | Exact factory configuration unresolved | Seek public exact-MTM manufacturer record or relevant parts catalog | Either a verified exact-MTM record with citation, or a documented unavailable-BOM limitation submitted for owner acceptance |
-| R10 | Source inconsistencies unresolved | Retain USB-C and M.2 conflicts; pursue exact applicability when a suitable official source is available | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
+| R8 | General diagnostics complete | Preserve symptom versus cause distinctions in the report | Distinguish symptoms from confirmed fault causes; no unsupported component diagnosis, live-board instructions or claimed repair outcome |
+| R9 | Exact model sheet retrieved (S59) | Keep serial-specific FRUs and configuration history unknown | Either a verified exact-MTM record with citation, or a documented unavailable-BOM limitation submitted for owner acceptance |
+| R10 | Source review complete. Acceptance pending | Retain 2280 mounting, accessory current, actual channel mode and device history as unknown | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
 
-The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a candidate reference pending revision confirmation. DDR4 general operation can now be taught with an explicit example-chip boundary. Diagnostics, exact part identification and the evidence review remain open.
+The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a candidate reference pending revision confirmation. DDR4 general operation can now be taught with an explicit example-chip boundary. The exact SKU is documented. Current component identifiers and owner review remain open.
 
 ## Installed-unit findings dependent on more evidence
 
@@ -72,7 +78,7 @@ The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 
 | D10 | Per-module memory configuration, ranks/timings, channel mode | Existing CPU-Z Memory/SPD pages for populated slots or equivalent report; targeted Win32_PhysicalMemory output can establish some module fields but normally not active channel mode | Report each established field with provenance; leave unsupported ranks/timings/channel mode unknown |
 | D11 | Board FRU/PCB revision and IC identities | Existing readable board/label photos or suitable exact-board parts documentation | Match markings to applicable datasheets; SMBIOS LNVNB161216 alone is insufficient |
 | D12 | Battery and wireless-card models | Existing label photo and physical network-adapter name | Identify current parts with evidence, then source their specifications |
-| D13 | Panel, speakers and other variant assemblies | Existing panel/parts reports, service records or photos where available | Separate family offerings from the actual installed variant |
+| D13 | Current panel, speakers and other parts beyond F05–F07 | Existing panel/parts reports, service records or photos where available | Separate family offerings from the actual installed variant |
 | D14 | Physical rails, routing and power sequence | Reliable documentation applicable to the identified board; photos alone may be insufficient | Verify each connection/value or explicitly defer it; never fabricate a schematic |
 | D15 | Actual supported sleep modes and firmware resource contents | Optional existing OS reports if later needed | Verify support separately from generic ACPI state definitions; not required to write general lessons |
 | D16 | CPU model and stepping | Existing CPUID report if available | Compare family, model, stepping and topology against S21 before assigning revision-specific details |
@@ -94,7 +100,7 @@ The brief's §9 assigns technical architecture/component database to Phase 2, wh
 
 | Initial deliverable (§10) | Current status |
 |---|---|
-| 1. Exact-MTM hardware research | Partial: identity corroborated, exact factory BOM missing |
+| 1. Exact-MTM hardware research | S59 verifies the sales configuration. Serial-level parts list unavailable |
 | 2. Evidence table with links | Current consolidated baseline exists; grows with research |
 | 3. Confirmed/unconfirmed inventory | Current consolidated baseline exists; device gaps explicit |
 | 4. Ryzen technical architecture | Product specs and candidate Model 20h comparison available. Exact revision and pipeline details open |
@@ -109,4 +115,4 @@ Application module boundaries, TypeScript/evidence schema, 3D fidelity, performa
 
 ## Recommended next independent work
 
-Develop symptom-based diagnostics (R8), then review exact-MTM documentation and conflicts (R9–R10). Consolidate the report with the remaining device-specific limits and revisit R1 if direct CPU revision evidence emerges.
+Consolidate the report and audit the remaining board-level coverage, particularly firmware flash, embedded-controller roles and physical evidence limits. Revisit R1 if direct CPU revision evidence emerges. Present unresolved items for owner review before declaring Phase 1 complete.

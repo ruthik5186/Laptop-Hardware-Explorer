@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 016
+# Current Phase 1 evidence register — Checkpoint 017
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -6,13 +6,13 @@ This register replaces the historical intake as the current index. [Checkpoint 0
 
 ## Classification rules
 
-Use Manufacturer verified, Exact SKU documented, Platform-level specification, Photograph verified, Engineering inference, or Unknown / needs investigation. Source authority and device applicability are separate: a protocol document verifies a general fact without verifying its use on this motherboard. Linux documentation is labelled **Platform-level specification (general software/protocol documentation)**, not manufacturer verification. Owner reports remain explicitly identified as provenance under Unknown / needs investigation until corroborated. No factory BOM row currently qualifies as Exact SKU documented.
+Use Manufacturer verified, Exact SKU documented, Platform-level specification, Photograph verified, Engineering inference, or Unknown / needs investigation. Source authority and device applicability are separate: a protocol document verifies a general fact without verifying its use on this motherboard. Linux documentation is labelled **Platform-level specification (general software/protocol documentation)**, not manufacturer verification. Owner reports remain explicitly identified as provenance under Unknown / needs investigation until corroborated. S59 establishes F01–F09 as Exact SKU documented. Serial-specific part numbers remain unknown.
 
 ## Current device evidence
 
 | IDs | Current claim | Category | Source/location | Limits |
 |---|---|---|---|---|
-| D01 | Full MTM 82FJ00A0IH on device label | Photograph verified | U05, DEVICE_EVIDENCE_AND_BOOT.md | Factory BOM not retrieved |
+| D01 | Full MTM 82FJ00A0IH on device label | Photograph verified | U05, DEVICE_EVIDENCE_AND_BOOT.md | S59 matches MTM, no serial-level parts list |
 | D02 | Ryzen 3 3250U, 2 cores/4 logical processors | Photograph verified | U02, same file | Screenshot-reported identification |
 | D03–D04 | 16 GB RAM; 2/2 slots, SODIMM, displayed 2400 MHz; 13.9 GB usable/2.1 GB reserved | Photograph verified | U01/U02, same file | Module layout/channel mode and reservation cause unknown |
 | D05 | TOSHIBA MQ04ABF100 drive model | Photograph verified | U03, same file | Model ratings now manufacturer verified by S14–S16/T01–T08; actual condition unmeasured |
@@ -60,9 +60,9 @@ Explanations and applicability limits: [PROTOCOL_AND_POWER_FOUNDATIONS.md](PROTO
 
 ## Unresolved evidence, not claims
 
-Exact factory BOM; RAM module identity/ranks/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA mode and PCIe configuration; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
+Serial-specific build list; RAM module identity/ranks/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA mode and PCIe configuration; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
 
-R01 (USB-C inconsistency), R02 (M.2 2280 applicability) and R03 (capability versus active memory mode) remain open. R03's old 8 GB reference is superseded by D03; channel-mode uncertainty remains.
+See [R01–R03 decisions](FACTORY_AND_CONFLICTS.md) for USB-C power direction, M.2 mounting and published versus observed RAM.
 
 
 ## Checkpoint 012 findings
@@ -148,3 +148,18 @@ See [PCIe, NVMe and USB](PCIE_NVME_USB.md) and [board power and charging](BOARD_
 | J07 | Six-row unlit keyboard, separate cable, example matrix | S01 p. 4, S02 pp. 48–49, S55 | Electrical matrix and controller |
 | J08 | Two-button multi-touch pad, example sensing and contact reporting | S01 p. 4, S02 pp. 48–49, S56–S57 | Sensor, interface and certification |
 | J09 | Observed coin cell, CMOS/RTC naming and backup role | D08, S02 pp. 40–41, S58 | Cell specification and condition |
+
+## Checkpoint 017 findings
+
+| IDs | Claim | Classification | Evidence | Limit |
+|---|---|---|---|---|
+| F01–F04 | Ryzen 3 3250U, 1 × 8 GB DDR4-2400, 1 TB 5400 rpm HDD, FreeDOS | Exact SKU documented | S59 pp. 1–2 | D03 shows 16 GB. D09 reports Windows 10. Change history unknown |
+| F05–F07 | HD TN panel, 2×2 11ac, stereo speakers, mono mic, HD camera and Indian English keyboard | Exact SKU documented | S59 p. 2 | No current component ID inferred |
+| F08–F09 | 45 Wh, 45 W round tip, case and security options | Exact SKU documented | S59 p. 2 | D07 independently corroborates adapter wattage |
+| R01 | Dedicated laptop power input. Shared guide describes accessory power output | Platform-level specification | S01 pp. 4–5, S02 pp. 22, 27, S60 p. 3, F08 | No laptop USB-C charging or video claim |
+| R02 | 2242 listed. 2280 procedures limited to selected models | Platform-level specification | S01 p. 3, S02 pp. 38–39 | Exact mounting unresolved |
+| R03 | Sales memory, observed total and later platform test ceiling differ in scope | Engineering inference | F02, D03, S01 p. 3, S60 p. 5 | Active channels and history unknown |
+| K01–K04 | Startup, restart, memory and storage fault isolation | Engineering inference | S02, S04, S60–S64 | No incident, scan or event observed |
+| K05–K08 | Cooling, charging, Wi-Fi and clock comparisons | Engineering inference | J01–J04, J09, N23–N26, S58, S60, S65–S66 | No part diagnosis or repair claim |
+
+[Configuration decisions](FACTORY_AND_CONFLICTS.md) · [Diagnostic reasoning](HARDWARE_DIAGNOSTICS.md)

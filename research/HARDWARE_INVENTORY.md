@@ -1,8 +1,8 @@
-# Current hardware inventory — Checkpoint 016
+# Current hardware inventory — Checkpoint 017
 
 Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-24 (workspace UTC clock).
 
-This is the current inventory. [Checkpoint 010 inventory](history/HARDWARE_INVENTORY_010.md) preserves historical intake. The original **8 GB** assumption is superseded by **16 GB** observed in the owner's screenshots. No upgrade history is inferred.
+This is the current inventory. [Checkpoint 010 inventory](history/HARDWARE_INVENTORY_010.md) preserves historical intake. Lenovo specifies **1 × 8 GB** for sale. The owner's screenshots show **16 GB**. No upgrade history is inferred.
 
 ## Installed-unit evidence
 
@@ -10,7 +10,7 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 
 | Item | Current finding | Evidence and limit |
 |---|---|---|
-| Identity | Lenovo E41-55, full MTM 82FJ00A0IH | D01, photograph verified label; exact factory BOM unknown |
+| Identity | Lenovo E41-55, full MTM 82FJ00A0IH | D01, photograph verified label; S59 confirms sales configuration, no serial-level parts list |
 | CPU | Ryzen 3 3250U; OS reports 2 cores/4 logical processors | D02, photograph verified screenshot |
 | RAM | **16 GB**; Task Manager reports 2/2 slots, SODIMM, 2400 MHz | D03; per-module capacities, part numbers, ranks and active channel mode unknown; do not assume 2 × 8 GB |
 | Usable/reserved memory | 13.9 GB usable, 2.1 GB hardware reserved | D04; do not assign the entire reservation to graphics |
@@ -20,6 +20,10 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 | Adapter | ADLX45NCC3A, 45 W, 20 V DC/2.25 A | D07, photograph verified label; not measured consumption |
 | Interior assemblies | Fan, copper heatpipe/heatsink, two SO-DIMM sockets, coin-cell assembly, battery, wireless card/antenna leads, drive bay | D08, historical interior photo; loose RAM module visible, so not current population proof |
 | OS and replacement history | Windows 10; owner reports no replacements | D09, owner report; not independently verified |
+
+## Exact SKU documented
+
+[Lenovo 82FJ00A0IH specifications and comparison](FACTORY_AND_CONFLICTS.md) (S59, F01–F09) identify FreeDOS, one 8 GB DDR4-2400 module, a 1 TB 5400 rpm HDD, HD TN display, stereo speakers, 2×2 802.11ac, 45 Wh battery and 45 W round-tip adapter. D09 reports Windows 10 and no replacements. Sales specifications do not explain the current RAM total or OS history.
 
 ## Manufacturer capabilities, not installed-part proof
 
@@ -39,11 +43,11 @@ See the [assembly guide](ASSEMBLIES.md) for the cooling path, WLAN leads, displa
 
 ## Open conflicts and limits
 
-- S02 HMM p22 has USB-C adapter-checking text, but S01 p5 specifies data-only USB-C. Do not assert charging or video output on USB-C.
+- S02 HMM p22 has USB-C adapter-checking text, but S01 p5 specifies data-only USB-C. S60 p. 3 describes accessory power output. Laptop charging and video over USB-C are unsupported claims.
 - S02 pp38–39 describes M.2 2280/2242 procedures for selected models; S01 lists 2242. Exact-MTM 2280 support remains unverified.
 - CPU channel capability and Task Manager slots-used do not prove active memory channel mode.
 - PCB revision/FRU, chip markings, charging controller, regulators, rail values, sequencing and physical bus routes remain unknown.
-- Current full-MTM identity is corroborated; manufacturer exact-SKU factory configuration is a separate open question.
+- Serial-specific build and service history remain unknown.
 
 Source IDs resolve in [SOURCE_REGISTER.md](SOURCE_REGISTER.md). See the [checklist](PHASE_1_CHECKLIST.md) for next actions. Previously supplied identity, CPU, BIOS and charger evidence need not be requested again.
 

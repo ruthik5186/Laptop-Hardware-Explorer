@@ -2,6 +2,8 @@
 
 For Lenovo E41-55 **82FJ00A0IH**, the strongest interior evidence is D08, a transcription of a historical service photograph. Lenovo's platform sheet (S01) lists options. The maintenance manual (S02) identifies service assemblies and connectors. Page references use printed page numbers. The examples below explain mechanisms without assigning unseen parts to the laptop.
 
+**Exact SKU update.** [S59 and the configuration review](FACTORY_AND_CONFLICTS.md) identify 802.11ac 2×2, a 1366 × 768 TN panel, stereo speakers and an English (India) unlit keyboard for this sales model. References below to unknown variants concern the current physical parts.
+
 ## Moving heat from the processor to the air
 
 **Thermal interface (J01).** Even smooth-looking metal surfaces touch only at some points. Air pockets impede heat transfer. A thermal interface material fills microscopic gaps between the processor surface and the heatsink base. Lenovo specifically lists silicone grease as a consumable and describes this purpose on p. 29 of S02. S47 explains the contact principle. The manual permits grease, but D08 cannot establish the installed material, its thickness or its condition.

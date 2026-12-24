@@ -1,8 +1,8 @@
-# Source register — Checkpoint 016
+# Source register — Checkpoint 017
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
-**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. S47–S58 support the assembly guide. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
+**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. S47–S58 support the assembly guide. S59–S66 cover the exact SKU, shared Lenovo guide and diagnostics. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
 ## Existing sources
 
@@ -163,3 +163,20 @@ Reviewed 2026-12-24 UTC. Rechecked S01 pp. 3–5 and S02 printed pp. 29, 39–41
 | S56 | Espressif [Touch Sensor](https://docs.espressif.com/projects/esp-idf/en/v4.4.8/esp32/api-reference/peripherals/touch_pad.html) | Electrode and capacitance principle only |
 | S57 | Microsoft [Windows Precision Touchpad collection](https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/touchpad-windows-precision-touchpad-collection) | Contact ID, X and Y report fields. Certification unknown |
 | S58 | Linux [Real Time Clock drivers](https://docs.kernel.org/admin-guide/rtc.html) | Battery-backed wall clock concept. No OS driver attribution |
+
+## Checkpoint 017 sources
+
+Reviewed 2026-12-24 UTC. The [PSREF detail page](https://psref.lenovo.com/Detail/Lenovo/Lenovo_E41_55?M=82FJ00A0IH) loads a web application. Its public single-model PDF export returned a two-page document with the exact MTM on both pages. The export replaces earlier unsuccessful lookups for sales specifications. The parts lookup did not provide a unit-specific build list. No serial number was used.
+
+| ID | Source | Use and scope |
+|---|---|---|
+| S59 | Lenovo [E41-55 82FJ00A0IH PSREF export](https://psref.lenovo.com/api/model/pdfexport/singleModel?model_code=82FJ00A0IH&country_code=IN) | pp. 1–2, model announcement 2021-11-19. Exact SKU sales configuration, no serial-specific FRUs |
+| S60 | Lenovo [E41–50 and E41–55 User Guide](https://download.lenovo.com/consumer/mobiles_pub/e41_55_ug_en.pdf), first edition December 2020 | Printed pp. 3, 5, 9, 13–14, 24 and 52. MT 82FJ covered, shared guide |
+| S61 | Microsoft [Event ID 41](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart) | Unexpected shutdown, bugcheck and missing error data |
+| S62 | Microsoft [WHEA error records](https://learn.microsoft.com/en-us/windows-hardware/drivers/whea/error-records) | Platform memory and PCI Express record sections |
+| S63 | [Memtest86+](https://memtest.org/) | Troubleshooting RAM Errors, limits of module attribution |
+| S64 | Microsoft [Disk errors and data corruption](https://learn.microsoft.com/en-us/troubleshoot/windows-server/backup-and-storage/troubleshoot-data-corruption-and-disk-errors) | Windows Server Storport events 129 and 153 as examples only |
+| S65 | Microsoft [Powercfg options](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options) | /batteryreport, battery usage history |
+| S66 | Microsoft [Analyze the wireless network report](https://support.microsoft.com/en-us/windows/experience/connectivity-networking/analyze-the-wireless-network-report) | Adapter details, session results and disconnect reasons |
+
+S59 retrieved PDF SHA-256 was `a771ea8b921b38a2c11959da0175391424373f5b5b0fe9bb804e013c9c2dc210`. A regenerated export can differ. Recheck the model heading and table fields. S02 pp. 21–23 and 27 were also reviewed for fault recurrence, charging and port labels.
