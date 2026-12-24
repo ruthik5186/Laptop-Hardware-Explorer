@@ -1,12 +1,14 @@
-# Inside My Laptop — Current checkpoint 014
+# Inside My Laptop — Current checkpoint 015
 
-Current handoff: [checkpoints/CHECKPOINT_014.md](checkpoints/CHECKPOINT_014.md). Consolidated 2026-12-24 (workspace UTC).
+Current handoff: [checkpoints/CHECKPOINT_015.md](checkpoints/CHECKPOINT_015.md). Consolidated 2026-12-24 (workspace UTC).
 
 **Phase 1 remains incomplete. No application implementation or owner approval is claimed.**
 
 Start with [README.md](README.md), [current inventory](research/HARDWARE_INVENTORY.md), [evidence register](research/EVIDENCE_TABLE.md) and [Phase 1 checklist](research/PHASE_1_CHECKLIST.md).
 
 Current observed device remains Lenovo E41-55 MTM **82FJ00A0IH**, Ryzen 3 3250U, **16 GB RAM**, Toshiba MQ04ABF100, UEFI FECN18WW V1.03 and 45 W adapter. Owner reports Windows 10 and no replacements. No new personal images or device measurements were collected.
+
+Checkpoint 015 adds [PCIe transactions, NVMe queues and USB transfers](research/PCIE_NVME_USB.md) and [board power and charging](research/BOARD_POWER_AND_CHARGING.md). These examples explain the mechanisms. The installed controllers, rail sequence and battery policy remain unverified.
 
 Checkpoint 012 resolves the Toshiba model-datasheet gap: manufacturer-linked documents explicitly cover MQ04ABF100 and substantiate its 1 TB, 5400 rpm, 128 MiB, SATA up to 6 Gbit/s, 512e, drive-managed SMR and 7 mm ratings. These are model specifications, not actual health/performance measurements.
 

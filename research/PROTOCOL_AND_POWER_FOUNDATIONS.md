@@ -1,4 +1,4 @@
-# Protocol and power foundations — Checkpoint 011
+# Protocol and power foundations — Checkpoint 015
 
 This research adds general explanations for future beginner/engineering lessons. It does **not** establish the E41-55 board's wiring, bus devices, addresses, voltage rails or timings. Source IDs resolve in [SOURCE_REGISTER.md](SOURCE_REGISTER.md); claim IDs N01–N11 resolve in the current evidence register. All device-specific applications below are explicitly unknown or engineering inference.
 
@@ -64,16 +64,11 @@ Section 6 explains that the input capacitor helps stabilize the input against sw
 
 **N11, S13:** the Linux PCI subsystem discovers devices and notifies matching drivers. Driver initialization includes enabling a device, obtaining its I/O or memory-mapped resources, setting DMA constraints and registering interrupt handling. This is an example of how software discovers and operates hardware, rather than a claim that a CPU manually copies every transfer byte.
 
-**Applicability:** the owner reports Windows 10. These sources explain an explicitly labelled Linux software example; they do not identify Windows drivers, the E41-55 storage controller, negotiated SATA speed, NCQ support, DMA behavior of a particular request, or PCIe topology. S12 also contains historical sections: its older NCQ/queue-depth remarks are not imported as current facts. Detailed SATA framing and PCIe lane/link/transaction semantics remain open.
+**Applicability:** the owner reports Windows 10. These sources explain an explicitly labelled Linux software example; they do not identify Windows drivers, the E41-55 storage controller, negotiated SATA speed, NCQ support, DMA behavior of a particular request, or PCIe topology. S12 also contains historical sections: its older NCQ/queue-depth remarks are not imported as current facts.
 
-## What this closes, and what it does not
+## Related lessons
 
-Initial, cited conceptual baselines now exist for I²C, SMBus, SPI, USB structure, ACPI tables, S3/S4 semantics a buck power stage, and illustrative ATA/PCI software layers. This is substantive research progress. It does not complete CPU microarchitecture, DDR4 internals/timings, HDD mechanics, PCIe/SATA transactions, thermal behavior, semiconductor fundamentals, component diagnostics or the installed-board investigation. Those remain explicit checklist items.
-
-
-## Later research update — Checkpoint 012
-
-[Toshiba model specifications](TOSHIBA_MQ04ABF100.md) now resolve the prior exact-drive datasheet gap. [DDR4 foundations](DDR4_FOUNDATIONS.md) add commands, banks, refresh and timing using example chips. [CPU baseline](CPU_ARCHITECTURE_BASELINE.md) adds a general execution/ISA lesson; exact Dali microarchitecture remains incomplete. The checkpoint-011 completion assessment above is historical.
+The [SATA example](STORAGE_PATHS.md) explains the drive command path. The [PCIe, NVMe and USB examples](PCIE_NVME_USB.md) trace transactions and transfers. The [power and charging lesson](BOARD_POWER_AND_CHARGING.md) covers passive components, charger control, battery protection and SMBus timing. Exact implementations remain open in the [checklist](PHASE_1_CHECKLIST.md).
 
 ## From reset to a working PCIe link (N12)
 

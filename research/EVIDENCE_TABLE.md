@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 014
+# Current Phase 1 evidence register — Checkpoint 015
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -60,7 +60,7 @@ Explanations and applicability limits: [PROTOCOL_AND_POWER_FOUNDATIONS.md](PROTO
 
 ## Unresolved evidence, not claims
 
-Exact factory BOM; RAM module identity/ranks/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA controller mode and PCIe transactions; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
+Exact factory BOM; RAM module identity/ranks/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA mode and PCIe configuration; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
 
 R01 (USB-C inconsistency), R02 (M.2 2280 applicability) and R03 (capability versus active memory mode) remain open. R03's old 8 GB reference is superseded by D03; channel-mode uncertainty remains.
 
@@ -114,3 +114,21 @@ See [Ryzen architecture](RYZEN_3250U_ARCHITECTURE.md) and [protocol and power fo
 | N17 | Ready exchange, frame delimiters and CRC response | Implementation example | S35 lines 586–750 | No captured traffic |
 
 See [DDR4](DDR4_FOUNDATIONS.md) and [storage paths](STORAGE_PATHS.md).
+
+## Checkpoint 015 findings
+
+| ID | Claim | Classification | Source | Limit |
+|---|---|---|---|---|
+| N18 | Posted memory writes, tagged reads and split completions | Engineering tutorial | S36 parts 1–2 | Generic PCIe transactions |
+| N19 | Host queue pair, 64-byte commands, 16-byte results, phase and doorbells | Implementation examples | S37, S38 | Driver and queue setup unknown |
+| N20 | A storage read can deliver data via PCIe Memory Writes | Engineering inference | S36–S38 | Hypothetical NVMe SSD, separate from D05 |
+| N21 | USB host tree, endpoint zero and enumeration requests | Technical documentation | S08, S39–S41 | Actual topology unknown |
+| N22 | Four USB transfer types and polling | Engineering tutorial | S42 | USB 2.0 example only |
+| N23 | Adapter selection, charge reduction and optional battery assistance | Manufacturer example | S43 §§7.1–7.4 | No installed controller match |
+| N24 | Inductor ripple, input and output capacitors, switching and feedback | Engineering inference | S11 §§1–3, 5–7 and S43 §7.3.6 | No component values or rail assignment |
+| N25 | Charge stages and controller-specific termination | Manufacturer examples | S43 §7.4.1, S44 §5 and fig. 14 | Exact charging policy unknown |
+| N26 | Pack gauging and protective functions | Manufacturer example | S45 pp. 1, 3 | Pack identity unknown |
+| N27 | Open-drain signaling and 25–35 ms clock-low timeout window | Specification | S46 fig. 3, §4.2.2 and table 2 | SMBus 3.2 only |
+| Q03 | 45 W input less example loads and losses leaves 12 W or 2 W | Engineering inference | D07 and N23 | Only the adapter rating is observed |
+
+See [PCIe, NVMe and USB](PCIE_NVME_USB.md) and [board power and charging](BOARD_POWER_AND_CHARGING.md).

@@ -1,8 +1,8 @@
-# Source register — Checkpoint 014
+# Source register — Checkpoint 015
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
-**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
+**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
 ## Existing sources
 
@@ -124,3 +124,23 @@ Reviewed 2026-12-24 UTC. Additional review of S16 covers p. 1 (NCQ), pp. 9–10 
 | S33 | Intel [Serial ATA AHCI 1.3.1](https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/serial-ata-ahci-spec-rev1-3-1.pdf) | §§3.3.13–14, 4.2, 5.5, 5.6.2.1, 5.6.2.3 and 5.6.4, controller structures and transfers. AHCI mode unconfirmed |
 | S34 | Linux v6.12 [libata-sata.c](https://github.com/torvalds/linux/blob/v6.12/drivers/ata/libata-sata.c#L151-L181) | ata_tf_to_fis field mapping. Software example only |
 | S35 | LiteSATA [link.py](https://github.com/enjoy-digital/litesata/blob/238b95db5fad5a6542b44d18061588545dd40536/litesata/core/link.py#L586-L750) | Transmit and receive state machines. Illustrates framing and CRC response, independent of the laptop |
+
+## Checkpoint 015 sources
+
+Reviewed 2026-12-24 UTC. S11 was also reviewed in §§2–3 and 5 for inductor ripple and feedback.
+
+| ID | Reference | Evidence used and limits |
+|---|---|---|
+| S36 | Xillybus, PCI Express TLP primer [part 1](https://xillybus.com/tutorials/pci-express-tlp-pcie-primer-tutorial-guide-1) and [part 2](https://xillybus.com/tutorials/pci-express-tlp-pcie-primer-tutorial-guide-2) | Memory read, write and completion examples, ordering and split completions. Engineering tutorial |
+| S37 | SPDK, [Submitting I/O to an NVMe Device](https://spdk.io/doc/nvme_spec.html) | Host-memory queues, command and completion sizes, doorbells, buffer mapping and polling |
+| S38 | Linux v6.12 [NVMe PCI driver](https://github.com/torvalds/linux/blob/v6.12/drivers/nvme/host/pci.c#L989-L1085) | Completion phase, DMA barrier, queue wrap and head doorbell. Software example |
+| S39 | Linux [USB Host Side API](https://docs.kernel.org/driver-api/usb/usb.html) | Introduction and host-side API model, host/hub tree and device hierarchy |
+| S40 | Microsoft Learn [USB control transfer](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-control-transfer) | About the default endpoint, bidirectional endpoint zero |
+| S41 | Beyond Logic, USB in a NutShell [chapter 6](https://www.beyondlogic.org/usbnutshell/usb6.shtml) | Standard device requests for addressing, descriptors and configuration |
+| S42 | Beyond Logic, USB in a NutShell [chapter 4](https://www.beyondlogic.org/usbnutshell/usb4.shtml) | Control, interrupt, bulk and isochronous transfers. Classic USB examples only |
+| S43 | Texas Instruments [bq24780S](https://www.ti.com/lit/ds/symlink/bq24780s.pdf), SLUSC27C | §§7.1–7.4, input protection, power selection, charge control, current monitoring, optional hybrid mode |
+| S44 | Texas Instruments [BQ24610 and BQ24617](https://www.ti.com/lit/ds/symlink/bq24610.pdf), SLUS892D | §5 p. 3 and fig. 14 p. 15, charge profile and termination |
+| S45 | Texas Instruments [BQ40Z50-R2](https://www.ti.com/lit/ds/symlink/bq40z50-r2.pdf), SLUSCS4C | pp. 1, 3, pack measurements, capacity estimation, protection and SMBus reporting |
+| S46 | [System Management Bus Specification 3.2](https://www.smbus.org/specs/SMBus_3_2_20220112.pdf), 12 January 2022 | Fig. 3, §4.2.2 and table 2, pull-ups and clock-low timeout |
+
+S43–S45 illustrate distinct design choices. None identifies the E41-55 charger, pack electronics or firmware.

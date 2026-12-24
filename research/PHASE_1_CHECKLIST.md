@@ -1,4 +1,4 @@
-# Phase 1 research checklist — Checkpoint 014
+# Phase 1 research checklist — Checkpoint 015
 
 Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 remains **in progress**. Updated 2026-12-24 (workspace UTC clock).
 
@@ -36,6 +36,12 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] R3 general lesson on [HDD mechanics and SSD architecture](STORAGE_PATHS.md) with platform limits (T09–T10).
 - [x] R4 SATA portion covering drive pins, commands, link framing and an AHCI DMA transfer (T11–T12, N15–N17).
 
+## Checkpoint 015 additions
+
+- [x] R4 trace [PCIe requests, completions and an NVMe read](PCIE_NVME_USB.md) through host queues, DMA and doorbells (N18–N20).
+- [x] R5 explain USB enumeration, four transfer types and SMBus signaling and timeout rules (N21–N22, N27).
+- [x] R6 explain [board regulation, source selection, battery charging and pack protection](BOARD_POWER_AND_CHARGING.md) with example circuits and a conditional power budget (N23–N26, Q03).
+
 ## Research status and remaining independent work
 
 | ID | Work and current state | Next action | Measurable completion criterion |
@@ -43,15 +49,15 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 | R1 | Model 20h A1 layout consistent with product totals. Execution example has broader scope | Seek a direct AMD SKU-to-revision mapping and Dali-specific execution documentation. Retain the conditional comparison if unavailable | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
 | R2 | General DDR4 lesson complete | Keep installed rank, timing and channel questions under D10 | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
 | R3 | Model ratings and general HDD/SSD comparison complete | Track diagnostics under R8 and mounting uncertainty under R10 | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
-| R4 | SATA command and link examples plus PCIe training covered | Add PCIe memory read/write transactions and completions, then trace an NVMe queue request | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
-| R5 | I²C/SPI/SMBus/USB initial notes added | Extend USB host/transfer model and source SMBus electrical/timing distinctions if needed for planned lessons | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
-| R6 | Regulator, CMOS inverter and thermal metrics covered | Add charging, protection, passive components and cooling assembly details | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
-| R7 | Assemblies identified at family level; most internals unexplained | Expand service-manual-based assembly descriptions and generic display/WLAN/audio/input-device principles | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
+| R4 | General SATA, PCIe and NVMe paths complete | Keep device-specific controller and routing questions separate | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
+| R5 | General bus lessons complete | Preserve USB-C conflict under R10 and exact bus routing under D14 | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
+| R6 | General regulation, charging, protection and thermal principles covered | Connect heat flow to the cooling assembly and fan in R7. Keep actual parts and rails under D11–D14 | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
+| R7 | Battery and charger roles covered. Other assembly internals mostly open | Cover fan, heatsink, thermal interface, coin cell, WLAN, audio, display and input devices | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
 | R8 | Diagnostics/failure mechanisms not developed | Develop evidence-backed conceptual failure/diagnostic lessons consistent with documented hardware | Distinguish symptoms from confirmed fault causes; no unsupported component diagnosis, live-board instructions or claimed repair outcome |
 | R9 | Exact factory configuration unresolved | Seek public exact-MTM manufacturer record or relevant parts catalog | Either a verified exact-MTM record with citation, or a documented unavailable-BOM limitation submitted for owner acceptance |
 | R10 | Source inconsistencies unresolved | Retain USB-C and M.2 conflicts; pursue exact applicability when a suitable official source is available | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
 
-The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a candidate reference pending revision confirmation. DDR4 general operation can now be taught with an explicit example-chip boundary. Independent protocol, thermal, semiconductor and assembly research can also continue; Phase 1 is not yet complete.
+The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a candidate reference pending revision confirmation. DDR4 general operation can now be taught with an explicit example-chip boundary. Assembly research, diagnostics and the evidence review remain open.
 
 ## Installed-unit findings dependent on more evidence
 
@@ -87,7 +93,7 @@ The brief's §9 assigns technical architecture/component database to Phase 2, wh
 | 3. Confirmed/unconfirmed inventory | Current consolidated baseline exists; device gaps explicit |
 | 4. Ryzen technical architecture | Product specs and candidate Model 20h comparison available. Exact revision and pipeline details open |
 | 5. Motherboard investigation | Family service baseline and historical photo observations; exact-board gaps open |
-| 6. Power/data-flow architecture | Initial conceptual diagrams and generic regulator/protocol lessons; board implementation unverified |
+| 6. Power/data-flow architecture | Conceptual diagrams, transfer examples, regulation and charging covered. Board implementation unverified |
 | 7. Complete application architecture | Not yet drafted; Phase 2 design work |
 | 8. Dependencies with reasons | Required stack exists in brief; rationale document not yet drafted |
 | 9. Initial folder structure | Not yet drafted as an application design |
@@ -97,4 +103,4 @@ Application module boundaries, TypeScript/evidence schema, 3D fidelity, performa
 
 ## Recommended next independent work
 
-Continue R4 with PCIe transactions and NVMe queues. Then extend USB and SMBus, charging and protection, assembly descriptions and diagnostics (R5–R8). Continue the exact-MTM and conflict review (R9–R10). Revisit R1 when direct revision evidence emerges. D10 and the other device-specific unknowns remain separate from completed general lessons.
+Prioritize the remaining R7 assemblies, including cooling details shared with R6. Then develop symptom-based diagnostics (R8), review exact-MTM documentation and conflicts (R9–R10), and consolidate the report for review. Revisit R1 if direct CPU revision evidence emerges. Device-specific gaps remain listed above.

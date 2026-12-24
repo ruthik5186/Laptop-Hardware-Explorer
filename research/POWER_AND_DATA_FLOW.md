@@ -1,4 +1,4 @@
-# Conceptual power and data-flow maps — Checkpoint 011
+# Conceptual power and data-flow maps — Checkpoint 015
 
 **All three diagrams are Engineering inference (C01–C03).** They organize verified capabilities and general documentation into teaching maps. Arrows are functional relationships, not traced PCB nets, physical placement, timing or a schematic. No unknown signal is silently promoted to a verified connection.
 
@@ -30,7 +30,7 @@ flowchart LR
     REG -.-> LOAD["System loads: processor, memory, storage and other assemblies"]
 ```
 
-This is a functional grouping, not a series connection or verified charging direction. The battery charge/discharge circuit cannot be reconstructed from its presence in a photograph. A separate generic buck lesson is justified by S11, but its example topology is not assigned to this board. Adapter rating, CPU TDP, battery energy and measured consumption are different quantities; current measurements are absent.
+The [charging example](BOARD_POWER_AND_CHARGING.md) illustrates how source selection, protection and regulation interact. This is a functional grouping, not a series connection or verified charging direction. The battery charge/discharge circuit cannot be reconstructed from its presence in a photograph. A separate generic buck lesson is justified by S11, but its example topology is not assigned to this board. Adapter rating, CPU TDP, battery energy and measured consumption are different quantities; current measurements are absent.
 
 ## C03: Windows UEFI startup baseline
 
@@ -49,6 +49,6 @@ Actual firmware internals, BCD entries, partition map, enabled devices and stage
 
 - CPU architecture documentation before expanding execution/cache/internal SoC blocks.
 - RAM SPD/channel information before drawing populated channels or claiming per-channel bandwidth.
-- Use the now-verified HDD model ratings S14–S16; follow the [SATA read example](STORAGE_PATHS.md) for command and data flow. PCIe transactions and physical routing remain open.
+- Use the now-verified HDD model ratings S14–S16; follow the [SATA read example](STORAGE_PATHS.md) for command and data flow. The [PCIe and NVMe walkthrough](PCIE_NVME_USB.md) covers a possible expansion path. Physical routing remains unknown.
 - Correct PCB/FRU and chip identities plus reliable circuit documentation before adding rail names, enable order, bus addresses or PCB trace highlights.
 - Owner review of these limitations before accepting a bounded conceptual model for later implementation.
