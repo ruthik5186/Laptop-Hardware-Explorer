@@ -1,6 +1,6 @@
-# Current hardware inventory — Checkpoint 011
+# Current hardware inventory — Checkpoint 012
 
-Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-23 (workspace UTC clock).
+Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-24 (workspace UTC clock).
 
 This is the current inventory. [Checkpoint 010 inventory](history/HARDWARE_INVENTORY_010.md) preserves historical intake. The original **8 GB** assumption is superseded by **16 GB** observed in the owner's screenshots. No upgrade history is inferred.
 
@@ -14,7 +14,7 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 | CPU | Ryzen 3 3250U; OS reports 2 cores/4 logical processors | D02, photograph verified screenshot |
 | RAM | **16 GB**; Task Manager reports 2/2 slots, SODIMM, 2400 MHz | D03; per-module capacities, part numbers, ranks and active channel mode unknown; do not assume 2 × 8 GB |
 | Usable/reserved memory | 13.9 GB usable, 2.1 GB hardware reserved | D04; do not assign the entire reservation to graphics |
-| Drive | TOSHIBA MQ04ABF100 | D05; model identified, manufacturer capacity/RPM/interface/mechanics not verified |
+| Drive | TOSHIBA MQ04ABF100 | D05 identifies installed model; S14–S16 now verify 1 TB, 5400 rpm, 128 MiB, SATA up to 6 Gbit/s, 512e, SMR and 7 mm model ratings; actual health/link speed unmeasured |
 | Firmware | FECN18WW V1.03, 14 January 2021; UEFI mode; EC version 1.18 | D06; version does not identify physical EC or flash chip |
 | Baseboard software identifier | LNVNB161216 | D06; not a verified PCB revision or FRU |
 | Adapter | ADLX45NCC3A, 45 W, 20 V DC/2.25 A | D07, photograph verified label; not measured consumption |
@@ -43,3 +43,9 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 - Current full-MTM identity is corroborated; manufacturer exact-SKU factory configuration is a separate open question.
 
 Source IDs resolve in [SOURCE_REGISTER.md](SOURCE_REGISTER.md). See the [checklist](PHASE_1_CHECKLIST.md) for next actions. Previously supplied identity, CPU, BIOS and charger evidence need not be requested again.
+
+## Checkpoint 012 research additions
+
+- [Toshiba model specifications](TOSHIBA_MQ04ABF100.md): manufacturer documentation gap resolved for listed ratings; internal platter/head layout and actual condition remain unknown.
+- [DDR4 foundations](DDR4_FOUNDATIONS.md): example-chip banks, commands, refresh and timing; no installed-module identity inferred.
+- [CPU baseline](CPU_ARCHITECTURE_BASELINE.md): general execution/ISA lesson and Zen-generation applicability caution; detailed Dali microarchitecture still open.

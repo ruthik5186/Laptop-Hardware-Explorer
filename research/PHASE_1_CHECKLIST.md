@@ -1,6 +1,6 @@
-# Phase 1 research checklist — Checkpoint 011
+# Phase 1 research checklist — Checkpoint 012
 
-Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 remains **in progress**. Updated 2026-12-23 (workspace UTC clock).
+Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 remains **in progress**. Updated 2026-12-24 (workspace UTC clock).
 
 This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline” means the stated narrow deliverable exists, not that an entire hardware domain or exact motherboard has been fully verified. No percentage is assigned because tasks differ substantially in scope.
 
@@ -17,13 +17,20 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] Add bounded Linux ATA/PCI command, DMA and discovery examples (N10–N11), explicitly separate from the owner-reported Windows installation.
 - [x] Draw bounded conceptual data, power-function and boot maps (C01–C03), without invented PCB details.
 
+## Checkpoint 012 additions
+
+- [x] Retrieve manufacturer-linked MQ04ABF100 product overview and manual; verify exact model columns and ratings (S14–S16/T01–T08).
+- [x] Add DDR4 organization, burst, refresh and latency explanations using explicitly identified example-chip documentation (S17/M01–M06).
+- [x] Add generic CPU execution/ISA lesson and AMD generation-applicability cautions (S18–S19/X01–X02); detailed Dali microarchitecture is still open.
+- [x] Check conditional unit/latency/bandwidth calculations and label them as inference rather than measurements (Q01–Q02).
+
 ## Remaining research that does not require more owner input
 
 | ID | Work and current state | Next action | Measurable completion criterion |
 |---|---|---|---|
-| R1 | CPU product specs complete; microarchitecture partial | Locate applicable AMD documentation through published listings/links; establish relevance to 3250U/Dali before importing family details | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
-| R2 | DDR4 capacity/rate/channel capabilities known; internal operation missing | Retrieve accessible manufacturer/JEDEC technical material on DRAM, ranks, banks, refresh, timings and channels | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
-| R3 | HDD model known; ratings/mechanics missing | Find explicit MQ04ABF100 manufacturer coverage; separately research generic HDD mechanics and SSD/NVMe distinctions | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
+| R1 | CPU product specs and generic execution/ISA lesson available; exact Dali microarchitecture incomplete | Locate applicable AMD documentation through published listings/links; establish relevance to 3250U/Dali before importing family details | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
+| R2 | DDR4 bank/burst/command/refresh/timing baseline added; cell and rank/module lessons incomplete | Extend the S17 example-chip baseline with sources on cells, sense amplifiers, ranks/modules and memory-controller behavior; retain example-versus-installed distinction | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
+| R3 | MQ04ABF100 manufacturer ratings verified; internal mechanics and actual condition still incomplete | Use S14–S16 verified ratings; continue generic platter/head/actuator and SSD/NVMe research without inferring internal counts or firmware policy | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
 | R4 | SATA/PCIe compatibility and illustrative Linux software layers; wire-level details missing | Obtain accessible protocol-owner or manufacturer architecture sources | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
 | R5 | I²C/SPI/SMBus/USB initial notes added | Extend USB host/transfer model and source SMBus electrical/timing distinctions if needed for planned lessons | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
 | R6 | Generic regulator lesson and power/boot maps added | Research charging/protection, semiconductor/passive fundamentals and thermal principles from appropriate sources | Cited conceptual explanations for MOSFETs, capacitors, inductors, charging, heat transfer and cooling; no application-note IC treated as installed |
@@ -32,7 +39,7 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 | R9 | Exact factory configuration unresolved | Seek public exact-MTM manufacturer record or relevant parts catalog | Either a verified exact-MTM record with citation, or a documented unavailable-BOM limitation submitted for owner acceptance |
 | R10 | Source inconsistencies unresolved | Retain USB-C and M.2 conflicts; pursue exact applicability when a suitable official source is available | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
 
-These tasks are not all blocked by the missing AMD/Toshiba documents. Independent protocol, thermal, semiconductor and assembly research can continue. Checkpoint 011 completed the initial protocol/power baseline, not the entire remaining research program.
+The Toshiba model-documentation gap is resolved for the listed ratings. The applicable AMD microarchitecture manual remains missing. DDR4 general operation can now be taught with an explicit example-chip boundary. Independent protocol, thermal, semiconductor and assembly research can also continue; Phase 1 is not yet complete.
 
 ## Installed-unit findings dependent on more evidence
 
@@ -65,7 +72,7 @@ The brief's §9 assigns technical architecture/component database to Phase 2, wh
 | 1. Exact-MTM hardware research | Partial: identity corroborated, exact factory BOM missing |
 | 2. Evidence table with links | Current consolidated baseline exists; grows with research |
 | 3. Confirmed/unconfirmed inventory | Current consolidated baseline exists; device gaps explicit |
-| 4. Ryzen technical architecture | Product specs and limited conceptual map; detailed research open |
+| 4. Ryzen technical architecture | Product specs, generic execution/ISA model and limited maps; detailed Dali microarchitecture open |
 | 5. Motherboard investigation | Family service baseline and historical photo observations; exact-board gaps open |
 | 6. Power/data-flow architecture | Initial conceptual diagrams and generic regulator/protocol lessons; board implementation unverified |
 | 7. Complete application architecture | Not yet drafted; Phase 2 design work |
@@ -77,4 +84,4 @@ Application module boundaries, TypeScript/evidence schema, 3D fidelity, performa
 
 ## Recommended next independent work
 
-Continue R2/R3/R4 with accessible technical sources while pursuing R1 through verified manufacturer links. Then expand R6–R8 and prepare the consolidated review report. Device-dependent unknowns stay visible; do not repeatedly replace substantive research with failed URL guesses.
+Prioritize R1 with an applicable CPU technical source; finish the cell/rank/module parts of R2 and mechanics/SSD comparison in R3, then advance SATA/PCIe R4. Toshiba S14–S16 and Alliance S17 are now working source paths and should not be treated as missing. Continue R6–R8 afterward and prepare the research review. Device-dependent unknowns stay visible.

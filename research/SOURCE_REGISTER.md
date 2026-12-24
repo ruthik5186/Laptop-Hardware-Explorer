@@ -1,6 +1,8 @@
-# Source register — Checkpoint 011
+# Source register — Checkpoint 012
 
-Research date: **2026-12-23, workspace UTC clock**. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
+Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
+
+**Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). Detailed Dali microarchitecture remains unresolved; S18–S19 support only the bounded CPU lesson. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
 ## Existing sources
 
@@ -15,7 +17,7 @@ S01, S02 and S04 below are inherited from earlier research records, not freshly 
 
 Device sources U01–U06 and D09 are documented in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_AND_BOOT.md). Those are transcribed earlier observations and owner report, not public manufacturer sources.
 
-## Newly read sources
+## Sources added in checkpoint 011
 
 All nine were retrieved successfully and read on 2026-12-23. Microsoft HTML contains generic authorization UI text, but the article bodies and cited sections were present and readable. No authentication or access bypass was used. PDF titles/revisions were checked in extracted text; NXP p8 and TI p2 were also visually inspected.
 
@@ -33,7 +35,7 @@ All nine were retrieved successfully and read on 2026-12-23. Microsoft HTML cont
 
 S11 was obtained through https://www.ti.com/lit/an/slva477b/slva477b.pdf, which redirected to revision C with a server timestamp query. The source citation above omits that transient query and names the actual revision read. It is an application note, not a laptop-component datasheet.
 
-## Retrieval limitations in this session
+## Retrieval limitations in checkpoint 011
 
 These are access results, not supporting evidence or proof documents do not exist. The useful progress is the nine sources above, not failed lookups.
 
@@ -53,3 +55,42 @@ These are access results, not supporting evidence or proof documents do not exis
 Next document work: a manufacturer-linked applicable AMD manual, an explicit MQ04ABF100 manufacturer record, accessible DDR4 technical references, and PCIe/SATA documentation. Do not repeat failed guessed download paths as progress.
 
 Additional retrievals: https://www.micron.com/products/memory/dram-components/ddr4-sdram returned HTTP 200 but only a 233-byte “Request Rejected” page; it supplies no DDR4 evidence. https://www.seagate.com/blog/how-do-hard-drives-work/ returned HTTP 404. S12 contains visibly historical implementation text elsewhere (including a yet-to-be-merged NCQ reference); only the introductory library role and high-level preparation/issue hooks are used, not those obsolete implementation details.
+
+
+## Sources added in checkpoint 012
+
+All six sources below were retrieved on 2026-12-23. Document identities and cited sections were read; Toshiba overview pp1–2 and the DDR4 feature page were visually checked. No claim that the complete 357-page DDR4 document was reviewed is made.
+
+| ID | Publisher / document | Revision / cited locations | URL | Applicability |
+|---|---|---|---|---|
+| S14 | Toshiba, MQ04AB series product page | Live page: Lineup, Key Features, Technology introduction, Documents | https://toshiba.semicon-storage.com/ap-en/storage/product/internal-specialty/pc/articles/mq04ab-series.html | Explicit MQ04ABF100 model mapping and manufacturer-linked downloads |
+| S15 | Toshiba, Client HDD MQ04AB Series Product Overview | Rev02, April 2020, pp1–2 and footnotes | https://toshiba.semicon-storage.com/content/dam/toshiba-ss-v3/master/en/storage/product/internal-specialty/cHDD-MQ04AB_product-overview_r2s.pdf | Explicit MQ04ABF100 column; no MQ04ABD200 substitution |
+| S16 | Toshiba, Client HDD MQ04AB Series Product Manual | Rev01, February 2018; pp1–2 and p5 | https://toshiba.semicon-storage.com/content/dam/toshiba-ss-v3/master/en/storage/product/internal-specialty/cHDD-MQ04AB_Product-Manual.pdf | Explicit MQ04ABF100 model and dimensions; not a teardown or current health report |
+| S17 | Alliance Memory, 8Gb (x8, x16) DDR4 SDRAM, AS4C1G8D4B / AS4C512M16D4B | Rev1.0 September 2024; pp1–2,18,30,40,131–133 | https://www.alliancememory.com/wp-content/uploads/AllianceMemory_AS4C512M16D4B_AS4C1G8D4B_8Gb_DDR4_Datasheet_Rev1.0_Sep2024.pdf | General DDR4 lesson using explicitly identified example chips; not installed-part proof |
+| S18 | AMD, Zen Core Architecture | Live page: Evolution of Zen Architecture, Zen, Zen 2; boost footnote GD-150 | https://www.amd.com/en/technologies/zen-core.html | Generation/context and boost qualification only; not detailed Dali documentation |
+| S19 | Computation Structures, Chapter 14, Instruction Set Architectures | §§14.2.2–14.3; no revision date established | https://computationstructures.org/notes/isas/notes.html | General educational CPU model/ISA abstraction; not x86 encoding or 3250U implementation |
+
+### Verified discovery paths
+
+- Toshiba storage home https://toshiba.semicon-storage.com/ap-en/storage.html → published PC link https://toshiba.semicon-storage.com/ap-en/storage/product/internal-specialty/pc.html → S14 → S15/S16. This new path, rather than the previously unsuccessful data-storage-products/client-hdd paths, resolved the model-specific retrieval problem.
+- Alliance Memory home https://www.alliancememory.com/ → https://www.alliancememory.com/product/ddr4-sdram/ → https://www.alliancememory.com/AS4C512M16D4B/ → S17. The publicly linked PDF has a Confidential footer; only paraphrased findings and citations are committed.
+- Samsung https://semiconductor.samsung.com/dram/ddr/ddr4/ was readable but its marketing-level bank-count description was not generalized to every DDR4 organization. S17 provides explicit x8/x16 distinctions.
+
+### Retrieval limits and exclusions in checkpoint 012
+
+| Route | Observed result / treatment |
+|---|---|
+| Google/Bing/DuckDuckGo public search pages | JavaScript-only response, unrelated results or challenge; no search snippets promoted to evidence |
+| https://media-www.micron.com/-/media/client/global/documents/products/data-sheet/dram/ddr4/8gb_ddr4_sdram.pdf | Tunnel HTTP 403; no document obtained |
+| https://www.micron.com/content/dam/micron/global/public/products/data-sheet/dram/ddr4/8gb_ddr4_sdram.pdf | HTTP 200 but 233-byte rejection text, not a PDF |
+| https://www.issi.com/US/product-dram-ddr4.shtml | Small response with no usable datasheet links; no technical claims used |
+| https://www.alliancememory.com/ddr4/ | Redirected to a PNG attachment, not a datasheet; followed the homepage catalog instead |
+| https://www.amd.com/en/products/apu/amd-ryzen-3-3250u | Redirected to general AMD homepage; not exact product evidence |
+| https://www.amd.com/en/developer/zen-software-studio.html and https://www.amd.com/en/developer/resources.html | Retrieved HTML did not yield an applicable architecture-manual link in inspected anchors |
+| https://en.wikichip.org/wiki/amd/microarchitectures/zen ; https://en.wikichip.org/wiki/amd/ryzen_3/3250u ; WikiChip parse API for that page | HTTP 503; no architecture facts extracted |
+| https://www.cpu-world.com/CPUs/Zen/AMD-Ryzen%203%20Mobile%203250U.html | HTTP 403; no facts extracted |
+| https://www.notebookcheck.net/AMD-Ryzen-3-3250U-Laptop-Processor-Benchmarks-and-Specs.446025.0.html | Candidate returned 404; not evidence |
+| https://www.anandtech.com/show/10578/amd-zen-microarchitecture-dual-schedulers-micro-op-cache-memory-hierarchy-revealed | Redirected to a challenge page; no article content obtained |
+| https://old.hotchips.org/wp-content/uploads/hc_archives/hc28/HC28.23-Tuesday-Epub/HC28.23.90-High-Perform-Epub/HC28.23.911-Zen-AMD-MikeClark-v2.pdf | Candidate returned HTTP 406; no slides obtained |
+
+Failures do not prove document absence. Do not repeat these candidate paths as substantive progress. Manufacturer-linked Toshiba and Alliance documents supply the new technical findings; AMD's page and the educational reference have narrower stated scopes.

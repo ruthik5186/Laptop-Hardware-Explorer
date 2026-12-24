@@ -1,6 +1,6 @@
-# Current Phase 1 evidence register — Checkpoint 011
+# Current Phase 1 evidence register — Checkpoint 012
 
-Updated 2026-12-23 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
+Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
 This register replaces the historical intake as the current index. [Checkpoint 010 register](history/EVIDENCE_TABLE_010.md) preserves earlier claims and access logs. Claim IDs are retained; D-series observations supersede the intake's 8 GB/unidentified-device statements. Source definitions are in [SOURCE_REGISTER.md](SOURCE_REGISTER.md).
 
@@ -15,7 +15,7 @@ Use Manufacturer verified, Exact SKU documented, Platform-level specification, P
 | D01 | Full MTM 82FJ00A0IH on device label | Photograph verified | U05, DEVICE_EVIDENCE_AND_BOOT.md | Factory BOM not retrieved |
 | D02 | Ryzen 3 3250U, 2 cores/4 logical processors | Photograph verified | U02, same file | Screenshot-reported identification |
 | D03–D04 | 16 GB RAM; 2/2 slots, SODIMM, displayed 2400 MHz; 13.9 GB usable/2.1 GB reserved | Photograph verified | U01/U02, same file | Module layout/channel mode and reservation cause unknown |
-| D05 | TOSHIBA MQ04ABF100 drive model | Photograph verified | U03, same file | Drive ratings not manufacturer verified |
+| D05 | TOSHIBA MQ04ABF100 drive model | Photograph verified | U03, same file | Model ratings now manufacturer verified by S14–S16/T01–T08; actual condition unmeasured |
 | D06 | UEFI; FECN18WW V1.03; EC 1.18; LNVNB161216 baseboard identifier | Photograph verified | U02, same file | Not physical chip or PCB/FRU identification |
 | D07 | ADLX45NCC3A, 45 W, 20 V/2.25 A adapter label | Photograph verified | U04, same file | Not measured power |
 | D08 | Cooling, RAM sockets, coin cell, battery, radio/antenna leads and drive bay visible | Photograph verified | U06, same file | Historical service photo; not current module-count proof |
@@ -60,6 +60,25 @@ Explanations and applicability limits: [PROTOCOL_AND_POWER_FOUNDATIONS.md](PROTO
 
 ## Unresolved evidence, not claims
 
-Exact factory BOM; RAM module identity/ranks/timings/channel mode; Toshiba ratings; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; SATA/PCIe detailed research; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
+Exact factory BOM; RAM module identity/ranks/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; SATA/PCIe detailed research; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
 
 R01 (USB-C inconsistency), R02 (M.2 2280 applicability) and R03 (capability versus active memory mode) remain open. R03's old 8 GB reference is superseded by D03; channel-mode uncertainty remains.
+
+
+## Checkpoint 012 findings
+
+The HDD ratings supersede older missing-datasheet statements. The DDR4 example parts are not installed-component evidence. Sources and page-level detail are in SOURCE_REGISTER.md and the linked topic notes.
+
+| ID | Claim | Category | Source/location | Limit |
+|---|---|---|---|---|
+| T01–T04 | MQ04ABF100: 1 TB, SATA up to 6 Gbit/s, 5400 rpm, 5.56 ms average latency, 128 MiB, 512 B host / 4096 B disk blocks | Manufacturer verified | S15 p1 and footnotes; S16 pp1–2; TOSHIBA_MQ04ABF100.md | Published model ratings, not actual negotiated speed, throughput or free space |
+| T05 | Drive-managed SMR, NCQ and SMART listed | Manufacturer verified | S14 Key Features; S15 p1 | No firmware policy, feature enablement or health inferred |
+| T06 | MQ04ABF100: 7 mm height, 69.85 mm width, 100 mm length, 92 g maximum | Manufacturer verified | S15 p2; S16 p5 | Not the 9.5 mm MQ04ABD200; dimensions not a full tolerance drawing |
+| T07–T08 | Drive supply/power, acoustics and temperature ratings | Manufacturer verified | S15 pp1–2/footnotes; topic note | Specified conditions; no board rail tracing or unit measurements |
+| M01–M02 | Example DDR4 x8/x16 bank organization; 8n prefetch, two transfers/clock, burst operation | Manufacturer verified (example chip) | S17 pp1–2,18,30; DDR4_FOUNDATIONS.md | Not installed chips, ranks or channels |
+| M03–M04 | Example ACTIVATE/PRECHARGE/REFRESH behavior and timing roles | Manufacturer verified (example chip) | S17 pp30,131–133 and p1 | Not captured laptop commands or actual refresh policy |
+| M05–M06 | CAS/read latency distinction; example timing bin and voltage ratings | Manufacturer verified (example chip) | S17 pp1–2,40 | Not actual SPD/selected settings or measured board voltages |
+| X01 | AMD distinguishes Zen generations and qualifies boost behavior | Manufacturer verified (general context) | S18 Evolution/Zen/Zen2 and GD-150 | Desktop Ryzen 3000 statements do not establish mobile 3250U internals |
+| X02 | Generic execution/control/datapath/ISA teaching model | Engineering inference grounded in educational documentation | S19 §§14.2.2–14.3; CPU_ARCHITECTURE_BASELINE.md | Not verified Zen pipeline stages, instruction encodings or throughput |
+| Q01 | 1 TB ≈931.32 GiB; half-rotation at 5400 rpm ≈5.56 ms | Engineering inference (arithmetic) | TOSHIBA_MQ04ABF100.md, inputs S15 | Not free space or complete access latency |
+| Q02 | DDR clock/transfer distinction, 13.75 ns CL example and conditional 19.2/38.4 GB/s bandwidth arithmetic | Engineering inference (explicit assumptions) | DDR4_FOUNDATIONS.md, S17/S03 | Not measured memory latency or bandwidth; channel width/population assumptions stated |

@@ -13,6 +13,9 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Current o
 - [Protocol and power foundations](research/PROTOCOL_AND_POWER_FOUNDATIONS.md): new educational research
 - [Power and data flows](research/POWER_AND_DATA_FLOW.md): evidence-labelled conceptual diagrams
 - [Source register](research/SOURCE_REGISTER.md): citations and retrieval record
+- [Toshiba MQ04ABF100](research/TOSHIBA_MQ04ABF100.md): verified model specifications
+- [DDR4 foundations](research/DDR4_FOUNDATIONS.md): example-chip organization, commands and timing
+- [CPU architecture baseline](research/CPU_ARCHITECTURE_BASELINE.md): general execution model and remaining Dali evidence gap
 
 [PROJECT_BRIEF.md](PROJECT_BRIEF.md) preserves original input, including the superseded RAM assumption. Earlier research notes and numbered checkpoints are historical; use the current inventory and evidence register to resolve conflicts. Raw personal images and identifiers are not included.
 

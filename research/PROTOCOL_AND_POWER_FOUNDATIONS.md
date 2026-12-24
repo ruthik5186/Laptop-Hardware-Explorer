@@ -69,3 +69,8 @@ Section 6 explains that the input capacitor helps stabilize the input against sw
 ## What this closes, and what it does not
 
 Initial, cited conceptual baselines now exist for I²C, SMBus, SPI, USB structure, ACPI tables, S3/S4 semantics a buck power stage, and illustrative ATA/PCI software layers. This is substantive research progress. It does not complete CPU microarchitecture, DDR4 internals/timings, HDD mechanics, PCIe/SATA transactions, thermal behavior, semiconductor fundamentals, component diagnostics or the installed-board investigation. Those remain explicit checklist items.
+
+
+## Later research update — Checkpoint 012
+
+[Toshiba model specifications](TOSHIBA_MQ04ABF100.md) now resolve the prior exact-drive datasheet gap. [DDR4 foundations](DDR4_FOUNDATIONS.md) add commands, banks, refresh and timing using example chips. [CPU baseline](CPU_ARCHITECTURE_BASELINE.md) adds a general execution/ISA lesson; exact Dali microarchitecture remains incomplete. The checkpoint-011 completion assessment above is historical.

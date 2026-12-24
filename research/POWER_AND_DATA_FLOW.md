@@ -4,7 +4,7 @@
 
 ## C01: processor, memory and storage roles
 
-Sources: S01 pp2–3/P02–P04; S03/A01–A06; D02–D05. Layout below is conceptual. The identified HDD model is D05; SATA is the platform interface, while its manufacturer model-specific datasheet remains outstanding.
+Sources: S01 pp2–3/P02–P04; S03/A01–A06; D02–D05. Layout below is conceptual. The identified HDD model is D05; SATA is the platform interface, and its manufacturer model-specific ratings are now verified in S14–S16 (checkpoint 012).
 
 ```mermaid
 flowchart LR
@@ -49,6 +49,6 @@ Actual firmware internals, BCD entries, partition map, enabled devices and stage
 
 - CPU architecture documentation before expanding execution/cache/internal SoC blocks.
 - RAM SPD/channel information before drawing populated channels or claiming per-channel bandwidth.
-- Applicable HDD, SATA and PCIe sources before adding storage mechanics or transaction-level diagrams.
+- Use the now-verified HDD model ratings S14–S16; obtain additional mechanics, SATA and PCIe sources before expanding internals or transaction-level diagrams.
 - Correct PCB/FRU and chip identities plus reliable circuit documentation before adding rail names, enable order, bus addresses or PCB trace highlights.
 - Owner review of these limitations before accepting a bounded conceptual model for later implementation.
