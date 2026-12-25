@@ -269,3 +269,42 @@ test('photo corners follow the isolated battery and drive cover', async ({ page 
   await click('Reset view');
   await expect(strength).toHaveCount(0);
 });
+
+test('portrait preset extracts seven local surfaces and runs a cancellable orbit', async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) errors.push(message.text());
+  });
+  await page.addInitScript(() => {
+    const prototype = CanvasRenderingContext2D.prototype;
+    prototype.drawImage = new Proxy(prototype.drawImage, {
+      apply(draw, context, args) {
+        const result = Reflect.apply(draw, context, args);
+        if (args.length === 9 && args[0] instanceof HTMLImageElement && args[0].src.startsWith('blob:')) {
+          const data = document.body.dataset;
+          data.localCrops = String(Number(data.localCrops ?? 0) + 1);
+        }
+        return result;
+      },
+    });
+  });
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await page.goto('./#/viewer');
+  await click('Internal parts');
+  await click('Open 3D');
+  await expectModelReady(page);
+  await page.getByText('Compare an interior photograph').click();
+  await page.getByLabel('Interior photograph').setInputFiles('assets/blender/textures/mainboard.jpg');
+  await click('Align E41-55 service photo');
+  await expect(page.locator('body')).toHaveAttribute('data-local-crops', '7');
+  const canvas = page.locator('canvas');
+  const width = await canvas.evaluate(el => (el as HTMLCanvasElement).width);
+  await click('Test 30 FPS');
+  await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).width), { timeout: 15000 }).toBeLessThan(width);
+  await click('Stop orbit test');
+  await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).width), { timeout: 15000 }).toEqual(width);
+  await click('Remove photo');
+  expect(errors).toEqual([]);
+});

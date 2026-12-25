@@ -1,9 +1,10 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { closeups, centered, type Angle, layout, assets, parts, studies, type Selection, type View } from './parts';
 
+import { OrbitTest } from './OrbitTest';
 import { PhotoCorners } from './PhotoCorners';
-import { serviceCorners, type Point } from './projection';
+import { projection, serviceCorners, type Point } from './projection';
 
 const Scene = lazy(() => import('./Scene'));
 
@@ -15,17 +16,21 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
 }
 
 export function Viewer() {
-  const [view, setView] = useState<View>('overview');
-  const [angle, setAngle] = useState<Angle>('orbit');
-  const [alignment, setAlignment] = useState(centered);
-  const [corners, setCorners] = useState<Point[]>([]);
+  const portrait = import.meta.env.VITE_OFFLINE === 'true'
+    ? (window as Window & { offlinePortrait?: File }).offlinePortrait
+    : undefined;
+  const stage = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<View>(portrait ? 'studies' : 'overview');
+  const [angle, setAngle] = useState<Angle>(portrait ? 'top' : 'orbit');
+  const [alignment, setAlignment] = useState(() => portrait ? { ...centered, transform: projection(serviceCorners)! } : centered);
+  const [corners, setCorners] = useState<Point[]>(portrait ? serviceCorners : []);
   const [cutaway, setCutaway] = useState(false);
-  const [photo, setPhoto] = useState<File>();
+  const [photo, setPhoto] = useState<File | undefined>(portrait);
   const [photoError, setPhotoError] = useState(false);
-  const [opacity, setOpacity] = useState(55);
+  const [opacity, setOpacity] = useState(portrait ? 100 : 55);
   const internal = view === 'studies';
-  const [selected, select] = useState<Selection>('display');
-  const [active, setActive] = useState(false);
+  const [selected, select] = useState<Selection>(portrait ? 'fan' : 'display');
+  const [active, setActive] = useState(Boolean(portrait));
   const [failed, setFailed] = useState(false);
   const [isolate, setIsolate] = useState(false);
   const [spread, setSpread] = useState(0);
@@ -68,11 +73,11 @@ export function Viewer() {
       {failed && <p role="alert">3D unavailable. Continue with the diagram or retry.</p>}
       <div className="grid gap-5 md:grid-cols-[2fr_1fr]">
         <div className="min-w-0">
-          <div className="stage">
+          <div ref={stage} className="stage">
             {active ? (
               <SceneBoundary onError={fallback}>
                 <Suspense fallback={<p role="status">Loading viewer…</p>}>
-                  <Scene cutaway={cutaway} photoFailed={() => { setPhoto(undefined); setPhotoError(true); }} angle={angle} alignment={alignment} photo={photoVisible ? photo : undefined} opacity={opacity} isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
+                  <Scene extract={corners === serviceCorners} cutaway={cutaway} photoFailed={() => { setPhoto(undefined); setPhotoError(true); }} angle={angle} alignment={alignment} photo={photoVisible ? photo : undefined} opacity={opacity} isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
                 </Suspense>
               </SceneBoundary>
             ) : internal ? (
@@ -140,9 +145,12 @@ export function Viewer() {
               <p aria-live="polite" className="my-2">{angle === 'power' || angle === 'ribbon' || angle === 'ports'
                 ? closeups[angle].detail : 'Choose a board detail to magnify it.'}</p>
             </div>}
+            {internal && !isolate && <OrbitTest stage={stage}
+              key={JSON.stringify([reset, spread, selected, cutaway, alignment, opacity, photo?.lastModified])}
+              mode={!photo ? 'Model' : corners === serviceCorners ? 'Seven textures' : 'Projection'} />}
             {internal && !isolate && <details>
               <summary>Compare an interior photograph</summary>
-              <p>Choose the original portrait service photo or an overhead photo with ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab. The portrait preset sets photo strength to 100%. Inspect the fan, cooling fins, heatpipe, Wi-Fi card, RTC cell, battery and covered drive individually. Isolated board, memory, processor and drive internals keep their reconstructed surfaces.</p>
+              <p>Choose the original portrait service photo or an overhead photo with ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab. The portrait preset extracts seven textures locally and sets their strength to 100%. Lighting and reflections remain active. Inspect the fan, cooling fins, heatpipe, Wi-Fi card, RTC cell, battery and covered drive individually. Isolated board, memory, processor and drive internals keep their reconstructed surfaces.</p>
               <input className="max-w-full" type="file" accept="image/jpeg,image/png" aria-label="Interior photograph"
                 onChange={event => {
                   const file = event.target.files?.[0];
@@ -165,6 +173,7 @@ export function Viewer() {
                   if (next === serviceCorners) setOpacity(100);
                   setAlignment({ ...centered, transform });
                 }} />
+                {corners === serviceCorners && <p>Seven local crops selected · Center photo returns to whole-image projection.</p>}
                 <label className="grid">Photo strength · {opacity}%
                   <input type="range" value={opacity} onChange={e => setOpacity(+e.target.value)} />
                 </label>

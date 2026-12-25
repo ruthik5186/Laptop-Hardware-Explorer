@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 035**
+**In progress · checkpoint 036**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -23,6 +23,10 @@
 - [x] Replace all five internal donor images. Check the embedded texture names, triangle count and asset size.
 - [x] Extend local photo inspection to the fan, heatsink, heatpipe, WLAN module and RTC cell. Keep the processor and installed RAM clear of the historical service image.
 - [x] Measure the 60-second orbit in six windows with and without a test image.
+- [x] Add seven local material crops to the E41-55 portrait preset and retain manual photo alignment.
+- [x] Add RTC, radio, cooler and drive details and rebuild the internal GLB.
+- [x] Add an in-browser orbit test with six consecutive intervals and cancellation.
+- [x] Extract seven PNG crops from the supplied 697 × 942 JPEG and inspect the textured assembly in top view. See the limitations below.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
 
@@ -34,14 +38,14 @@ Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/view
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 035
+## Asset manifest · revision 036
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
 | [Exterior](../public/models/overview.glb) | display, keyboard, case, touchpad | 1,270,224 | 7,404 |
-| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 2,257,976 | 28,632 |
+| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 2,363,864 | 30,208 |
 
-The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034) and three [original circuit and module textures](../assets/blender/CREDITS.md#internal-surface-reconstruction--checkpoint-035). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 3.59 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
+The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034) and three [original circuit and module textures](../assets/blender/CREDITS.md#internal-surface-reconstruction--checkpoint-035). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 3.69 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
 
 Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or isolate it at the center. Switch selections while isolated to compare parts. Reset restores the whole study. The spacing, dimensions, chip counts and HDD cutaway are teaching illustrations. D16, D10 and D05 identify the processor, RAM and drive. D08 and J02–J03 describe the cooling assembly. [Study bindings](../architecture/LEARNING_AND_SIMULATION.md#binding-and-accessibility-rules)
 
@@ -49,7 +53,19 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
 
-## Checkpoint 035 verification
+## Checkpoint 036 verification
+
+The original 697 × 942 JPEG was read from the owner’s ZIP. The [portrait preset](../src/features/viewer/serviceTextures.ts) generated separate battery, drive, fan, heatsink, heatpipe, WLAN and RTC textures. These rectangular crops can include adjacent hardware. Each mesh samples only its own portion. The private offline build opens with the original portrait. See [offline build instructions](README.md#offline-laptop-test).
+
+In the top view the fan hub, battery label, drive sheet, WLAN shield and coin cell line up with the corresponding model groups. Some lettering from the camera watermark crosses the battery. The heatpipe bend and fan perimeter show edge mismatch. The RAM pair and blue board remain illustrative. The source cannot establish unseen depth or exact contact counts.
+
+**On the E41-55** open the private HTML in a WebGL2 browser, maximize it and wait for the textured assembly. Choose **Test 30 FPS** and leave the window visible. The orbit warms up for two seconds, then counts animation frames where Three.js advanced its render counter. Passing requires at least 300 renders in each of six 10-second intervals. Record the viewport, six rates, browser, GPU and power mode. A browser render count cannot confirm physical display presentation. Use the CLI below for the fixed 1366 × 768 viewport and idle checks.
+
+**Cloud result with the original photo** · Chromium 156, SwiftShader, 1366 × 768, seven textures, 100% strength. The private HTML was loaded from memory in a network-disabled browser via Playwright. Managed Chromium blocked direct file navigation. The six rates were **22.3, 22.7, 21.8, 24.0, 26.4 and 20.6 FPS**. Mean **23.0 FPS**. The 30 FPS target failed. The motion buffer measured 228 px and returned to 635 px. Before the resolution fix the six rates averaged 13.4 FPS. These runs measure the Cloud software renderer. The physical Lenovo remains untested.
+
+The production build and eight unit tests passed. The 16 existing browser tests passed during development. The two new extraction and cancellation cases passed on desktop and mobile widths after fixing resolution recovery during scrolling.
+
+## Historical checkpoint 035 verification
 
 Build with `npm run build`. Run `npm run benchmark -- --sustained --headed --require-30` on the laptop, then repeat with `--photo`. Use `--photo="/path/to/portrait.jpg"` in place of `--photo` for the original uncropped portrait on your own machine. The automated photo case uses the 1470 × 1400 board artwork as a local image to exercise decoding and projection without private data. For software tests replace `--headed` with `--software`. Record the renderer, power mode and any thermal throttling. The threshold requires at least 300 WebGL clears per ten-second window for six consecutive windows. This is a rendering proxy. Display presentation and individual frame pacing can differ.
 

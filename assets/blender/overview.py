@@ -466,6 +466,35 @@ wifi = "study_wifi"
 box(wifi, (-25, -44, 5), (30, 23, 1.5), pcb, .5)
 box(wifi, (-25, -44, 6), (23, 17, 2), silver, .8)
 for x in (-38, -33):
-    disc(wifi, x, -62, 6, 1.6, 1, gold)
     box(wifi, (x, -67, 6), (1, 26, 1), key if x == -38 else rim)
+# Raised details observed in the service portrait. Dimensions are visual estimates.
+# Rolled cell rim, recessed face, polarity stamp and retaining spring.
+disc(rtc, -24, -94, 8.88, 9.05, .17, rim)
+disc(rtc, -24, -94, 9.01, 8.65, .14, silver)
+for w, h in [(3, .32), (.32, 3)]:
+    box(rtc, (-24, -94, 9.1), (w, h, .06), rim)
+box(rtc, (-14, -94, 8.7), (5, 4, .5), silver, .2)
+box(rtc, (-12, -94, 6.6), (1, 4, 4), rim, .2)
+
+# Shield sticker and coax sockets with insulating inserts.
+paper = material("Matte label", (.77, .74, .67), .02, .79)
+box(wifi, (-25, -44, 7.12), (16, 15, .2), paper, .09)
+for x in (-38, -33):
+    disc(wifi, x, -53.6, 6.25, 1.35, .85, gold)
+    disc(wifi, x, -53.6, 6.75, .94, .21, dark)
+    disc(wifi, x, -53.6, 6.91, .35, .16, gold)
+for i in range(13):
+    box(wifi, (-10.4, -51+i*1.15, 5.82), (1.4, .58, .16), gold)
+
+# Stamped pressure bar, mounting ears and cross recesses on the cold plate.
+box(pipe, (103, -12, 10.7), (57, 4, .55), rim, .25)
+box(pipe, (103, 6, 10.7), (4, 16, .55), rim, .25)
+for x, y in [(75, -13), (130, -13), (103, 13)]:
+    disc(pipe, x, y, 10.75, 3.2, .45, rim)
+    box(pipe, (x, y, 11.55), (.4, 2, .2), dark)
+# Insulating rail and contact teeth along the covered drive edge.
+box(drive, (-60, -74, 8.36), (2, 56, .3), film)
+teeth = material("Cover contacts", (.72, .47, .19), .68)
+for i in range(5):
+    box(drive, (-59.22, -92+i*1.8, 7.15), (.42, .8, .6), teeth)
 export("studies.glb")

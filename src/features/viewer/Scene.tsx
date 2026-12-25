@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { frameCounters } from './OrbitTest';
+import { crops, extractCrop } from './serviceTextures';
 import { Canvas, useThree } from '@react-three/fiber';
-import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import { Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -11,6 +13,7 @@ type Props = {
   angle: Angle;
   alignment: Alignment;
   photo?: File;
+  extract: boolean;
   opacity: number;
   photoFailed: () => void;
   view: View;
@@ -42,11 +45,31 @@ function release(scene: Group) {
   }
 }
 
+function modelUrl(file: string) {
+  const embedded = import.meta.env.VITE_OFFLINE === 'true'
+    ? (window as Window & { offlineModels?: Record<string, string> }).offlineModels
+    : undefined;
+  return embedded?.[file] ?? import.meta.env.BASE_URL + 'models/' + file;
+}
+
+// Canvas can restore its configured DPR on scroll while the orbit is still
+// running. Watch the actual DPR as well as changes in the performance factor.
+function MotionResolution() {
+  const factor = useThree(state => state.performance.current);
+  const initial = useThree(state => state.viewport.initialDpr);
+  const current = useThree(state => state.viewport.dpr);
+  const setDpr = useThree(state => state.setDpr);
+  useLayoutEffect(() => {
+    if (initial && current !== initial * factor) setDpr(initial * factor);
+  }, [current, initial, factor, setDpr]);
+  return null;
+}
+
 function Studio() {
   const { scene, invalidate } = useThree();
   useEffect(() => {
     let active = true;
-    const texture = new HDRLoader().load(import.meta.env.BASE_URL + 'models/studio.hdr', map => {
+    const texture = new HDRLoader().load(modelUrl('studio.hdr'), map => {
       if (!active) return map.dispose();
       map.mapping = EquirectangularReflectionMapping;
       scene.environment = map;
@@ -63,30 +86,42 @@ function Studio() {
 }
 
 // GLB vertices share a chassis origin. Project before any lift or camera transform.
-function Reference({ scene, file, alignment, opacity, onError }: { alignment: Alignment; scene: Group; file: File; opacity: number; onError: () => void }) {
-  const [map, setMap] = useState<Texture>();
+function Reference({ scene, extract, file, alignment, opacity, onError }: { extract: boolean; alignment: Alignment; scene: Group; file: File; opacity: number; onError: () => void }) {
+  type Patch = { texture: Texture; transform: Matrix3 };
+  const [maps, setMaps] = useState<Map<string, Patch>>();
   const fail = useRef(onError);
   fail.current = onError;
   useEffect(() => {
     const url = URL.createObjectURL(file);
     const image = new Image();
-    let texture: Texture | undefined;
-    setMap(undefined);
+    const patches = new Map<string, Patch>();
+    setMaps(undefined);
     image.onload = () => {
       if (image.width > 8192 || image.height > 8192) return fail.current();
-      texture = new Texture(image);
-      texture.colorSpace = SRGBColorSpace;
-      texture.needsUpdate = true;
-      setMap(texture);
+      try {
+        const regions = extract ? crops : { full: [0, 0, 697, 942] as const };
+        for (const [name, [left, top, right, bottom]] of Object.entries(regions)) {
+          const x = left / 697, y = top / 942;
+          const w = (right-left) / 697, h = (bottom-top) / 942;
+          const texture = new Texture(extract ? extractCrop(image, [x, y, w, h]) : image);
+          texture.colorSpace = SRGBColorSpace;
+          texture.needsUpdate = true;
+          const transform = new Matrix3().set(1/w, 0, -x/w, 0, 1/h, -y/h, 0, 0, 1);
+          patches.set(name, { texture, transform });
+        }
+        setMaps(patches);
+      } catch {
+        fail.current();
+      }
     };
     image.onerror = () => fail.current();
     image.src = url;
     return () => {
       image.onload = image.onerror = null;
       URL.revokeObjectURL(url);
-      texture?.dispose();
+      for (const patch of patches.values()) patch.texture.dispose();
     };
-  }, [file]);
+  }, [file, extract]);
   const invalidate = useThree(state => state.invalidate);
   const warp = useRef({ value: new Matrix3() });
   const framing = useRef({ value: new Vector3() });
@@ -99,10 +134,10 @@ function Reference({ scene, file, alignment, opacity, onError }: { alignment: Al
   }, [opacity, alignment, invalidate]);
 
   useLayoutEffect(() => {
-    if (!map) return;
+    if (!maps) return;
     // Register both shading paths, even when the file finishes decoding mid-orbit.
     type Surface = MeshStandardMaterial | MeshBasicMaterial;
-    const materials = new Map<Surface, Surface['onBeforeCompile']>();
+    const materials = new Map<Surface, [Surface['onBeforeCompile'], Patch]>();
     scene.traverse(child => {
       if (!(child instanceof Mesh)) return;
       const finish: MeshStandardMaterial = child.userData.finish ?? child.material;
@@ -110,48 +145,55 @@ function Reference({ scene, file, alignment, opacity, onError }: { alignment: Al
       // The service image shows an exposed socket, a loose DIMM and a covered CPU.
       if (group === 'study_cpu' || group === 'study_memory') return;
       if (group === 'study_hdd' && !finish.name.startsWith('Cover') && finish.name !== 'Bay sheet') return;
+      const patch = maps.get('full') ?? maps.get(group ?? '');
+      if (!patch) return;
       const preview: MeshBasicMaterial = child.userData.preview ??= previewMaterial(finish);
-      for (const surface of [finish, preview]) materials.set(surface, surface.onBeforeCompile);
+      for (const surface of [finish, preview]) materials.set(surface, [surface.onBeforeCompile, patch]);
     });
-    for (const [material, original] of materials) {
+    for (const [material, [original, patch]] of materials) {
       material.onBeforeCompile = (shader, renderer) => {
         original.call(material, shader, renderer);
-        shader.uniforms.referencePhoto = { value: map };
+        shader.uniforms.referencePhoto = { value: patch.texture };
+        shader.uniforms.cropTransform = { value: patch.transform };
+        shader.uniforms.useAlbedo = { value: maps.has('full') ? 0 : 1 };
         shader.uniforms.warp = warp.current;
         shader.uniforms.framing = framing.current;
         shader.uniforms.photoStrength = strength.current;
         // Interpolate homogeneous coordinates. Dividing before interpolation
         // would warp large triangles across the board and battery.
         shader.vertexShader = `varying vec4 photoCoord;
-          uniform mat3 warp;
+          uniform mat3 warp, cropTransform;
           uniform vec3 framing;
         ` + shader.vertexShader.replace(
           '#include <begin_vertex>', `#include <begin_vertex>
           vec2 plan = (vec2(position.x / 0.330, -position.z / 0.230) - framing.xy) / framing.z + 0.5;
-          vec3 mapped = warp * vec3(plan.x, 1.0 - plan.y, 1.0);
+          vec3 mapped = cropTransform * warp * vec3(plan.x, 1.0 - plan.y, 1.0);
           photoCoord = vec4(mapped.x, mapped.z - mapped.y, mapped.z, normal.y);`);
         shader.fragmentShader = `varying vec4 photoCoord;
           uniform sampler2D referencePhoto;
-          uniform float photoStrength;
-        ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
+          uniform float photoStrength, useAlbedo;
+        ` + shader.fragmentShader.replace('#include <map_fragment>', `
+          #include <map_fragment>
           vec2 uvPhoto = photoCoord.xy / max(photoCoord.z, 0.00001);
           vec4 sampleColor = texture2D(referencePhoto, uvPhoto);
           if (any(greaterThan(abs(uvPhoto - 0.5), vec2(0.5)))) sampleColor.a = 0.0;
           float blend = smoothstep(0.25, 0.9, photoCoord.w) * sampleColor.a * photoStrength;
-          outgoingLight = mix(outgoingLight, sampleColor.rgb, blend);
+          diffuseColor.rgb = mix(diffuseColor.rgb, sampleColor.rgb, blend * useAlbedo);
+        `).replace('#include <opaque_fragment>', `
+          outgoingLight = mix(outgoingLight, sampleColor.rgb, blend * (1.0 - useAlbedo));
           #include <opaque_fragment>`);
       };
       material.needsUpdate = true;
     }
     invalidate();
     return () => {
-      for (const [material, original] of materials) {
+      for (const [material, [original]] of materials) {
         material.onBeforeCompile = original;
         material.needsUpdate = true;
       }
       invalidate();
     };
-  }, [scene, map, invalidate]);
+  }, [scene, maps, invalidate]);
   return null;
 }
 
@@ -326,7 +368,7 @@ export default function Scene(props: Props) {
     let loaded: Group | undefined;
     const controller = new AbortController();
     async function load() {
-      const response = await fetch(import.meta.env.BASE_URL + 'models/' + asset.file, { signal: controller.signal });
+      const response = await fetch(modelUrl(asset.file), { signal: controller.signal });
       if (!response.ok) throw new Error('Model unavailable');
       const { scene } = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
       if (!active) return release(scene);
@@ -363,17 +405,18 @@ export default function Scene(props: Props) {
     {!ready && <p role="status" className="absolute p-5">Loading laptop…</p>}
     <Canvas gl={{ antialias: false }} performance={{ debounce: 650, min: props.photo ? .36 : .45 }} frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
       onCreated={({ gl }) => {
+        frameCounters.set(gl.domElement, () => gl.info.render.frame);
         gl.domElement.addEventListener('webglcontextlost', () => {
           if (gl.domElement.isConnected) fail.current();
         }, { once: true });
       }}>
-      <AdaptiveDpr />
+      <MotionResolution />
       <Studio />
       <hemisphereLight intensity={.5} />
       <directionalLight position={[2, 4, 3]} intensity={1.2} />
       <directionalLight position={[-3, 1, -2]} intensity={.8} />
       {ready && <Model {...props} scene={model.scene} />}
-      {ready && props.photo && <Reference alignment={props.alignment} scene={model.scene} file={props.photo} opacity={props.opacity} onError={props.photoFailed} />}
+      {ready && props.photo && <Reference extract={props.extract} alignment={props.alignment} scene={model.scene} file={props.photo} opacity={props.opacity} onError={props.photoFailed} />}
       <Camera key={props.isolate ? props.selected : props.view} angle={props.angle} isolate={props.isolate} reset={props.reset} view={props.view} />
     </Canvas>
   </>;

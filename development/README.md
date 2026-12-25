@@ -28,3 +28,9 @@ python3 architecture/check_learning.py
 ```
 
 The lockfile includes Fiber, Drei, Three.js, Motion and Zustand for their planned modules. Vite resolves Three.js from the root for future viewer imports. Drei’s stats-gl dependency installs a separate version in the lockfile. The shell loads none of the viewer modules. The GitHub workflow validates builds and tests. Deployment belongs to the release phase.
+
+## Offline laptop test
+
+After installing dependencies, run `node scripts/offline.mjs` to write a standalone viewer to `dist/E41-55.html`. Open it in a WebGL2 browser. No server is needed. Choose **Internal parts → Open 3D → Test 30 FPS**.
+
+For a private copy that starts with the seven textures, run `node scripts/offline.mjs "/path/to/laptop.jpeg"` with the uncropped service portrait. This writes `E41-55-private.html` in the repository root, outside the deployment directory. It embeds the entire JPEG, including any identifying labels and metadata. Keep it private. Reload to restore the photo after a reset. See the [measurement procedure](PHASE_5_CHECKLIST.md#checkpoint-036-verification).

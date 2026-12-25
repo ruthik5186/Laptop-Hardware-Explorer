@@ -4,3 +4,4 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 __pycache__/
+/E41-55-private.html
