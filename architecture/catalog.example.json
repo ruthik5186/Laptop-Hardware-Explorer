@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "mtm": "82FJ00A0IH",
+  "components": [
+    {
+      "id": "cpu",
+      "label": "Processor",
+      "claims": [
+        {
+          "key": "model",
+          "value": "AMD Ryzen 3 3250U",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU name"
+        },
+        {
+          "key": "cores",
+          "value": 2,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU cores"
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "label": "Motherboard",
+      "claims": [
+        {
+          "key": "model",
+          "value": "LNVNB161216",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Mainboard model"
+        },
+        {
+          "key": "pcb-revision",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U09",
+          "locator": "Mainboard repeats model"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "label": "System memory",
+      "claims": [
+        {
+          "key": "capacity",
+          "value": 16,
+          "unit": "GB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory size"
+        },
+        {
+          "key": "capacity",
+          "value": 8,
+          "unit": "GB",
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F02"
+        },
+        {
+          "key": "tested-maximum",
+          "value": 32,
+          "unit": "GB",
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "p. 3"
+        },
+        {
+          "key": "channels",
+          "value": 2,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory Channel #"
+        },
+        {
+          "key": "dram-clock",
+          "value": 1197.6,
+          "unit": "MHz",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory DRAM Frequency"
+        }
+      ]
+    },
+    {
+      "id": "dimm-1",
+      "label": "CPU-Z slot 1",
+      "claims": [
+        {
+          "key": "capacity",
+          "value": 8,
+          "unit": "GB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #1"
+        },
+        {
+          "key": "part",
+          "value": "Samsung M471A1K43EB1-CWE",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #1"
+        }
+      ]
+    },
+    {
+      "id": "dimm-2",
+      "label": "CPU-Z slot 2",
+      "claims": [
+        {
+          "key": "capacity",
+          "value": 8,
+          "unit": "GB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #2"
+        },
+        {
+          "key": "part",
+          "value": "Samsung M471A1K43EB1-CWE",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #2"
+        }
+      ]
+    },
+    {
+      "id": "hdd",
+      "label": "Hard drive",
+      "claims": [
+        {
+          "key": "model",
+          "value": "TOSHIBA MQ04ABF100",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U03",
+          "locator": "D05"
+        }
+      ]
+    },
+    {
+      "id": "adapter",
+      "label": "Power adapter",
+      "claims": [
+        {
+          "key": "rated-power",
+          "value": 45,
+          "unit": "W",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U04",
+          "locator": "D07"
+        }
+      ]
+    },
+    {
+      "id": "graphics",
+      "label": "Integrated graphics",
+      "claims": [
+        {
+          "key": "name",
+          "value": "AMD Radeon Graphics",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Graphics name"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "origin": "memory",
+      "target": "dimm-1",
+      "kind": "contains",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "U09",
+      "locator": "SPD #1"
+    },
+    {
+      "origin": "memory",
+      "target": "dimm-2",
+      "kind": "contains",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "U09",
+      "locator": "SPD #2"
+    },
+    {
+      "origin": "cpu",
+      "target": "memory",
+      "kind": "data",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S03",
+      "locator": "A05 memory channels"
+    },
+    {
+      "origin": "adapter",
+      "target": "board",
+      "kind": "power",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "U04",
+      "locator": "D07 rated input example"
+    }
+  ]
+}

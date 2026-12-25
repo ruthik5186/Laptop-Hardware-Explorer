@@ -1,8 +1,8 @@
 # Inside My Laptop — Phase 1 research report
 
-**Lenovo E41-55 · 82FJ00A0IH · Checkpoint 022 · 25 December 2026 UTC**
+**Lenovo E41-55 · 82FJ00A0IH · Checkpoint 023 · 25 December 2026 UTC**
 
-**Ready for owner review.** The evidence supports a model of this laptop at the level of assemblies, capabilities and functional paths. It does not support a trace-accurate motherboard, a measured boot sequence or a reconstruction of every installed chip. All six research areas in [the brief](../PROJECT_BRIEF.md) §4 are covered below. The final section lists the limits that still need review.
+**Phase 1 closed.** The evidence supports a model of this laptop at the level of assemblies, capabilities and functional paths. It does not support a trace-accurate motherboard, a measured boot sequence or a reconstruction of every installed chip. All six research areas in [the brief](../PROJECT_BRIEF.md) §4 are covered below. The final section lists the accepted limits.
 
 ## Which configuration should the project show?
 
@@ -73,7 +73,7 @@ The [diagnostic guide](HARDWARE_DIAGNOSTICS.md) covers eight scenarios (K01–K0
 
 The [checklist](PHASE_1_CHECKLIST.md) tracks the evidence needed to change each conclusion. Existing records are sufficient for this review. No new disassembly is requested.
 
-| Open question | Evidence that could settle it | Proposed treatment until then |
+| Open question | Evidence that could settle it | Accepted treatment |
 |---|---|---|
 | D10 — physical slot mapping, SPD profiles and reservation cause | Socket labels, full SPD data and resource map | Show both 64-bit channels active with 8 GiB each. Leave physical placement and exact reserved-memory attribution open |
 | D11, D14 — board FRU, PCB revision, flash, EC, power ICs, connectors, rails and sequence | Readable existing part markings and matching board documentation | Label functions only. No pinouts, trace overlays, rail values or precise power sequence |
@@ -83,4 +83,4 @@ The [checklist](PHASE_1_CHECKLIST.md) tracks the evidence needed to change each 
 | D17 — detailed condition, controller mode, negotiated link, partitions and physical M.2 mounting | Existing drive health, controller and disk inventory records | Use Toshiba ratings and illustrative requests only |
 | R01–R03 — USB-C accessory current, 2280 bracket, RAM and OS history | Exact port and mounting documentation or existing build and service records | Retain documented capabilities. Leave unsupported upgrades and chronology open |
 
-**Decision pending.** The proposed scope is to accept these limits for Phase 1 while keeping them visible in later design work. If a particular detail requires exact physical reproduction, keep that item open for supporting evidence. No owner acceptance, Phase 2 approval or implementation decision has been recorded.
+**Owner decision, 25 December 2026.** The owner accepted the remaining limitations at [checkpoint 023](../checkpoints/CHECKPOINT_023.md). Phase 1 is closed at functional fidelity. These unknowns remain explicit in the [Phase 2 design](../architecture/COMPONENT_DATABASE.md). New evidence can refine individual claims without assuming unverified board details. Architecture approval remains separate.

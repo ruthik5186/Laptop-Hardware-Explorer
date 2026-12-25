@@ -1,6 +1,6 @@
 # Current Phase 1 evidence register — Checkpoint 022
 
-Updated 2026-12-25 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
+Updated 2026-12-25 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 closed with the documented limitations accepted at [023](../checkpoints/CHECKPOINT_023.md).
 
 This register replaces the historical intake as the current index. [Checkpoint 010 register](history/EVIDENCE_TABLE_010.md) preserves earlier claims and access logs. Claim IDs are retained; D-series observations supersede the intake's 8 GB/unidentified-device statements. Source definitions are in [SOURCE_REGISTER.md](SOURCE_REGISTER.md).
 

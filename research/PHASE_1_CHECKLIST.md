@@ -1,6 +1,6 @@
-# Phase 1 research checklist — Checkpoint 022
+# Phase 1 research checklist — Checkpoint 023
 
-Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 is **ready for owner review**. Updated 2026-12-25 (workspace UTC clock).
+Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 is **closed with accepted limitations**. Updated 2026-12-25 (workspace UTC clock).
 
 This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline” means the stated narrow deliverable exists, not that an entire hardware domain or exact motherboard has been fully verified. No percentage is assigned because tasks differ substantially in scope.
 
@@ -97,7 +97,7 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 | R7 | All §4E assemblies covered at teaching level | Reconcile part identifiers under D11–D13 if evidence becomes available | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
 | R8 | General diagnostics complete | Preserve symptom versus cause distinctions in the report | Distinguish symptoms from confirmed fault causes; no unsupported component diagnosis, live-board instructions or claimed repair outcome |
 | R9 | Exact model sheet retrieved (S59) | Keep serial-specific FRUs and configuration history unknown | Either a verified exact-MTM record with citation, or a documented unavailable-BOM limitation submitted for owner acceptance |
-| R10 | Source review complete. Acceptance pending | Retain 2280 mounting, accessory current and device history as unknown | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
+| R10 | Source review complete. Limits accepted at 023 | Retain 2280 mounting, accessory current and device history as unknown | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
 
 The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a comparison only. DDR4 general operation can now be taught with an explicit example-chip boundary. The exact SKU is documented. Current component identifiers and owner review remain open.
 
@@ -116,18 +116,18 @@ The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 
 
 No need to resend identity, CPU, BIOS or charger evidence. No new disassembly or live measurements are requested. These are a dependency list, not a claim that the owner must provide every item before any further research can proceed.
 
-## Proposed Phase 1 exit criteria — research reviewed, owner decision pending
+## Phase 1 exit criteria — complete
 
 - [x] Every research area in brief §4 has a cited explanation and/or a clearly justified unresolved-evidence disposition. Marking something unknown records a gap; it does not automatically complete that work.
 - [x] All current device claims have provenance, classification, exact applicability and limits; no historical 8 GB assertion is used as current fact.
 - [x] CPU, RAM, storage, motherboard, assemblies, power and data-flow coverage is consolidated into a reviewable research report.
 - [x] All conceptual diagrams visibly distinguish general mechanisms from verified device details.
-- [ ] Open conflicts and missing documentation are reviewed; the owner explicitly accepts any deferred detail or narrower fidelity before Phase 1 is declared complete.
-- [ ] Owner review outcome is recorded in a checkpoint. No acceptance or implementation approval has yet been recorded.
+- [x] The owner accepted the documented limitations and functional scope.
+- [x] Owner acceptance and Phase 2 design start recorded in [023](../checkpoints/CHECKPOINT_023.md).
 
-## Phase boundary and remaining initial deliverables
+## Phase boundary and initial deliverables
 
-The brief's §9 assigns technical architecture/component database to Phase 2, while §10 includes it in the initial deliverables. This checklist does not silently alter that scope. Track both, with architecture still pending:
+The brief's §9 assigns technical architecture/component database to Phase 2, while §10 includes it in the initial deliverables. This checklist does not silently alter that scope. Design deliverables now have Phase 2 drafts.
 
 | Initial deliverable (§10) | Current status |
 |---|---|
@@ -137,13 +137,11 @@ The brief's §9 assigns technical architecture/component database to Phase 2, wh
 | 4. Ryzen technical architecture | Product specs and Model 18h versus 20h evidence reviewed. Signature recorded. Pipeline details open |
 | 5. Motherboard investigation | Board and firmware review complete at functional level. Exact-board gaps D11 and D14 remain |
 | 6. Power/data-flow architecture | Conceptual diagrams, transfer examples, regulation and charging covered. Board implementation unverified |
-| 7. Complete application architecture | Not yet drafted; Phase 2 design work |
-| 8. Dependencies with reasons | Required stack exists in brief; rationale document not yet drafted |
-| 9. Initial folder structure | Not yet drafted as an application design |
-| 10. Measurable development roadmap | Phase 1 criteria now explicit; full development roadmap still pending |
-
-Application module boundaries, TypeScript/evidence schema, 3D fidelity, performance budgets, dependency rationale and application folders remain design deliverables. Research consolidation is not permission to start application code.
+| 7. Complete application architecture | [Eleven-module draft](../architecture/TECHNICAL_ARCHITECTURE.md) under review |
+| 8. Dependencies with reasons | Stack and responsibilities mapped in the architecture |
+| 9. Initial folder structure | Proposed source tree included in the architecture |
+| 10. Measurable development roadmap | [Phase 2 checklist and roadmap](../architecture/PHASE_2_CHECKLIST.md) |
 
 ## Review decision
 
-Review the [report’s unresolved details](PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision). Record which limits are accepted and which need additional evidence. Research coverage does not establish a verified schematic or approval to begin application work. No owner decision has been recorded.
+On 25 December 2026 the owner accepted the [remaining limitations](PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) and requested Phase 2. All six research exit criteria are complete. Deferred evidence remains available for future refinement. Architecture and database design are underway.

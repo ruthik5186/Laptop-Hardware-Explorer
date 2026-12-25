@@ -2,7 +2,13 @@
 
 Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo lists **1 × 8 GB and FreeDOS** for this model. Screenshots show **16 GB** and the owner reports Windows 10.
 
-**Phase 1 is ready for owner review.** Start with the [consolidated report and unresolved hardware details](research/PHASE_1_REPORT.md). No acceptance or implementation approval is recorded.
+**Phase 1 closed. Phase 2 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+
+## Phase 2 design
+
+- [Checklist and measurable roadmap](architecture/PHASE_2_CHECKLIST.md)
+- [Technical architecture, dependencies and proposed folders](architecture/TECHNICAL_ARCHITECTURE.md)
+- [Component database design](architecture/COMPONENT_DATABASE.md) · [Schema](architecture/catalog.schema.json) · [Example catalog](architecture/catalog.example.json)
 
 ## Current research
 
@@ -30,5 +36,3 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 - [Ryzen 3 3250U architecture](research/RYZEN_3250U_ARCHITECTURE.md) covers the Model 18h and 20h comparison, graphics, memory and power
 
 [PROJECT_BRIEF.md](PROJECT_BRIEF.md) preserves original input, including the superseded RAM assumption. Earlier research notes and numbered checkpoints are historical; use the current inventory and evidence register to resolve conflicts. Raw personal images and identifiers are not included.
-
-The brief's phase sequence places application architecture in Phase 2 although its initial deliverables list also asks for it. Architecture, dependency rationale, folder design and the development roadmap remain outstanding design work; no phase-boundary change or implementation approval is claimed.

@@ -1,0 +1,29 @@
+# Phase 2 checklist and development roadmap
+
+**In progress · checkpoint 023** · [Phase 1 accepted](../research/PHASE_1_CHECKLIST.md#review-decision)
+
+## Architecture and component database
+
+- [x] Map all eleven modules in [technical architecture](TECHNICAL_ARCHITECTURE.md) to inputs, responsibilities and fallback behavior.
+- [x] Allocate route, session and rendering state. Document dependencies, proposed folders and measurable performance budgets.
+- [x] Draft the [record model](COMPONENT_DATABASE.md), versioned schema and representative fixture.
+- [x] Check eight records, four directed relationships, source IDs and invalid example mutations against the draft constraints.
+- [ ] Complete the inventory coverage matrix. Every Phase 1 assembly must have a record or documented deferral. Separate optional upgrades and installed hardware.
+- [ ] Specify the property/unit dictionary, owner-text evidence handling and conflict history. Supply positive and negative fixtures for each.
+- [ ] Specify and walk through lesson, asset binding and scenario records for a memory read, startup and thermal fault. Every ID must resolve and every path must have a text alternative.
+- [ ] Review the proposed budgets and contracts with the owner. Record architecture approval before application implementation.
+
+## Development roadmap
+
+| Phase | Measurable exit |
+|---|---|
+| 1 · Research | Closed at 023 with six exit checks met. Evidence gaps remain explicit |
+| 2 · Architecture | All items above checked and design decision recorded |
+| 3 · UX | Desktop and mobile wireframes cover selection, both learning modes, simulation, errors and 2D fallback. Walk through each by keyboard |
+| 4 · Setup | Reproducible install, strict type check, schema and graph tests, Vitest, Playwright smoke test and Vite production build pass under the Pages base |
+| 5 · Viewer | Orbit, selection, explode and reset work with stable IDs. Confirm 2D parity, model budgets and idle rendering behavior |
+| 6 · Laboratories | Each approved assembly is reachable, cited and explained at both levels. No orphan lessons or inaccessible controls |
+| 7 · Simulations | Power, data, startup, thermal and diagnostic scenarios pass repeatable step, pause, fault where applicable and reset tests |
+| 8 · Release | Pass production, accessibility and performance checks against the architecture targets. Verify direct route reloads and asset paths on Pages |
+
+Review each major module before advancing. This roadmap records targets, not passing runtime tests.
