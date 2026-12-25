@@ -2,9 +2,14 @@
 
 Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo lists **1 × 8 GB and FreeDOS** for this model. Screenshots show **16 GB** and the owner reports Windows 10.
 
-**Phase 1 closed. Phase 2 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+**Phases 1 and 2 are closed. Phase 3 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
 
-## Phase 2 design
+## Phase 3 design
+
+- [Desktop and mobile wireframes](design/WIREFRAMES.md)
+- [Phase 3 checklist](design/PHASE_3_CHECKLIST.md) · [Checkpoint 026](checkpoints/CHECKPOINT_026.md)
+
+## Approved Phase 2 design
 
 - [Checklist and measurable roadmap](architecture/PHASE_2_CHECKLIST.md)
 - [Technical architecture, dependencies and proposed folders](architecture/TECHNICAL_ARCHITECTURE.md)
