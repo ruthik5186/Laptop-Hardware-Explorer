@@ -41,3 +41,34 @@ test('a missing model leaves the diagram usable', async ({ page }) => {
   await page.getByRole('button', { name: 'Touchpad' }).click();
   await expect(page.getByRole('img')).toHaveAccessibleName(/Touchpad/);
 });
+
+test('internal studies load independently and selection survives fallback', async ({ page }) => {
+  const models: string[] = [];
+  page.on('request', request => {
+    if (request.url().endsWith('.glb')) models.push(request.url());
+  });
+  await page.goto('./#/viewer');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Internal parts').click();
+  await button('Fan').press('Enter');
+  await expect(page.getByRole('img')).toHaveAccessibleName(/Fan/);
+  expect(models).toHaveLength(0);
+  await button('Open 3D').click();
+  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
+  expect(models.every(url => url.endsWith('/studies.glb'))).toBe(true);
+  await button('Isolate selection').click();
+  await button('Hard drive').click();
+  await expect(page.getByRole('link', { name: 'Explore hard drive' })).toBeVisible();
+  await button('Show all parts').click();
+  await page.getByRole('slider').press('End');
+  await button('Reset view').click();
+  await expect(page.getByRole('slider')).toHaveValue('0');
+  await button('2D diagram').click();
+  await expect(page.getByRole('img')).toHaveAccessibleName(/Hard drive/);
+  await button('Exterior').click();
+  await button('Open 3D').click();
+  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
+  await button('Internal parts').click();
+  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
+  await expect(button('Processor')).toHaveAttribute('aria-pressed', 'true');
+});

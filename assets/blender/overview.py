@@ -1,4 +1,4 @@
-"""Build the illustrative exterior. Run from the repository root in Blender 4.3."""
+"""Build both illustrative viewer scenes. Run from the repository root in Blender 4.3."""
 import math
 from pathlib import Path
 
@@ -37,7 +37,7 @@ def box(part, xyz, size, mat, bevel=0):
     if bevel:
         mod = ob.modifiers.new("Soft edge", "BEVEL")
         mod.width = bevel / 1000
-        mod.segments = 3
+        mod.segments = 1 if part == "keyboard" else 2
         bpy.ops.object.modifier_apply(modifier=mod.name)
     parts.setdefault(part, []).append(ob)
     return ob
@@ -62,6 +62,8 @@ for row in range(6):
         span = 19.8 * width
         box("keyboard", (x + span / 2, -10 + row * 16.8, 4),
             (span - 2, 14.6, 3), key, 1.2)
+        if width < 3:
+            box("keyboard", (x + span / 2 - 3, -7 + row * 16.8, 5.55), (3.2, 1.2, .1), rim)
         x += span
 box("touchpad", (0, -63, 2), (109, 67, 1.8), dark, .8)
 box("touchpad", (0, -63, 3), (106, 64, 1), shell, .4)
@@ -70,25 +72,116 @@ box("display", (0, 106, 108), (330, 8, 207), dark, 3)
 box("display", (0, 110, 108), (328, 2, 205), shell, .9)
 box("display", (0, 101.5, 110), (310, 1.2, 174), glass, .5)
 box("display", (0, 101, 204), (4, 1, 3), rim, .4)
-# Abstract waves on the screen are illustrative artwork.
+# Raised feet, bottom vents and illuminated front indicator.
+for x in (-128, 128):
+    for y in (-82, 82):
+        box("case", (x, y, -14), (35, 7, 2), dark, .8)
+for x in range(-66, 67, 6):
+    box("case", (x, 58, -13.55), (3, 40, .2), dark)
+box("case", (121, -111.9, -6), (7, .4, 1), aqua)
+
+# Continuous two-triangle strips replace hundreds of closed boxes.
 for row in range(13):
-    for column in range(50):
-        x = (column - 24.5) * 6
-        z = 106 + 4 * row + 25 * math.sin(x / 50 + row / 6)
-        strip = box("display", (x, 100.6, z), (5, .4, 1.8), aqua if row % 4 == 0 else blue)
-        strip.rotation_euler.y = -.5 * math.cos(x / 50 + row / 6)
+    points, faces = [], []
+    for i in range(51):
+        x = (i - 25) * .006
+        z = .080 + .005 * row + .034 * math.sin(x * 20 + row / 6)
+        points.extend([(x, .1006, z), (x, .1006, z + .0018)])
+        if i:
+            j = 2 * i
+            faces.append((j - 2, j, j + 1, j - 1))
+    mesh = bpy.data.meshes.new("Wave")
+    mesh.from_pydata(points, [], faces)
+    mesh.materials.append(aqua if row % 4 == 0 else blue)
+    wave = bpy.data.objects.new("Wave", mesh)
+    bpy.context.collection.objects.link(wave)
+    parts["display"].append(wave)
 
-for name, objects in parts.items():
-    bpy.ops.object.select_all(action="DESELECT")
-    for item in objects:
-        item.select_set(True)
-    bpy.context.view_layer.objects.active = objects[0]
-    bpy.ops.object.join()
+
+def export(filename):
+    for name, objects in parts.items():
+        bpy.ops.object.select_all(action="DESELECT")
+        for item in objects:
+            item.select_set(True)
+        bpy.context.view_layer.objects.active = objects[0]
+        bpy.ops.object.join()
+        ob = bpy.context.object
+        ob.name = name
+        bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+        if name == "display":
+            ob.rotation_euler.x = -.19
+
+    bpy.ops.export_scene.gltf(filepath=str((Path("public/models") / filename).resolve()),
+                              export_format="GLB", export_yup=True, export_texcoords=False)
+
+
+export("overview.glb")
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete()
+parts.clear()
+
+# Detached teaching samples in two rows. Spacing and scale serve legibility.
+copper = material("Copper", (.84, .31, .10), .55)
+gold = material("Contacts", (.95, .64, .18), .5)
+pcb = material("PCB", (.018, .27, .19))
+silver = material("Aluminium", (.59, .66, .69), .52)
+
+
+def disc(part, x, y, z, radius, height, mat):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=radius / 1000,
+        depth=height / 1000, location=(x / 1000, y / 1000, z / 1000))
     ob = bpy.context.object
-    ob.name = name
-    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
-    if name == "display":
-        ob.rotation_euler.x = -.19
+    ob.data.materials.append(mat)
+    parts.setdefault(part, []).append(ob)
 
-bpy.ops.export_scene.gltf(filepath=str(Path("public/models/overview.glb").resolve()),
-                          export_format="GLB", export_yup=True)
+
+cpu = "study_cpu"
+box(cpu, (-112, 54, 2), (68, 68, 4), pcb, 1)
+box(cpu, (-112, 54, 6), (38, 30, 5), dark, 1)
+box(cpu, (-112, 54, 9), (35, 27, 1.5), blue)
+for x in range(-136, -85, 6):
+    for y in (30, 78):
+        box(cpu, (x, y, 4.5), (3, 4, 1), gold)
+
+ram = "study_memory"
+for y in (28, 79):
+    box(ram, (0, y, 2), (96, 41, 3), pcb, 1)
+    for x in (-34, -12, 12, 34):
+        box(ram, (x, y + 3, 5), (17, 22, 4), dark, 1)
+    for x in range(-44, 46, 3):
+        if x != 4:
+            box(ram, (x, y - 17, 3.7), (2, 6, .5), gold)
+
+drive = "study_hdd"
+box(drive, (114, 53, 3), (81, 111, 6), rim, 2)
+box(drive, (114, 53, 6), (76, 105, 3), dark, 1)
+disc(drive, 114, 67, 9, 35, 3, silver)
+disc(drive, 114, 67, 11, 10, 3, shell)
+disc(drive, 114, 67, 13, 5, 2, rim)
+disc(drive, 136, 19, 10, 11, 6, copper)
+arm = box(drive, (127, 37, 15), (7, 43, 3), silver, 1)
+arm.rotation_euler.z = .46
+
+fan = "study_fan"
+disc(fan, -112, -60, 4, 45, 8, key)
+disc(fan, -112, -60, 9, 41, 2, dark)
+for i in range(26):
+    a = i * math.tau / 26
+    blade = box(fan, (-112 + 26 * math.cos(a), -60 + 26 * math.sin(a), 14),
+                (26, 2, 9), rim)
+    blade.rotation_euler.z = a + .43
+disc(fan, -112, -60, 14, 16, 12, shell)
+disc(fan, -112, -60, 21, 10, 2, dark)
+
+sink = "study_heatsink"
+box(sink, (0, -60, 3), (89, 64, 6), copper, 2)
+for x in range(-40, 41, 4):
+    box(sink, (x, -60, 15), (1.6, 61, 19), silver)
+
+pipe = "study_heatpipe"
+box(pipe, (92, -82, 4), (43, 39, 8), copper, 3)
+for offset in (-6, 6):
+    box(pipe, (92 + offset, -58, 11), (10, 59, 6), copper, 2)
+    box(pipe, (121 + offset, -33 + offset, 11), (68, 10, 6), copper, 2)
+box(pipe, (149, -33, 5), (18, 30, 6), rim, 2)
+export("studies.glb")
