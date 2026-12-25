@@ -8,23 +8,23 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 parts = {}
 
 
-def material(name, rgb, metal=0.15):
+def material(name, rgb, metal=0.15, roughness=.42):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     shader = mat.node_tree.nodes["Principled BSDF"]
     shader.inputs["Base Color"].default_value = (*rgb, 1)
     shader.inputs["Metallic"].default_value = metal
-    shader.inputs["Roughness"].default_value = 0.42
+    shader.inputs["Roughness"].default_value = roughness
     return mat
 
 
-shell = material("Graphite", (.078, .085, .096), .27)
-rim = material("Brushed edge", (.38, .44, .49), .6)
-dark = material("Bezel", (.017, .023, .034))
-key = material("Keys", (.055, .068, .084))
+shell = material("Graphite", (.078, .085, .096), .12, .58)
+rim = material("Brushed edge", (.38, .44, .49), .76, .32)
+dark = material("Bezel", (.017, .023, .034), .04, .65)
+key = material("Keys", (.055, .068, .084), .02, .54)
 glass = material("Glass", (.004, .008, .015))
 aqua = material("Signal", (.05, .74, .83))
-blue = material("Ocean", (.03, .28, .48))
+blue = material("Ocean", (.04, .115, .14), .74, .17)
 
 
 def box(part, xyz, size, mat, bevel=0):
@@ -52,7 +52,7 @@ for x in range(-104, 105, 4):
     box("case", (x, 92, 1.6), (2, 3, .3), dark)
 box("keyboard", (0, 32, 2), (301, 104, 2), dark, .9)
 def photo(name, filename):
-    surface = material(name, (1, 1, 1), .04)
+    surface = material(name, (1, 1, 1), .04, .65)
     tree = surface.node_tree
     image = tree.nodes.new("ShaderNodeTexImage")
     image.image = bpy.data.images.load(str(Path("assets/blender/textures", filename).resolve()))
@@ -60,14 +60,14 @@ def photo(name, filename):
     return surface
 
 
-def project_top(ob, surface, rectangle, dimensions):
-    """Map a photo region only to the upward face, retaining physical sides."""
+def project_top(ob, surface, rectangle=(0, 0, 1, 1), dimensions=(1, 1), underside=False):
+    """Map a photo region to the chosen flat face, retaining physical sides."""
     left, top, right, bottom = rectangle
     width, height = dimensions
     mesh = ob.data
     mesh.materials.append(surface)
     for face in mesh.polygons:
-        if face.normal.z < .99:
+        if face.normal.z * (-1 if underside else 1) < .99:
             continue
         face.material_index = 1
         for loop in face.loop_indices:
@@ -157,10 +157,10 @@ bpy.ops.object.delete()
 parts.clear()
 
 # Build each part in local coordinates before fitting the service layout.
-copper = material("Copper", (.8, .32, .14), .91)
+copper = material("Copper", (.93, .42, .21), .95, .26)
 gold = material("Contacts", (.95, .64, .18), .5)
 pcb = material("PCB", (.018, .27, .19))
-silver = material("Aluminium", (.62, .64, .68), .92)
+silver = material("Aluminium", (.72, .74, .78), .91, .34)
 
 
 def disc(part, x, y, z, radius, height, mat):
@@ -169,6 +169,7 @@ def disc(part, x, y, z, radius, height, mat):
     ob = bpy.context.object
     ob.data.materials.append(mat)
     parts.setdefault(part, []).append(ob)
+    return ob
 
 
 cpu = "study_cpu"
@@ -201,6 +202,12 @@ for y in (28, 79):
 
 drive = "study_hdd"
 box(drive, (114, 53, 3), (81, 111, 6), rim, 2)
+controller = box(drive, (114, 64, -.7), (75, 77, 1.4), pcb, .45)
+project_top(controller, photo("Controller solder side", "controller.jpg"), underside=True)
+for x in (81, 147):
+    for y in (31, 97):
+        disc(drive, x, y, -1.55, 2, .5, silver)
+        disc(drive, x, y, -1.9, .9, .25, dark)
 box(drive, (114, 53, 6), (76, 105, 3), dark, 1)
 platter = material("Polished platter", (.72, .74, .77), .97)
 platter.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .19
@@ -228,14 +235,15 @@ disc(drive, 98, 57, 12, 1.8, 1, dark)
 
 fan = "study_fan"
 disc(fan, -112, -60, 4, 45, 8, key)
-disc(fan, -112, -60, 9, 41, 2, dark)
-for i in range(26):
-    a = i * math.tau / 26
-    blade = box(fan, (-112 + 26 * math.cos(a), -60 + 26 * math.sin(a), 14),
-                (26, 1.5, 9), key)
-    blade.rotation_euler.z = a + .43
-disc(fan, -112, -60, 14, 16, 12, shell)
-disc(fan, -112, -60, 21, 10, 2, dark)
+impeller = photo("Impeller", "blower.jpg")
+project_top(disc(fan, -112, -60, 9, 41, 2, dark), impeller)
+# Raised vanes follow the photographed intake. Preserve the hub at its own height.
+for i in range(36):
+    a = i * math.tau / 36
+    blade = box(fan, (-112 + 32 * math.cos(a), -60 + 32 * math.sin(a), 12),
+                (15, .72, 4), key)
+    blade.rotation_euler.z = a + .42
+project_top(disc(fan, -112, -60, 14, 23, 10, shell), impeller, (.22, .22, .78, .78))
 for x, y in [(-149, -96), (-76, -95), (-149, -25)]:
     disc(fan, x, y, 4, 8, 7, key)
     disc(fan, x, y, 8, 3, 1, rim)
@@ -296,35 +304,63 @@ parts[pipe].append(obj)
 
 board = "study_board"
 mask = material("Solder mask", (.013, .102, .084), .31)
-trace = material("Tracks", (.035, .185, .135), .38)
 box(board, (0, 0, -2), (330, 230, 5), shell, 2)
-for x in (-162, 162):
-    box(board, (x, 0, 4), (4, 226, 9), key, 1)
+box(board, (-162, 0, 4), (4, 226, 9), key, 1)
+# Leave the port mouths visible from the outer edge.
+box(board, (162, 0, 1), (4, 226, 2), key, .5)
+end = 111
+for y, width in ports:
+    start = y + width/2 + .4
+    box(board, (162, (end+start)/2, 5), (4, end-start, 7), key, .3)
+    end = y - width/2 - .4
+box(board, (162, (end-111)/2, 5), (4, end+111, 7), key, .3)
 for y in (-112, 112):
     box(board, (0, y, 4), (324, 4, 9), key, 1)
 for x in (-151, -52, 6, 151):
     for y in (-107, 107):
         disc(board, x, y, 5, 3, 9, rim)
         disc(board, x, y, 9.6, 1.5, .3, dark)
-box(board, (83, -5, 2), (146, 200, 2), mask, 1)
-box(board, (-22, -67, 2), (65, 76, 2), mask, 1)
+# Use photographed regions as surface references, without copying a donor layout.
+logic = photo("Logic area", "pcb.jpg")
+power = photo("Power area", "regulator.jpg")
+for surface, x, y, w, h in [
+        (logic, 83, 33, 146, 124), (power, 83, -67, 146, 76),
+        (logic, -22, -67, 65, 76)]:
+    project_top(box(board, (x, y, 2), (w, h, 2), mask, .35), surface)
 for y in (-80, -43):
     box(board, (79, y, 4.5), (76, 5, 3), dark, .45)
     for x in (42, 116):
         box(board, (x, y+12, 5), (2, 15, 3), silver, .6)
-# Representative passives, controller packages, solder pads and routed tracks.
+# Raised controller bodies, exposed leads and decoupling capacitors.
+ceramic = material("Ceramic", (.32, .22, .12), .08, .59)
 for x, y in [(25,-60), (133,-48), (56, 2), (89, 55), (-18,-47), (20,-6)]:
     box(board, (x, y, 4), (11, 12, 1.8), dark, .4)
     disc(board, x-4, y+4, 5, .6, .1, rim)
     for i in range(-4, 5):
-        box(board, (x+i, y-12, 3.05), (.31, 13, .08), trace)
-        box(board, (x+i, y-6, 3.7), (.44, 2, .6), silver)
-        disc(board, x+i, y-18, 3.1, .32, .13, gold)
-        box(board, (x+9, y+i*2, 3.6), (3, 1.3, 1), rim)
-        box(board, (x+9, y+i*2, 3.8), (1.8, 1.32, .9), key)
+        for side in (-1, 1):
+            box(board, (x+i, y+6*side, 3.7), (.44, 2, .6), silver)
+    for i in range(-2, 3):
+        box(board, (x+9, y+i*3, 3.6), (3, 1.3, 1), rim)
+        box(board, (x+9, y+i*3, 3.8), (1.8, 1.32, .9), ceramic)
+# Example power stages and flex cable socket beside the cooling path.
+ferrite = material("Ferrite", (.085, .089, .09), .24, .68)
+for y in (31, 43, 55, 67):
+    box(board, (110, y, 5), (8, 8, 4), ferrite, .5)
+    box(board, (118, y, 4), (5, 7, 2), dark, .35)
+    for x in (101, 104):
+        box(board, (x, y, 4), (2, 5, 2), rim)
+        box(board, (x, y, 4.2), (2, 3, 2.1), ceramic)
+box(board, (25, -32, 4), (23, 6, 2), rim, .4)
+box(board, (25, -30, 5), (21, 2, 1), dark)
+for x in range(16, 35):
+    box(board, (x, -34, 5), (.45, 4, .4), gold)
 for y, width in ports:
-    box(board, (152, y, 6), (15, width, 6), silver, .7)
-    box(board, (159.6, y, 6), (.4, width-1, 4), dark)
+    box(board, (154, y, 6), (19, width, 6), silver, .7)
+    box(board, (163.6, y, 6), (.4, width-1, 4.5), dark)
+    if y in (-11, -32, -52):
+        box(board, (163.9, y, 6), (.4, width-3, 1.1), key)
+        for pin in (-3, -1, 1, 3):
+            box(board, (164.2, y+pin, 6.45), (.25, .6, .22), gold)
 for x in (-118, -47):
     box(board, (x, 99, 5), (47, 19, 8), dark, 3)
     disc(board, x, 99, 9, 8, 1, rim)

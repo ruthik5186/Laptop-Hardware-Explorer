@@ -1,9 +1,17 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test.use({ launchOptions: {
   executablePath: process.env.LAPTOP_CHROMIUM,
   args: ['--enable-unsafe-swiftshader'],
 } });
+
+// Shader preparation and JPEG decoding can exceed five seconds with concurrent
+// SwiftShader workers. Require a live canvas after the loading message clears.
+async function expectModelReady(page: Page) {
+  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/, { timeout: 15000 });
+  await expect(page.getByRole('status')).toHaveCount(0, { timeout: 15000 });
+  await expect(page.locator('canvas')).toBeVisible();
+}
 
 test('overview loads on request and preserves selection across views', async ({ page }) => {
   const models: string[] = [];
@@ -16,8 +24,7 @@ test('overview loads on request and preserves selection across views', async ({ 
   expect(models).toHaveLength(0);
   await page.getByText('Open 3D').click();
   const canvas = page.locator('canvas');
-  await expect(canvas).toHaveAccessibleName(/Orbit laptop/);
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expectModelReady(page);
   await expect.poll(async () => canvas.evaluate(c => c.clientWidth)).toBeGreaterThan(100);
   await canvas.press('ArrowRight');
   await canvas.press('+');
@@ -55,8 +62,7 @@ test('internal studies load independently and selection survives fallback', asyn
   await expect(page.getByRole('img')).toHaveAccessibleName(/Fan/);
   expect(models).toHaveLength(0);
   await button('Open 3D').click();
-  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expectModelReady(page);
   expect(models.every(url => url.endsWith('/studies.glb'))).toBe(true);
   await button('Isolate selection').click();
   await button('Hard drive').click();
@@ -69,11 +75,9 @@ test('internal studies load independently and selection survives fallback', asyn
   await expect(page.getByRole('img')).toHaveAccessibleName(/Hard drive/);
   await button('Exterior').click();
   await button('Open 3D').click();
-  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expectModelReady(page);
   await button('Internal parts').click();
-  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expectModelReady(page);
   await expect(button('Processor')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -108,8 +112,7 @@ test('model swaps recycle GPU resources and closing 3D loses the context', async
   const read = () => page.evaluate<{ buffers: number; textures: number; contexts: number; lost: number }>('window.readGpu()');
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   const ready = async () => {
-    await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
-    await expect(page.getByRole('status')).toHaveCount(0);
+    await expectModelReady(page);
     await page.locator('canvas').screenshot();
   };
   await page.goto('./#/viewer');
@@ -169,8 +172,7 @@ test('service view supports local photo projection and two-sided inspection', as
     await expect(page.getByRole('img')).toHaveAccessibleName(new RegExp(name));
   }
   await click('Open 3D');
-  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expectModelReady(page);
   await click('Top view');
   await page.getByText('Compare an interior photograph').click();
   const input = page.getByLabel('Interior photograph');
@@ -185,6 +187,12 @@ test('service view supports local photo projection and two-sided inspection', as
   const canvas = page.locator('canvas');
   await expect.poll(() => canvas.evaluate(c => (c as HTMLCanvasElement).width === Math.round(c.clientWidth))).toBe(true);
   const projected = await canvas.screenshot();
+  const zoom = page.getByRole('slider', { name: /Photo zoom/ });
+  await zoom.press('End');
+  await expect(zoom).toHaveValue('170');
+  await expect.poll(async () => projected.equals(await canvas.screenshot())).toBe(false);
+  await click('Center photo');
+  await expect(zoom).toHaveValue('100');
   await slider.press('Home');
   await expect.poll(async () => projected.equals(await canvas.screenshot())).toBe(false);
   await click('Remove photo');
@@ -195,6 +203,13 @@ test('service view supports local photo projection and two-sided inspection', as
   await canvas.press('ArrowRight');
   await click('System board');
   await expect(page.getByRole('link', { name: 'Explore system board' })).toBeVisible();
+  for (const name of ['Power stages', 'Ribbon connector', 'Edge ports']) {
+    const preset = page.getByRole('button', { name, exact: true });
+    await preset.press('Enter');
+    await expect(preset).toHaveAttribute('aria-pressed', 'true');
+  }
+  await click('Fan');
+  await expect(page.getByRole('button', { name: 'Edge ports' })).toHaveCount(0);
   await click('Reset view');
   await expect(page.getByRole('button', { name: 'Isolate selection' })).toBeVisible();
   expect(errors).toEqual([]);

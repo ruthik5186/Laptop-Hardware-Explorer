@@ -8,7 +8,7 @@ These photographs provide surface detail and lighting. The laptop geometry is an
 
 ## E41-55 placement references · checkpoint 032
 
-Reviewed on 2026-12-25. The Lenovo images are linked for comparison. Lenovo’s product images may be renders. No Lenovo image or private service photo is embedded in the GLBs.
+Reviewed on 2026-12-25. The Lenovo images are linked for comparison. Lenovo’s product images may be renders. The GLBs exclude Lenovo’s gallery images and private service photo.
 
 - [Front](https://psref.lenovo.com/syspool/Sys/Image/Lenovo/Lenovo_E41_55/Lenovo_E41_55_CT1_01.png) and [rear](https://psref.lenovo.com/syspool/Sys/Image/Lenovo/Lenovo_E41_55/Lenovo_E41_55_CT1_02.png) product views support the display proportions, dark surround, grey case and hinge appearance.
 - [Lenovo E41-55 PSREF](https://psref.lenovo.com/syspool/Sys/PDF/Lenovo/Lenovo_E41_55/Lenovo_E41_55_Spec.pdf) identifies the left edge connector sequence on p. 1 and specifies a 330 × 230 mm footprint and a 52.3 × 92 mm two-button touchpad. Connector positions and profiles are approximate.
@@ -26,3 +26,17 @@ The motherboard outline, electronics, thicknesses, mounting details and chip pat
 ### Local photo alignment
 
 Use an existing overhead image with identifiers removed. Crop to the chassis outline, orient it as above and choose **Compare an interior photograph**. Adjust **Photo strength** to compare the battery corners, fan hub and drive bay. The shader maps chassis X and Z to image coordinates before lifting components. It fades the image on vertical faces. A single view cannot reconstruct hidden surfaces or correct perspective. The image hides during isolation to avoid showing an overlying part on a hidden one. Remove the photo or reset the view to clear it. Files are decoded locally and excluded from builds and repository history.
+
+## Hardware surface photographs · checkpoint 033
+
+These reference photographs by **Raimond Spekking / Wikimedia Commons** are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The four cropped JPEGs below and the adapted [internal model](../../public/models/studies.glb) are distributed under the same license. Metadata was removed and the images were cropped, recompressed, and UV-mapped to the new geometry. The fan and controller crops were also downscaled.
+
+| Original photograph | Adaptation |
+|---|---|
+| [ThinkPad X230 mainboard LDB-2-0972](https://commons.wikimedia.org/wiki/File:ThinkPad_X230_-_mainboard_LDB-2-0972.jpg) | [Logic area](textures/pcb.jpg) used in two board regions |
+| [ThinkPad X230 mainboard LDB-2-0974](https://commons.wikimedia.org/wiki/File:ThinkPad_X230_-_mainboard_LDB-2-0974.jpg) | [Board surface](textures/regulator.jpg) and [drive underside](textures/controller.jpg) |
+| [ThinkPad E335 motherboard 3497](https://commons.wikimedia.org/wiki/File:ThinkPad_E335_-_motherboard-3497.jpg) | [Fan intake and hub](textures/blower.jpg) |
+
+These images provide surface examples. Printed markings, component counts and routes describe the photographed hardware only. The E41-55 reconstruction retains the manual-based layout above. The power stages, ribbon socket and edge connectors are teaching models. The actual drive is the Toshiba MQ04ABF100.
+
+When comparing a local photograph, adjust horizontal and vertical position and zoom to align the outer edges. **Center photo** restores the original framing. Perspective distortion and hidden surfaces still require additional views.

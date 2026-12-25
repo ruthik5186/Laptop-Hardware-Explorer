@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
-import { Box3, EquirectangularReflectionMapping, Group, Mesh, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
+import { Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { OrbitControls as Controls } from 'three-stdlib';
-import { assets, type Selection, type View } from './parts';
+import { closeups, assets, type Alignment, type Angle, type Selection, type View } from './parts';
 
 type Props = {
-  angle: 'orbit' | 'top' | 'bottom';
+  angle: Angle;
+  alignment: Alignment;
   photo?: File;
   opacity: number;
   photoFailed: () => void;
@@ -26,7 +27,8 @@ function release(scene: Group) {
   scene.traverse(object => {
     if (!(object instanceof Mesh)) return;
     object.geometry.dispose();
-    for (const material of [object.material].flat()) {
+    object.userData.preview?.dispose();
+    for (const material of [object.userData.finish ?? object.material].flat()) {
       for (const value of Object.values(material)) {
         if (value instanceof Texture) textures.add(value);
       }
@@ -60,7 +62,7 @@ function Studio() {
 }
 
 // GLB vertices share a chassis origin. Project before any lift or camera transform.
-function Reference({ scene, file, opacity, onError }: { scene: Group; file: File; opacity: number; onError: () => void }) {
+function Reference({ scene, file, alignment, opacity, onError }: { alignment: Alignment; scene: Group; file: File; opacity: number; onError: () => void }) {
   const [map, setMap] = useState<Texture>();
   const fail = useRef(onError);
   fail.current = onError;
@@ -85,11 +87,13 @@ function Reference({ scene, file, opacity, onError }: { scene: Group; file: File
     };
   }, [file]);
   const invalidate = useThree(state => state.invalidate);
+  const framing = useRef({ value: new Vector3() });
   const strength = useRef({ value: opacity / 100 });
   useLayoutEffect(() => {
+    framing.current.value.set(alignment.horizontal / 100, -alignment.vertical / 100, alignment.zoom / 100);
     strength.current.value = opacity / 100;
     invalidate();
-  }, [opacity, invalidate]);
+  }, [opacity, alignment, invalidate]);
 
   useLayoutEffect(() => {
     if (!map) return;
@@ -102,15 +106,19 @@ function Reference({ scene, file, opacity, onError }: { scene: Group; file: File
     for (const material of materials) {
       material.onBeforeCompile = shader => {
         shader.uniforms.referencePhoto = { value: map };
+        shader.uniforms.framing = framing.current;
         shader.uniforms.photoStrength = strength.current;
         shader.vertexShader = 'varying vec3 photoCoord;\n' + shader.vertexShader.replace(
           '#include <begin_vertex>', `#include <begin_vertex>
           photoCoord = vec3(position.x / 0.330 + 0.5, 0.5 - position.z / 0.230, normal.y);`);
         shader.fragmentShader = `varying vec3 photoCoord;
           uniform sampler2D referencePhoto;
+          uniform vec3 framing;
           uniform float photoStrength;
         ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
-          vec4 sampleColor = texture2D(referencePhoto, photoCoord.xy);
+          vec2 uvPhoto = (photoCoord.xy - 0.5 - framing.xy) / framing.z + 0.5;
+          vec4 sampleColor = texture2D(referencePhoto, uvPhoto);
+          if (any(greaterThan(abs(uvPhoto - 0.5), vec2(0.5)))) sampleColor.a = 0.0;
           float blend = smoothstep(0.25, 0.9, photoCoord.z) * sampleColor.a * photoStrength;
           outgoingLight = mix(outgoingLight, sampleColor.rgb, blend);
           #include <opaque_fragment>`);
@@ -129,8 +137,24 @@ function Reference({ scene, file, opacity, onError }: { scene: Group; file: File
   return null;
 }
 
-function Model({ scene, view, selected, isolate, spread, select }: Props & { scene: Group }) {
+// Reuse the same geometry and maps while the camera moves. The inexpensive
+// vertex shading avoids sampling the HDR reflection map on every fragment.
+function previewMaterial(finish: MeshStandardMaterial) {
+  const preview = new MeshBasicMaterial({ map: finish.map, side: finish.side });
+  preview.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying float shade;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', `#include <begin_vertex>
+      shade = 0.60 + 0.38 * dot(normal, vec3(0.3, 0.9, 0.3));`);
+    shader.fragmentShader = 'varying float shade;\n' + shader.fragmentShader.replace(
+      '#include <opaque_fragment>', `outgoingLight *= shade;
+      #include <opaque_fragment>`);
+  };
+  return preview;
+}
+
+function Model({ scene, view, selected, isolate, spread, select, photo }: Props & { scene: Group }) {
   const invalidate = useThree(state => state.invalidate);
+  const moving = useThree(state => state.performance.current < 1);
   useLayoutEffect(() => {
     for (const part of assets[view].nodes) {
       const node = scene.getObjectByName(part.node)!;
@@ -147,17 +171,27 @@ function Model({ scene, view, selected, isolate, spread, select }: Props & { sce
       const lift = 'lift' in part ? part.lift : part.id === selected ? .06 : 0;
       if (!isolate) node.position.y = lift * spread / 100;
       node.traverse(child => {
-        if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
-          const reveal = !isolate && selected === 'cpu' && part.id === 'heatpipe';
-          child.material.transparent = reveal;
-          child.material.opacity = reveal ? .48 : 1;
-          child.material.depthWrite = !reveal;
-          child.material.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
+        if (!(child instanceof Mesh)) return;
+        const finish: MeshStandardMaterial = child.userData.finish ??= child.material;
+        const reveal = !isolate && selected === 'cpu' && part.id === 'heatpipe';
+        finish.transparent = reveal;
+        finish.opacity = reveal ? .48 : 1;
+        finish.depthWrite = !reveal;
+        finish.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
+        if (moving && !photo) {
+          const preview: MeshBasicMaterial = child.userData.preview ??= previewMaterial(finish);
+          preview.color.copy(finish.color).add(finish.emissive);
+          preview.transparent = reveal;
+          preview.opacity = finish.opacity;
+          preview.depthWrite = !reveal;
+          child.material = preview;
+        } else {
+          child.material = finish;
         }
       });
     }
     invalidate();
-  }, [scene, view, selected, isolate, spread, invalidate]);
+  }, [scene, view, selected, isolate, spread, moving, photo, invalidate]);
 
   return <primitive object={scene} onClick={(event: import('@react-three/fiber').ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
@@ -170,18 +204,30 @@ function Model({ scene, view, selected, isolate, spread, select }: Props & { sce
   }} />;
 }
 
+// Isolated board width is 234 mm. Convert chassis XY into Three.js XZ.
+function boardTarget(key: keyof typeof closeups) {
+  const { x, y } = closeups[key];
+  return new Vector3(x * .234 / 330, .015, -y * .234 / 330);
+}
+
 const targets = {
+  power: boardTarget('power'),
+  ribbon: boardTarget('ribbon'),
+  ports: boardTarget('ports'),
   overview: new Vector3(0, .09, 0),
   studies: new Vector3(0, .015, 0),
 };
 
 function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 'angle' | 'isolate'>) {
-  const target = targets[view];
+  const detail = angle === 'power' || angle === 'ribbon' || angle === 'ports';
+  const target = detail ? targets[angle] : targets[view];
   const controls = useRef<Controls>(null);
   const { camera, size, gl, invalidate } = useThree();
   useLayoutEffect(() => {
-    const distance = (view === 'overview' ? .59 : .49) * Math.max(1, size.height / size.width);
+    const distance = (detail ? .082 : view === 'overview' ? .59 : .49) * Math.max(1, size.height / size.width);
     if (view === 'overview') camera.position.set(.42, .42, .8);
+    else if (angle === 'ports') camera.position.set(1, .72, .25);
+    else if (detail) camera.position.set(.12, 1, .52);
     else if (angle === 'top') camera.position.set(0, 1, .0001);
     else if (angle === 'bottom') camera.position.set(0, -1, .0001);
     else camera.position.set(.04, .95, .45);
@@ -218,7 +264,7 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
   }, [camera, gl, invalidate, target]);
 
   return <OrbitControls regress ref={controls} enableDamping={false} enablePan={isolate}
-    target={target} minDistance={isolate ? .14 : .21} maxDistance={2} />;
+    target={target} minDistance={isolate ? .045 : .21} maxDistance={2} />;
 }
 
 export default function Scene(props: Props) {
@@ -290,7 +336,7 @@ export default function Scene(props: Props) {
       <directionalLight position={[2, 4, 3]} intensity={1.2} />
       <directionalLight position={[-3, 1, -2]} intensity={.8} />
       {ready && <Model {...props} scene={model.scene} />}
-      {ready && props.photo && <Reference scene={model.scene} file={props.photo} opacity={props.opacity} onError={props.photoFailed} />}
+      {ready && props.photo && <Reference alignment={props.alignment} scene={model.scene} file={props.photo} opacity={props.opacity} onError={props.photoFailed} />}
       <Camera key={props.isolate ? props.selected : props.view} angle={props.angle} isolate={props.isolate} reset={props.reset} view={props.view} />
     </Canvas>
   </>;

@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { layout, assets, parts, studies, type Selection, type View } from './parts';
+import { closeups, centered, type Angle, layout, assets, parts, studies, type Selection, type View } from './parts';
 
 const Scene = lazy(() => import('./Scene'));
 
@@ -13,7 +13,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
 
 export function Viewer() {
   const [view, setView] = useState<View>('overview');
-  const [angle, setAngle] = useState<'orbit' | 'top' | 'bottom'>('orbit');
+  const [angle, setAngle] = useState<Angle>('orbit');
+  const [alignment, setAlignment] = useState(centered);
   const [photo, setPhoto] = useState<File>();
   const [photoError, setPhotoError] = useState(false);
   const [opacity, setOpacity] = useState(55);
@@ -64,7 +65,7 @@ export function Viewer() {
             {active ? (
               <SceneBoundary onError={fallback}>
                 <Suspense fallback={<p role="status">Loading viewer…</p>}>
-                  <Scene photoFailed={() => { setPhoto(undefined); setPhotoError(true); }} angle={angle} photo={internal && !isolate ? photo : undefined} opacity={opacity} isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
+                  <Scene photoFailed={() => { setPhoto(undefined); setPhotoError(true); }} angle={angle} alignment={alignment} photo={internal && !isolate ? photo : undefined} opacity={opacity} isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
                 </Suspense>
               </SceneBoundary>
             ) : internal ? (
@@ -110,6 +111,17 @@ export function Viewer() {
               </label>}
               <button onClick={() => { setIsolate(false); setAngle('orbit'); setPhoto(undefined); setSpread(0); setReset(r => r + 1); }}>Reset view</button>
             </div>
+            {isolate && selected === 'board' && <div className="mt-3">
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(closeups) as Array<keyof typeof closeups>).map(key =>
+                  <button key={key} aria-pressed={angle === key} onClick={() => {
+                    setAngle(key);
+                    setReset(r => r + 1);
+                  }}>{closeups[key].label}</button>)}
+              </div>
+              <p aria-live="polite" className="my-2">{angle === 'power' || angle === 'ribbon' || angle === 'ports'
+                ? closeups[angle].detail : 'Choose a board detail to magnify it.'}</p>
+            </div>}
             {internal && !isolate && <details>
               <summary>Compare an interior photograph</summary>
               <p>Choose a cropped overhead photo with the front edge at the top and ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab and hides during isolation.</p>
@@ -120,6 +132,7 @@ export function Viewer() {
                   if (!file) return;
                   setPhotoError(false);
                   setOpacity(55);
+                  setAlignment(centered);
                   setPhoto(file);
                   setAngle('top');
                   setSpread(0);
@@ -130,6 +143,12 @@ export function Viewer() {
                 <label className="grid">Photo strength · {opacity}%
                   <input type="range" value={opacity} onChange={e => setOpacity(+e.target.value)} />
                 </label>
+                {(['horizontal', 'vertical', 'zoom'] as const).map(key =>
+                  <label className="grid" key={key}>Photo {key} · {alignment[key]}%
+                    <input type="range" min={key === 'zoom' ? 70 : -30} max={key === 'zoom' ? 170 : 30}
+                      value={alignment[key]} onChange={e => setAlignment({ ...alignment, [key]: +e.target.value })} />
+                  </label>)}
+                <button onClick={() => setAlignment(centered)}>Center photo</button>
                 <button onClick={() => setPhoto(undefined)}>Remove photo</button>
               </>}
             </details>}
@@ -140,7 +159,10 @@ export function Viewer() {
           <h2 className="font-semibold mb-3">{internal ? 'Internal assemblies' : 'Exterior assemblies'}</h2>
           <div className="grid grid-cols-2 gap-2">
             {assets[view].nodes.map(part => <button key={part.id} aria-pressed={selected === part.id}
-              onClick={() => select(part.id)}>{part.label}</button>)}
+              onClick={() => {
+                if (selected === 'board' && part.id !== selected && angle in closeups) setAngle('orbit');
+                select(part.id);
+              }}>{part.label}</button>)}
           </div>
           <div aria-live="polite" className="my-4">
             <h2 className="text-xl">{current.label}</h2>
@@ -152,6 +174,7 @@ export function Viewer() {
             <p>Exterior references from Lenovo’s E41-55 gallery · <a href="https://psref.lenovo.com/syspool/Sys/Image/Lenovo/Lenovo_E41_55/Lenovo_E41_55_CT1_01.png">Front</a> · <a href="https://psref.lenovo.com/syspool/Sys/Image/Lenovo/Lenovo_E41_55/Lenovo_E41_55_CT1_02.png">Rear</a></p>
             <p>Key legends from <a href="https://commons.wikimedia.org/wiki/File:LenovoKeyboard.jpg">Raysonho’s Lenovo keyboard</a> (CC0).</p>
             <p>DDR4 surface adapted from <a href="https://commons.wikimedia.org/wiki/File:DDR_4_RAM_SO-DIMM_16GB_by_Micron-top_back_PNr%C2%B00841.jpg">D-Kuru’s Micron photo</a>. The adapted texture and study model use <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+            <p>Board, controller and fan crops by Raimond Spekking via Wikimedia Commons · <a href="https://commons.wikimedia.org/wiki/File:ThinkPad_X230_-_mainboard_LDB-2-0972.jpg">X230 back</a> · <a href="https://commons.wikimedia.org/wiki/File:ThinkPad_X230_-_mainboard_LDB-2-0974.jpg">X230 front</a> · <a href="https://commons.wikimedia.org/wiki/File:ThinkPad_E335_-_motherboard-3497.jpg">E335</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
             <p>Lighting from <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08 by Sergej Majboroda</a> (CC0).</p>
           </details>}
         </aside>

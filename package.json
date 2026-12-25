@@ -12,6 +12,7 @@
     "test": "vitest run",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
+    "benchmark": "node scripts/benchmark.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
