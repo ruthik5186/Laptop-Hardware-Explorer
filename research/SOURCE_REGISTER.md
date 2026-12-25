@@ -1,6 +1,6 @@
-# Source register — Checkpoint 021
+# Source register — Checkpoint 022
 
-Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
+Consolidation date: **2026-12-25, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
 **Current update:** Toshiba MQ04ABF100 manufacturer ratings are now verified (S14–S16). DDR4 example-chip documentation is available (S17). S20–S22 add AMD family and model references with a provisional Dali mapping. S26–S35 cover memory cells, modules and storage paths. S36–S46 add PCIe, NVMe, USB, power and SMBus sources. S47–S58 support the assembly guide. S59–S66 cover the exact SKU, shared Lenovo guide and diagnostics. S67–S73 cover board identity and firmware roles. S74–S81 add comparative processor records and Windows field references. Dates here record retrieval, not the date of the owner's photographs. No raw personal photos or full proprietary manuals are redistributed. Source access can change; use the document identity and section, not a successful HTTP status alone.
 
@@ -226,3 +226,7 @@ U08 is the owner-supplied LaptopCheck-20261224-143941.txt summary reviewed 2026-
 | ID | Source | Scope |
 |---|---|---|
 | S84 | Microsoft [Win32_PhysicalMemoryArray](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-physicalmemoryarray) | MemoryDevices, Location, Use and deprecated MaxCapacity mapping to SMBIOS Type 16. No model-specific validation |
+
+## Checkpoint 022 sources
+
+U09 covers six owner-supplied CPU-Z 3.02.1 x64 screenshots reviewed 2026-12-25 UTC. [Selected readings and calculations](CPU_Z_RESULTS.md) cover CPU including cache, Mainboard, Memory, SPD slots 1 and 2, and Graphics. Compare with U07–U08, S03 and S82. Serial numbers and screenshots are excluded.

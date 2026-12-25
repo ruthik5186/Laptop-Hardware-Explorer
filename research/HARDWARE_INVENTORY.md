@@ -1,6 +1,6 @@
-# Current hardware inventory — Checkpoint 021
+# Current hardware inventory — Checkpoint 022
 
-Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-24 (workspace UTC clock).
+Target: Lenovo E41-55, MTM **82FJ00A0IH**, India. Updated 2026-12-25 (workspace UTC clock).
 
 This is the current inventory. [Checkpoint 010 inventory](history/HARDWARE_INVENTORY_010.md) preserves historical intake. Lenovo specifies **1 × 8 GB** for sale. The owner's screenshots show **16 GB**. No upgrade history is inferred.
 
@@ -14,7 +14,7 @@ Observations were transcribed in [DEVICE_EVIDENCE_AND_BOOT.md](DEVICE_EVIDENCE_A
 |---|---|---|
 | Identity | Lenovo E41-55, full MTM 82FJ00A0IH | D01, photograph verified label; S59 confirms sales configuration, no serial-level parts list |
 | CPU | Ryzen 3 3250U; OS reports 2 cores/4 logical processors | D02 and U07, Family 17h Model 18h stepping 1 |
-| RAM | **16 GB**; Task Manager reports 2/2 slots, SODIMM, 2400 MHz | D03 and U07, 2 × 8 GiB Samsung M471A1K43EB1-CWE, one rank reported each. U08 reports 8 GiB on each of A and B. Active mode unknown |
+| RAM | **16 GB**; Task Manager reports 2/2 slots, SODIMM, 2400 MHz | D03 and U07, 2 × 8 GiB Samsung M471A1K43EB1-CWE, one rank reported each. U08 reports 8 GiB on each of A and B. U09 confirms dual-channel DDR4-2400, 17-17-17-39, tRC 56, 1T |
 | Usable/reserved memory | 13.9 GB usable, 2.1 GB hardware reserved | D04; do not assign the entire reservation to graphics |
 | Drive | TOSHIBA MQ04ABF100 | D05 identifies installed model; S14–S16 now verify 1 TB, 5400 rpm, 128 MiB, SATA up to 6 Gbit/s, 512e, SMR and 7 mm model ratings; S16 pp. 9–12 confirms 5 V drive supply and queued ATA commands. U07 reports JU0A2E and SATA HDD Healthy. Link speed unknown |
 | Firmware | FECN18WW V1.03, 14 January 2021; UEFI mode; EC version 1.18 | D06; version does not identify physical EC or flash chip |
@@ -47,11 +47,13 @@ See the [assembly guide](ASSEMBLIES.md) for the cooling path, WLAN leads, displa
 
 See the [board and firmware review](MOTHERBOARD_AND_FIRMWARE.md) for the limits of software identifiers and connector evidence.
 
+[CPU-Z U09](CPU_Z_RESULTS.md) identifies Dali B1, cache sizes and associativity, Ryzen SOC rev. 00, AMD FCH rev. 51 and Radeon Graphics C4 with 1.99 GB DDR4 reported. Both SPD profile tables are blank.
+
 ## Open conflicts and limits
 
 - S02 HMM p22 has USB-C adapter-checking text, but S01 p5 specifies data-only USB-C. S60 p. 3 describes accessory power output. Laptop charging and video over USB-C are unsupported claims.
 - S02 pp38–39 describes M.2 2280/2242 procedures for selected models; S01 lists 2242. Exact-MTM 2280 support remains unverified.
-- A/B population does not prove active memory channel mode. U08 legacy array maximum 64 GiB is unverified for upgrades.
+- U08 legacy array maximum 64 GiB is unverified for upgrades.
 - PCB revision/FRU, chip markings, charging controller, regulators, rail values, sequencing and physical bus routes remain unknown.
 - Serial-specific build and service history remain unknown.
 

@@ -1,6 +1,6 @@
-# Current Phase 1 evidence register — Checkpoint 021
+# Current Phase 1 evidence register — Checkpoint 022
 
-Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
+Updated 2026-12-25 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
 This register replaces the historical intake as the current index. [Checkpoint 010 register](history/EVIDENCE_TABLE_010.md) preserves earlier claims and access logs. Claim IDs are retained; D-series observations supersede the intake's 8 GB/unidentified-device statements. Source definitions are in [SOURCE_REGISTER.md](SOURCE_REGISTER.md).
 
@@ -14,7 +14,7 @@ Use Manufacturer verified, Exact SKU documented, Platform-level specification, P
 |---|---|---|---|---|
 | D01 | Full MTM 82FJ00A0IH on device label | Photograph verified | U05, DEVICE_EVIDENCE_AND_BOOT.md | S59 matches MTM, no serial-level parts list |
 | D02 | Ryzen 3 3250U, 2 cores/4 logical processors | Photograph verified | U02, same file | Screenshot-reported identification |
-| D03–D04 | 16 GB RAM; 2/2 slots, SODIMM, displayed 2400 MHz; 13.9 GB usable/2.1 GB reserved | Photograph verified | U01/U02, same file | Module layout/channel mode and reservation cause unknown |
+| D03–D04 | 16 GB RAM; 2/2 slots, SODIMM, displayed 2400 MHz; 13.9 GB usable/2.1 GB reserved | Photograph verified | U01/U02, same file | U09 confirms dual-channel. Reservation cause open |
 | D05 | TOSHIBA MQ04ABF100 drive model | Photograph verified | U03, same file | Model ratings now manufacturer verified by S14–S16/T01–T08; actual condition unmeasured |
 | D06 | UEFI; FECN18WW V1.03; EC 1.18; LNVNB161216 baseboard identifier | Photograph verified | U02, same file | Not physical chip or PCB/FRU identification |
 | D07 | ADLX45NCC3A, 45 W, 20 V/2.25 A adapter label | Photograph verified | U04, same file | Not measured power |
@@ -28,7 +28,7 @@ U01–U06 originals were inspected in the earlier session only; checkpoint 011 c
 | IDs | Verified scope | Category | Source/location | Limits |
 |---|---|---|---|---|
 | P01–P02 | Processor offering and AMD SoC platform | Platform-level specification | S01 pp2–3; VERIFIED_PLATFORM_FINDINGS.md | Device identity comes from D02 |
-| P03 | Two DDR4-2400 SO-DIMM slots; dual-channel capable; up to 32 GB tested | Platform-level specification | S01 p3 | Active channel mode unknown |
+| P03 | Two DDR4-2400 SO-DIMM slots; dual-channel capable; up to 32 GB tested | Platform-level specification | S01 p3 | U09 confirms active mode |
 | P04–P06 | SATA HDD plus M.2 2242 PCIe SSD support and offered capacities | Platform-level specification | S01 p3 | Offerings are not installed parts or universal maxima |
 | P07–P11 | Audio, battery, adapters, display and network offerings | Platform-level specification | S01 pp3–5 | Actual variants mostly unidentified; adapter now D07 |
 | P12–P13 | Ports, data-only USB-C, internal + HDMI displays, stated HDMI 1080p60 limit | Platform-level specification | S01 pp2,5 | USB-C charging/video must not be added |
@@ -60,7 +60,7 @@ Explanations and applicability limits: [PROTOCOL_AND_POWER_FOUNDATIONS.md](PROTO
 
 ## Unresolved evidence, not claims
 
-Serial-specific build list; RAM socket mapping/timings/channel mode; HDD internal construction/actual condition; CPU pipeline/cache organization; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA mode and PCIe configuration; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
+Serial-specific build list; physical RAM socket mapping and SPD profiles; HDD internal construction/actual condition; CPU pipeline and cache policy; board FRU/revision, IC identities and rails; actual battery, WLAN, panel and audio variants; active SATA mode and PCIe configuration; physical bus topology. See [PHASE_1_CHECKLIST.md](PHASE_1_CHECKLIST.md).
 
 See [R01–R03 decisions](FACTORY_AND_CONFLICTS.md) for USB-C power direction, M.2 mounting and published versus observed RAM.
 
@@ -90,7 +90,7 @@ The HDD ratings supersede older missing-datasheet statements. The DDR4 example p
 | X03 | Historical Dali to Model 20h inference, revised by X08 | Engineering inference | S03, S22 and S21 CPUID 1h | Comparison only, see X08–X09 |
 | X04 | Two SMT cores with split 64/32 KB L1, 512 KB L2 per core and shared 4 MB L3 | Manufacturer verified for Model 20h A1 | S21 pp. 32–33, §2.1.8 | Agreement with A02 totals does not verify revision |
 | X05 | Decode, translation, scheduling and retirement example | Engineering inference | S20 §§2.3–2.12, 2.14 | Diagram covers Models 00h–0Fh |
-| X06 | Fabric connects CPU, graphics and DRAM. Two DDR4 channels supported | Manufacturer verified for Model 20h A1 | S21 p. 33, ch. 7 | Contention is a possibility. Channel use unknown |
+| X06 | Fabric connects CPU, graphics and DRAM. Two DDR4 channels supported | Manufacturer verified for Model 20h A1 | S21 p. 33, ch. 7 | Contention is a possibility. U09 confirms both channels active |
 | X07 | Effective active frequency can differ from requested performance state | Manufacturer verified for Model 20h A1 | S21 §2.1.4 | No clock trace |
 | N12 | Receiver detection, polling, link width configuration and L0 | Manufacturer documentation | S23 §§3–5 | Generic PCIe example |
 | N13 | Complementary transistor paths invert a bit | Educational reference | S25 inverter | Ideal model |
@@ -158,7 +158,7 @@ See [PCIe, NVMe and USB](PCIE_NVME_USB.md) and [board power and charging](BOARD_
 | F08–F09 | 45 Wh, 45 W round tip, case and security options | Exact SKU documented | S59 p. 2 | D07 independently corroborates adapter wattage |
 | R01 | Dedicated laptop power input. Shared guide describes accessory power output | Platform-level specification | S01 pp. 4–5, S02 pp. 22, 27, S60 p. 3, F08 | No laptop USB-C charging or video claim |
 | R02 | 2242 listed. 2280 procedures limited to selected models | Platform-level specification | S01 p. 3, S02 pp. 38–39 | Exact mounting unresolved |
-| R03 | Sales memory, observed total and later platform test ceiling differ in scope | Engineering inference | F02, D03, S01 p. 3, S60 p. 5 | Active channels and history unknown |
+| R03 | Sales memory, observed total and later platform test ceiling differ in scope | Engineering inference | F02, D03, S01 p. 3, S60 p. 5 | U09 resolves active channels. History unknown |
 | K01–K04 | Startup, restart, memory and storage fault isolation | Engineering inference | S02, S04, S60–S64 | No incident, scan or event observed |
 | K05–K08 | Cooling, charging, Wi-Fi and clock comparisons | Engineering inference | J01–J04, J09, N23–N26, S58, S60, S65–S66 | No part diagnosis or repair claim |
 
@@ -194,7 +194,7 @@ These are owner-provided software observations. Interpretations are engineering 
 | Item | Reported | Interpretation and limit |
 |---|---|---|
 | D16 | CPU 23/24/1 decimal | 17h/18h stepping 1. Excludes S21 as a revision match |
-| D10 | Two 8 GiB Samsung M471A1K43EB1-CWE rows, 2400, Attributes 1 | S76 indicates one rank each. Both say DIMM 0. Channel mode unresolved |
+| D10 | Two 8 GiB Samsung M471A1K43EB1-CWE rows, 2400, Attributes 1 | S76 indicates one rank each. Both say DIMM 0. Channel mode later resolved by U09 |
 | D11 | LNVNB161216, No DPK | No PCB revision established |
 | D12–D13 | Realtek 8822CE, LNV-5B10, CMN14D6 | S77–S79, S83. Blank battery capacities. Physical FRUs unknown |
 | D17 | MQ04ABF100 JU0A2E and SATA HDD Healthy | S80–S81. Size difference fits geometry rounding. No detailed SMART or link speed |
@@ -203,7 +203,16 @@ These are owner-provided software observations. Interpretations are engineering 
 
 | ID | Owner-supplied Windows reading | Interpretation and limits |
 |---|---|---|
-| D10 | P0 CHANNEL A and B each show 8 GiB, 64/64 bits, Speed 3200, configured 2400, rank field 1 | S76. Equal population, active mode unverified. S84 legacy array maximum converts to 64 GiB, above S01 tested 32 GB |
+| D10 | P0 CHANNEL A and B each show 8 GiB, 64/64 bits, Speed 3200, configured 2400, rank field 1 | S76. Equal population, active mode confirmed separately in U09. S84 legacy array maximum converts to 64 GiB, above S01 tested 32 GB |
 | D11 | LNVNB161216, No DPK, BIOS FECN18WW(V1.03), EC 1.18 | Confirms D06 firmware identifiers. Physical revision and FRU absent |
 | D12 | SMP LNV-5B10 Li-I, 45,280 mWh design, 39,630 mWh full, 1,096 cycles | S65 battery report fills U07 blanks. Calculated retention 87.52%, wear 12.48% |
 | D15 | S3, Hibernate and Fast Startup available. S1, S2 and S0 Low Power Idle unsupported by firmware. Hybrid Sleep unavailable under hypervisor | S65 availability report only. No suspend or resume test |
+
+## Checkpoint 022 — [CPU-Z screenshots U09](CPU_Z_RESULTS.md)
+
+| ID | CPU-Z observation | Limit |
+|---|---|---|
+| D10 | 16 GB DDR4, 2 × 64-bit active, 1197.6 MHz, 17-17-17-39, tRC 56, 1T. Two Samsung 8 GB modules | SPD Max Speed reads 2400 MHz. No programmed timings visible |
+| D16 | Dali B1, 17h/18h stepping 1. L1D 2 × 32 KB, L1I 2 × 64 KB, L2 2 × 512 KB, L3 4 MB. Respectively 8, 4, 8 and 16 ways | Cache latency and replacement policy unknown |
+| D11, D17 | Ryzen SOC 00, FCH 51, BIOS FECN18WW(V1.03), graphic interface Gen3 x16 | No PCB revision or storage lane mapping |
+| D04 | Radeon C4 reports 1.99 GB DDR4 | Exact share of reserved memory unresolved |

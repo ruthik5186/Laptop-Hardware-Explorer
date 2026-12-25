@@ -6,6 +6,8 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 ## Current research
 
+- [CPU-Z verification of dual-channel memory, cache and graphics](research/CPU_Z_RESULTS.md)
+
 - [Windows and LaptopCheck results](research/DEVICE_RESULTS.md)
 - [Read-only check procedure](research/DEVICE_CHECK.md)
 - [Current checkpoint](CHECKPOINT.md)

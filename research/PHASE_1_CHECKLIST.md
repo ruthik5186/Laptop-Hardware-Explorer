@@ -1,6 +1,6 @@
-# Phase 1 research checklist — Checkpoint 021
+# Phase 1 research checklist — Checkpoint 022
 
-Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 is **ready for owner review**. Updated 2026-12-24 (workspace UTC clock).
+Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 is **ready for owner review**. Updated 2026-12-25 (workspace UTC clock).
 
 This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline” means the stated narrow deliverable exists, not that an entire hardware domain or exact motherboard has been fully verified. No percentage is assigned because tasks differ substantially in scope.
 
@@ -77,12 +77,19 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] D12 recover battery capacities from powercfg and verify 87.52% retention, 12.48% estimated wear and 1,096 reported cycles.
 - [x] D15 record S3, Hibernate and Fast Startup availability and the reported firmware and hypervisor restrictions.
 
+## Checkpoint 022 additions
+
+- [x] D10 verify dual-channel mode from [CPU-Z U09](CPU_Z_RESULTS.md). Two 64-bit channels operate at approximately 2400 MT/s with 17-17-17-39, tRC 56 and 1T.
+- [x] D10 compare both Samsung 8 GB slot records against U08. Record the conflicting Max Speed field and blank profile tables.
+- [x] D16 verify Dali B1, 17h/18h stepping 1, cache sizes and associativity using the CPU tab.
+- [x] D11, D04 and D17 record chipset, BIOS, microcode and Radeon readings. Keep PCB revision, exact memory allocation and storage lanes open.
+
 ## Research status and remaining evidence
 
 | ID | Work and current state | Next action | Measurable completion criterion |
 |---|---|---|---|
-| R1 | Local Windows identifier reports Model 18h. Cache totals cannot distinguish models | Seek a direct AMD SKU-to-revision mapping and Dali-specific execution documentation. Retain the conditional comparison if unavailable | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
-| R2 | General DDR4 lesson complete | Keep socket mapping, timing and channel questions under D10 | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
+| R1 | U09 corroborates Model 18h and reports B1 and cache layout. Cache totals cannot distinguish models | Seek a direct AMD SKU-to-revision mapping and Dali-specific execution documentation. Retain the conditional comparison if unavailable | Cited instruction-execution, cache-organization, memory-controller, integrated-graphics and power-management explanations; unsupported details explicitly listed |
+| R2 | General DDR4 lesson complete | Keep physical socket mapping and SPD profile questions under D10 | Source-backed DDR4 teaching note; any bandwidth/latency calculation states assumptions and is not presented as a measured laptop result |
 | R3 | Model ratings and general HDD/SSD comparison complete | Track diagnostics under R8 and mounting uncertainty under R10 | Model-specific values have exact model citations; generic platter/head/actuator and SSD explanations are labelled general; no substitution of MQ04AB variants or retail L200 |
 | R4 | General SATA, PCIe and NVMe paths complete | Keep device-specific controller and routing questions separate | Explain storage request/data path, serial links, PCIe lanes/transactions and SATA versus PCIe/NVMe without invented board routing |
 | R5 | General bus lessons complete | Preserve USB-C conflict under R10 and exact bus routing under D14 | Each teaching claim cited; protocol overview separated from exact laptop bus population and electrical values |
@@ -90,7 +97,7 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 | R7 | All §4E assemblies covered at teaching level | Reconcile part identifiers under D11–D13 if evidence becomes available | Each brief §4E assembly has an explanation, evidence status and explicit installed-variant limitation |
 | R8 | General diagnostics complete | Preserve symptom versus cause distinctions in the report | Distinguish symptoms from confirmed fault causes; no unsupported component diagnosis, live-board instructions or claimed repair outcome |
 | R9 | Exact model sheet retrieved (S59) | Keep serial-specific FRUs and configuration history unknown | Either a verified exact-MTM record with citation, or a documented unavailable-BOM limitation submitted for owner acceptance |
-| R10 | Source review complete. Acceptance pending | Retain 2280 mounting, accessory current, actual channel mode and device history as unknown | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
+| R10 | Source review complete. Acceptance pending | Retain 2280 mounting, accessory current and device history as unknown | Conflicts either resolved by evidence or remain visible as accepted limitations; no incompatible claim enters the teaching model |
 
 The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 is a comparison only. DDR4 general operation can now be taught with an explicit example-chip boundary. The exact SKU is documented. Current component identifiers and owner review remain open.
 
@@ -98,13 +105,13 @@ The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 
 
 | ID | Unknown | Minimum useful evidence | Completion criterion |
 |---|---|---|---|
-| D10 | Physical socket mapping, active timings and channel mode | Existing CPU-Z Memory/SPD pages for populated slots or equivalent report; targeted Win32_PhysicalMemory output can establish some module fields but normally not active channel mode | Report each established field with provenance; one rank per module and A/B population recorded, active mode unknown |
+| D10 | Physical socket mapping, programmed profiles and reserved-memory attribution | Matching socket labels, full SPD records or resource map if needed | U09 resolves active mode, timings and module identities. Keep only the remaining fields open |
 | D11 | Board FRU/PCB revision and IC identities | Existing readable board/label photos or suitable exact-board parts documentation | Match markings to applicable datasheets; U08 LNVNB161216 and No DPK do not identify the PCB revision |
 | D12 | Battery and Wi-Fi FRUs beyond LNV-5B10 and Realtek 8822CE | Existing service records or part labels if needed | Keep FRUs distinct from the U08 battery capacity estimate and U07 adapter ID |
 | D13 | Panel part behind CMN14D6, speakers and other parts beyond F05–F07 | Existing panel/parts reports, service records or photos where available | Separate family offerings from the actual installed variant |
 | D14 | Physical rails, routing and power sequence | Reliable documentation applicable to the identified board; photos alone may be insufficient | Verify each connection/value or explicitly defer it; never fabricate a schematic |
 | D15 | Firmware resource contents and observed sleep transitions | ACPI information or sleep diagnostics if needed | U08 establishes current availability only. Require separate evidence for actual transitions |
-| D16 | CPU signature recorded, detailed internals open | U07 reports 23/24/1 decimal | Require Model 18h documentation for revision-specific claims |
+| D16 | CPU signature recorded, detailed internals open | U07 reports 23/24/1 decimal. U09 adds B1 and cache organization | Require Model 18h documentation for revision-specific claims |
 | D17 | Detailed HDD condition, controller mode, negotiated speed, partitions and M.2 population | Existing drive health summary, storage controller and disk inventory reports | Distinguish observed operating data from model ratings and expansion options |
 
 No need to resend identity, CPU, BIOS or charger evidence. No new disassembly or live measurements are requested. These are a dependency list, not a claim that the owner must provide every item before any further research can proceed.

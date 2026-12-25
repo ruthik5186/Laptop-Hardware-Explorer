@@ -10,7 +10,7 @@ Sources: S01 pp2–3/P02–P04; S03/A01–A06; D02–D05 and [U07](DEVICE_RESULT
 flowchart LR
     CPU["CPU: 2 cores / 4 threads"] <--> CACHE["Cache totals: L1 192 KB / L2 1 MB / L3 4 MB"]
     CACHE <--> MEM["DDR4 memory-controller capability"]
-    MEM <--> RAM["Observed RAM: 2 × 8 GiB, channel mode unknown"]
+    MEM <--> RAM["Observed RAM: 2 × 8 GiB, dual-channel DDR4-2400 (U09)"]
     CPU <--> IO["Platform I/O functions: internal topology unknown"]
     IO -.->|"SATA platform path; routing unknown"| HDD["Observed drive: MQ04ABF100"]
     IO -.->|"PCIe platform capability"| SLOT["M.2 2242 SSD support; installation not established"]

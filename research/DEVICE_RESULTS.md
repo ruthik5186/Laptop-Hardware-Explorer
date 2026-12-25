@@ -1,4 +1,4 @@
-# E41-55 Windows hardware findings — checkpoint 021
+# E41-55 Windows hardware findings — checkpoint 022
 
 The owner supplied text from the [read-only PowerShell check](DEVICE_CHECK.md). U07 below records the relevant fields without the terminal prompt or account name. This is device-reported evidence provided by the owner. No new photographs, raw CPUID dump, electrical measurements or independent tests were collected. [Source references](SOURCE_REGISTER.md) describe the fields and comparisons.
 
@@ -34,7 +34,7 @@ The owner supplied the 24 December 2026 LaptopCheck summary. This follow-up fill
 | P0 CHANNEL A | DIMM 0 | M471A1K43EB1-CWE | 8 GiB | 3200 / 2400 | 64 / 64 | 1 |
 | P0 CHANNEL B | DIMM 0 | M471A1K43EB1-CWE | 8 GiB | 3200 / 2400 | 64 / 64 | 1 |
 
-Both channels have equal reported capacity. The repeated slot name is distinguished by BankLabel (S76). This layout is consistent with dual-channel operation. InterleavePosition and InterleaveDataDepth are blank. There is no direct controller reading to confirm active mode or identify which physical socket is A.
+Both channels have equal reported capacity. The repeated slot name is distinguished by BankLabel (S76). This layout is consistent with dual-channel operation. InterleavePosition and InterleaveDataDepth are blank. In U08 alone there is no direct controller reading to confirm active mode or identify which physical socket is A.
 
 The array reports two devices, Location 3 (motherboard) and Use 3 (system memory). The legacy SMBIOS Type 16 MaxCapacity value of 67,108,864 KiB converts to 64 GiB by dividing by 1,048,576. Microsoft deprecates this field (S84). Treat it as firmware metadata only. Lenovo tested up to 32 GB (S01), the older guide lists 16 GB (S60) and this machine reports 16 GiB installed. A 64 GiB upgrade remains unverified.
 
@@ -62,6 +62,6 @@ The design figure agrees with the nominal 45 Wh sales specification to the neare
 
 ## Remaining priorities
 
-- **For a channel-specific illustration**, the active memory controller mode is the most useful missing field. An existing CPU-Z Memory tab showing Channel # and DRAM Frequency, or an equivalent controller report, would settle it. There is no need to repeat the PowerShell check.
+- **Resolved in [CPU-Z U09](CPU_Z_RESULTS.md).** Memory reports 2 × 64-bit at 1197.6 MHz. Use active dual-channel DDR4-2400 in the model. Physical socket labels and complete SPD profiles remain unknown.
 - **For a physical board replica**, FRU and revision markings and matching board documentation remain necessary. Until then keep a functional map.
 - The current educational lessons can use the observations above without exact rail timing, firmware settings, SMART history, accessory current or SSD mounting claims.

@@ -1,12 +1,12 @@
 # Inside My Laptop — Phase 1 research report
 
-**Lenovo E41-55 · 82FJ00A0IH · Checkpoint 021 · 24 December 2026 UTC**
+**Lenovo E41-55 · 82FJ00A0IH · Checkpoint 022 · 25 December 2026 UTC**
 
 **Ready for owner review.** The evidence supports a model of this laptop at the level of assemblies, capabilities and functional paths. It does not support a trace-accurate motherboard, a measured boot sequence or a reconstruction of every installed chip. All six research areas in [the brief](../PROJECT_BRIEF.md) §4 are covered below. The final section lists the limits that still need review.
 
 ## Which configuration should the project show?
 
-Use the recorded **Ryzen 3 3250U, 16 GB RAM and Toshiba MQ04ABF100** as the device baseline. Show Lenovo's original sales options separately. This resolves the original 8 GB discrepancy without inventing a service history.
+Use the recorded **Ryzen 3 3250U, 16 GB dual-channel DDR4-2400 and Toshiba MQ04ABF100** as the device baseline. Show Lenovo's original sales options separately. This resolves the original 8 GB discrepancy without inventing a service history.
 
 | Item | Exact SKU documented by [Lenovo S59](https://psref.lenovo.com/api/model/pdfexport/singleModel?model_code=82FJ00A0IH&country_code=IN) | Recorded unit evidence |
 |---|---|---|
@@ -25,13 +25,15 @@ Use the recorded **Ryzen 3 3250U, 16 GB RAM and Toshiba MQ04ABF100** as the devi
 
 AMD identifies the 3250U as Dali with two cores, four threads, 2.6 GHz base and up to 3.5 GHz boost. It lists 192 KB L1, 1 MB L2 and 4 MB L3 (A01–A06). Two threads on a core can use otherwise idle resources and also contend for them. Four logical processors do not imply four physical cores or a fixed speedup.
 
+[CPU-Z U09](CPU_Z_RESULTS.md) identifies Dali B1, FP5, 14 nm and 15 W Max TDP. The CPU tab shows two 32 KB 8-way L1 data caches, two 64 KB 4-way L1 instruction caches, two 512 KB 8-way L2 caches and 4 MB 16-way L3. This agrees with AMD's totals. Radeon Graphics revision C4 reports 1.99 GB DDR4, which may account for much of the 2.1 GB hardware reservation. The precise allocation remains unknown.
+
 The owner’s Windows identifier and ten comparable 82FJ submissions report Family 17h Model 18h stepping 1 (X08–X09). The cache totals also fit Model 20h A1, so they cannot identify the revision. Treat S21 as a comparison only. The [architecture comparison](RYZEN_3250U_ARCHITECTURE.md) separates the reference model from AMD's product data and a broader [instruction execution lesson](CPU_ARCHITECTURE_BASELINE.md). Exact pipeline widths and timings remain outside the verified model (X01–X07).
 
 ### B. Memory
 
 For a CPU load, address translation locates the physical page. A cache miss can send a request to the memory controller. A DDR4 controller selects a rank and bank. When the row is closed it activates the row, sense amplifiers restore cell charge, and a column read returns a burst. An open row can save work. CPU and integrated graphics traffic may compete for memory bandwidth (M01–M09, X06).
 
-At 2400 MT/s a 64-bit payload path has a theoretical peak of 19.2 GB/s. Two independent paths yield 38.4 GB/s under the same assumptions. Neither is a benchmark. U08 reports balanced A/B population, 64 data bits per module and Speed 3200 with configured rate 2400. Active dual-channel operation remains unverified. The legacy array maximum of 64 GiB (S84) is untested here. Lenovo's later 32 GB platform test result, the older guide's 16 GB ceiling and this unit's 16 GB observation answer different questions. See [DDR4 organization and timing](DDR4_FOUNDATIONS.md) and R03.
+At 2400 MT/s a 64-bit payload path has a theoretical peak of 19.2 GB/s. Two independent paths yield 38.4 GB/s under the same assumptions. Neither is a benchmark. U08 reports balanced A/B population, 64 data bits per module and Speed 3200 with configured rate 2400. **CPU-Z confirms active dual-channel operation** (2 × 64-bit). The 1197.6 MHz DRAM clock gives 2395.2 MT/s, consistent with DDR4-2400. Live timings are CL17, tRCD 17, tRP 17, tRAS 39, tRC 56 and 1T. Both SPD tabs show 8 GB Samsung modules and Max Speed “2400 MHz” with blank timing tables. Retain 3200 as the Windows Speed field and supplier rating. The complete programmed profiles remain unknown. The legacy array maximum of 64 GiB (S84) is untested here. Lenovo's later 32 GB platform test result, the older guide's 16 GB ceiling and this unit's 16 GB observation answer different questions. See [DDR4 organization and timing](DDR4_FOUNDATIONS.md) and R03.
 
 ### C. Storage
 
@@ -43,7 +45,7 @@ An illustrative SATA read sends an ATA command, returns data and reports status 
 
 The [board review](MOTHERBOARD_AND_FIRMWARE.md) maps processor packaging, power components, memory, storage, internal cables and external connectors to evidence (H01–H10). AMD specifies FP5. The reported baseboard product is LNVNB161216. Neither identifies a service board revision. Lenovo lists no fingerprint reader for this model despite the family service illustration.
 
-U08 confirms D06 BIOS FECN18WW V1.03 dated 14 January 2021 and EC 1.18. Both board version fields read `No DPK`. The physical PCB revision remains unknown. Firmware code can reside in nonvolatile flash. An embedded controller can coordinate system events and power policy. These versions do not identify a flash package, the controller silicon or how the images are stored. The [power and data diagrams](POWER_AND_DATA_FLOW.md) show functional relationships only.
+U08 confirms D06 BIOS FECN18WW V1.03 dated 14 January 2021 and EC 1.18. Both board version fields read `No DPK`. U09 adds Ryzen SOC rev. 00, FCH rev. 51 and CPU microcode `0x8108109`. The physical PCB revision remains unknown. CPU-Z’s graphics interface x16 reading cannot establish storage lane routing. Firmware code can reside in nonvolatile flash. An embedded controller can coordinate system events and power policy. These versions do not identify a flash package, the controller silicon or how the images are stored. The [power and data diagrams](POWER_AND_DATA_FLOW.md) show functional relationships only.
 
 ### E. Power, cooling and assemblies
 
@@ -67,17 +69,17 @@ The [diagnostic guide](HARDWARE_DIAGNOSTICS.md) covers eight scenarios (K01–K0
 
 ## Unresolved hardware details and review decision
 
-**Priority.** The [device check results](DEVICE_RESULTS.md) establish the reported CPU signature and equal RAM capacity on channels A and B. Active channel mode remains open. Board markings matter for an exact physical map. Drive health and firmware policy can stay unspecified for general lessons.
+**Priority.** The [device check results](DEVICE_RESULTS.md) establish the reported CPU signature and equal RAM capacity on channels A and B. U09 resolves active mode and operating timings. No further CPU-Z captures are needed. Board markings matter for an exact physical map. Drive health and firmware policy can stay unspecified for general lessons.
 
 The [checklist](PHASE_1_CHECKLIST.md) tracks the evidence needed to change each conclusion. Existing records are sufficient for this review. No new disassembly is requested.
 
 | Open question | Evidence that could settle it | Proposed treatment until then |
 |---|---|---|
-| D10 — socket mapping, profiles, active timing, channel mode and reservation cause | Per-slot SPD plus runtime memory and resource reports | Show 8 GiB on A and 8 GiB on B. Leave channel mode and reserved-memory ownership open |
+| D10 — physical slot mapping, SPD profiles and reservation cause | Socket labels, full SPD data and resource map | Show both 64-bit channels active with 8 GiB each. Leave physical placement and exact reserved-memory attribution open |
 | D11, D14 — board FRU, PCB revision, flash, EC, power ICs, connectors, rails and sequence | Readable existing part markings and matching board documentation | Label functions only. No pinouts, trace overlays, rail values or precise power sequence |
 | D12–D13 — physical battery, radio and panel part numbers, audio, inputs, cooling and RTC parts | Existing part records, labels or device IDs appropriate to each assembly | Distinguish sales options from present parts. Use the battery estimate above. Leave exact replacements open |
 | D15 — boot settings, ACPI resources, EC events and actual sleep transitions | Existing firmware, OS power and boot reports | Use the reference boot path. Leave installed policy and timing open |
-| D16 — cache details and internal organization for the reported Model 18h | CPUID family, model, stepping and cache data plus applicable AMD documentation | Use AMD product totals only. Omit unsupported cycle counts |
+| D16 — cache policy, latency and pipeline internals | Model 18h documentation or appropriate measurements | Use U09 sizes and associativity. Omit unsupported cycle counts |
 | D17 — detailed condition, controller mode, negotiated link, partitions and physical M.2 mounting | Existing drive health, controller and disk inventory records | Use Toshiba ratings and illustrative requests only |
 | R01–R03 — USB-C accessory current, 2280 bracket, RAM and OS history | Exact port and mounting documentation or existing build and service records | Retain documented capabilities. Leave unsupported upgrades and chronology open |
 

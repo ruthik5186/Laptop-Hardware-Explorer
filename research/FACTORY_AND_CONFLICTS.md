@@ -9,7 +9,7 @@ The middle column is **Exact SKU documented** (S59 p. 2, also p. 1 for key speci
 | ID | Lenovo sales configuration | What is established about this unit |
 |---|---|---|
 | F01 | Ryzen 3 3250U, 2 cores/4 threads, integrated Radeon, AMD SoC | D02 agrees on CPU and thread count. CPU revision still open |
-| F02 | One 8 GB DDR4-2400 SO-DIMM | D03 shows **16 GB**, 2/2 slots used, displayed 2400 MHz. U07 reports 2 × 8 GiB, one rank each. Active channel mode remains unknown |
+| F02 | One 8 GB DDR4-2400 SO-DIMM | D03 shows **16 GB**, 2/2 slots used, displayed 2400 MHz. U07 reports 2 × 8 GiB, one rank each. [U09](CPU_Z_RESULTS.md) confirms active dual-channel mode at DDR4-2400 |
 | F03 | 1 TB 5400 rpm 2.5-inch HDD | D05 identifies Toshiba MQ04ABF100. Its ratings agree. S59 names no drive vendor and lists no SSD |
 | F04 | FreeDOS, no bundled software | D09 reports Windows 10. D06 records UEFI. The Windows boot lesson describes the reported environment |
 | F05 | 14-inch 1366 × 768 TN, 220 nits, anti-glare, 45% NTSC, non-touch | HD is the exact sales option. U07 reports active display CMN14D6 |

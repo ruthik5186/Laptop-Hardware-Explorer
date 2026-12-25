@@ -2,6 +2,8 @@
 
 The E41-55 record shows two physical cores and four logical processors (D02). AMD identifies the 3250U as Dali and specifies 192 KB L1, 1 MB L2 and 4 MB L3 (S03). [U07](DEVICE_RESULTS.md) reports **Family 23 Model 24 Stepping 1** in decimal, or **17h/18h stepping 1**. This rules out treating the Model 20h A1 manual as the installed CPU reference.
 
+[CPU-Z U09](CPU_Z_RESULTS.md) corroborates this signature and labels the processor Dali B1. The CPU tab reports two 32 KB 8-way L1 data caches, two 64 KB 4-way L1 instruction caches, two 512 KB 8-way L2 caches and a 4 MB 16-way L3. Use these local readings for the teaching model.
+
 ## Why cache totals cannot identify the revision (X08–X09)
 
 Checkpoint 019 revises the earlier Model 20h hypothesis. Ten public Geekbench 6 submissions in [S74](SOURCE_REGISTER.md) report **LENOVO 82FJ, LNVNB161216, Ryzen 3 3250U** and **Family 23 Model 24 Stepping 1**. Those are decimal fields. Converting the family and model gives **17h/18h**, whereas AMD reference S21 covers **17h/20h** (decimal model 32). The reports may include repeated runs and do not establish this owner's CPU signature.
@@ -38,7 +40,7 @@ See S20 §§2.3–2.4, 2.6–2.7 and 2.9–2.12. The [ISA lesson](CPU_ARCHITECTU
 
 In S21 p. 33 and chapter 7, a coherent data fabric connects CPU, graphics, multimedia, I/O and DRAM. The unified memory controller provides the interface to two DDR4 channels. In a conceptual read, the fabric carries a request toward the controller, which must arrange DRAM commands according to bank state and timing. For a closed bank this includes opening a row before reading its columns. See the [DDR4 command example](DDR4_FOUNDATIONS.md).
 
-Graphics work and CPU loads that reach the same memory channels can compete for bandwidth. The reference distinguishes graphics processing, video decoding and the display controller that supplies display output. AMD lists three graphics cores at 1200 MHz for this SKU (A06). Those are separate from the two CPU cores. The installed channel mode, graphics memory allocation, display wiring and arbitration policy remain unknown.
+Graphics work and CPU loads that reach the same memory channels can compete for bandwidth. The reference distinguishes graphics processing, video decoding and the display controller that supplies display output. AMD lists three graphics cores at 1200 MHz for this SKU (A06). Those are separate from the two CPU cores. U09 shows dual-channel operation and 1.99 GB DDR4 in the Graphics tab. Exact memory allocation, display wiring and arbitration policy remain unknown.
 
 ## Why clocks vary (X07)
 

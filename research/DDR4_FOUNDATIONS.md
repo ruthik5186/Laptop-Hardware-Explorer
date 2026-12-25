@@ -12,7 +12,7 @@ S01/S03 already establish this laptop platform's DDR4-2400 capability; D03 estab
 
 **M01 — Manufacturer verified, example chips:** S17 pp1–2/Table 2 gives the x8 part four bank groups of four banks (16 total), and the x16 part two groups of four banks (8 total). Both are 8 Gb devices with different I/O widths. Row and column addressing choose locations within a bank. The x8/x16 notation describes per-chip data width, not module capacity or number of CPU channels.
 
-This also shows why a generic DDR4 marketing statement about 16 banks cannot be applied to every DDR4 device. U07 reports one rank per module. The active channel mode remains unknown. Two populated sockets reported by firmware do not establish those details.
+This also shows why a generic DDR4 marketing statement about 16 banks cannot be applied to every DDR4 device. U07 reports one rank per module. [U09](CPU_Z_RESULTS.md) confirms active dual-channel operation from the CPU-Z Memory tab.
 
 ## Double data rate and bursts
 
@@ -44,7 +44,7 @@ flowchart LR
 **Derived teaching examples — Engineering inference, not laptop measurements:**
 
 - Example datasheet check: at 3200 MT/s the clock is 1600 MHz; 22 cycles / 1.6 GHz = **13.75 ns**. This agrees with S17 p2. It does not establish the owner's CAS setting.
-- For an explicitly assumed **64-bit payload-wide** channel at 2400 MT/s, the arithmetic peak is 2400 million × 8 bytes = **19.2 GB/s**. Two such independent channels would have an aggregate arithmetic peak of **38.4 GB/s**. These are conditional calculations; actual width/population and sustained throughput are not verified here. Refresh, commands, access pattern and scheduling prevent interpreting the arithmetic ceiling as a benchmark result.
+- For an explicitly assumed **64-bit payload-wide** channel at 2400 MT/s, the arithmetic peak is 2400 million × 8 bytes = **19.2 GB/s**. Two such independent channels would have an aggregate arithmetic peak of **38.4 GB/s**. U09 verifies the two 64-bit channels. Sustained throughput remains unmeasured. Refresh, commands, access pattern and scheduling prevent interpreting the arithmetic ceiling as a benchmark result.
 
 **M06 — Manufacturer verified, example voltage:** S17 p1 lists VDD/VDDQ 1.2 V ±60 mV and a separate VPP specification. These values support a generic DRAM supply discussion only. They do not verify the actual board's rail values or routing.
 
@@ -72,6 +72,6 @@ Both Kingston examples below are non-ECC 260-pin DDR4-2400 SO-DIMMs with 1G × 8
 
 For either example, eight devices × 8 bits = 64 bits per transfer. With a full eight-transfer burst, that is 8 × 64 / 8 = **64 bytes**. Adding the second rank doubles capacity here while keeping the same 64-bit path. The two-channel peak calculated above requires two independent channels.
 
-Both datasheets specify a programmed SPD timing profile of 17-17-17 at 1.2 V for DDR4-2400. SPD describes module capabilities. Selected operating timings and channel mode require runtime evidence. [U07](DEVICE_RESULTS.md) reports two Samsung M471A1K43EB1-CWE modules of 8 GiB each, Attributes 1 and configured speed 2400. S82 lists 1Rx8 DDR4-3200 for that part. The configured rate and module rating serve different purposes. Neither example identifies an installed part.
+Both datasheets specify a programmed SPD timing profile of 17-17-17 at 1.2 V for DDR4-2400. SPD describes module capabilities. U09 reports live 17-17-17-39 timings, tRC 56 and 1T. Both installed SPD timing tables are blank in CPU-Z. [U07](DEVICE_RESULTS.md) reports two Samsung M471A1K43EB1-CWE modules of 8 GiB each, Attributes 1 and configured speed 2400. S82 lists 1Rx8 DDR4-3200 for that part. The configured rate and module rating serve different purposes. Neither example identifies an installed part.
 
 See the [source register](SOURCE_REGISTER.md) and [device evidence requirements](PHASE_1_CHECKLIST.md) D10.
