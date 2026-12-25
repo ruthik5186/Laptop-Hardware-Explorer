@@ -16,7 +16,7 @@ All rows below are **Platform-level specification**, supported by Lenovo. This s
 | P05 | Listed HDD offerings: 500 GB/1 TB at 5400 RPM and 500 GB at 7200 RPM, SATA 6 Gb/s | 3 | Actual HDD capacity/model/RPM unverified |
 | P06 | Listed NVMe SSD offerings up to 512 GB; PCIe 4.0 SSD offerings operate closer to PCIe 3.0 x4 because of platform limitations | 3 | Offering capacity is not established as an absolute electrical capacity limit |
 | P07 | Realtek ALC3287 audio codec; one or two 1.5 W speakers depending on configuration | 3 | No photographed chip marking or exact speaker configuration |
-| P08 | Integrated 45 Wh Li-polymer battery; Rapid Charge up to 80% in one hour with 65 W adapter | 3 | Actual battery FRU, health and adapter unknown; charging claim conditional |
+| P08 | Integrated 45 Wh Li-polymer battery; Rapid Charge up to 80% in one hour with 65 W adapter | 3 | FRU unknown. See D07 for the 45 W adapter and U08 for capacity retention; charging claim conditional |
 | P09 | 45 W or 65 W round-tip adapter offerings | 4 | Owner's adapter rating unknown |
 | P10 | 14-inch non-touch TN display offerings: HD or FHD, 220 nits | 4 | Actual panel model/resolution unverified |
 | P11 | Gigabit Ethernet; Wi-Fi 5 or Wi-Fi 6 M.2 card offerings | 5 | Actual wireless card unknown |

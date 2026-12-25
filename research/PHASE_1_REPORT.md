@@ -1,6 +1,6 @@
 # Inside My Laptop — Phase 1 research report
 
-**Lenovo E41-55 · 82FJ00A0IH · Checkpoint 020 · 24 December 2026 UTC**
+**Lenovo E41-55 · 82FJ00A0IH · Checkpoint 021 · 24 December 2026 UTC**
 
 **Ready for owner review.** The evidence supports a model of this laptop at the level of assemblies, capabilities and functional paths. It does not support a trace-accurate motherboard, a measured boot sequence or a reconstruction of every installed chip. All six research areas in [the brief](../PROJECT_BRIEF.md) §4 are covered below. The final section lists the limits that still need review.
 
@@ -11,13 +11,13 @@ Use the recorded **Ryzen 3 3250U, 16 GB RAM and Toshiba MQ04ABF100** as the devi
 | Item | Exact SKU documented by [Lenovo S59](https://psref.lenovo.com/api/model/pdfexport/singleModel?model_code=82FJ00A0IH&country_code=IN) | Recorded unit evidence |
 |---|---|---|
 | Processor | Ryzen 3 3250U, integrated Radeon | D02 agrees on CPU, two cores and four logical processors. U07 reports 17h/18h stepping 1 |
-| Memory | One 8 GB DDR4-2400 SO-DIMM | D03–D04 show 16 GB, 2/2 slots used, 13.9 GB usable and 2.1 GB reserved. U07 gives 2 × 8 GiB Samsung M471A1K43EB1-CWE, one rank reported each, configured 2400 |
+| Memory | One 8 GB DDR4-2400 SO-DIMM | D03–D04 show 16 GB, 2/2 slots used, 13.9 GB usable and 2.1 GB reserved. U07–U08 show one 8 GiB Samsung M471A1K43EB1-CWE on each of channels A and B, one rank each, configured at 2400 MT/s |
 | Storage | 1 TB 5400 rpm 2.5-inch HDD | D05 identifies the Toshiba model. U07 reports JU0A2E, SATA HDD Healthy and no second disk |
 | Software | FreeDOS | D06 records UEFI. D09 reports Windows 10 and no replacements |
-| Power | 45 Wh battery and 45 W round-tip adapter | D07 confirms 20 V, 2.25 A on the adapter. U07 reports LNV-5B10 with blank capacity fields |
+| Power | 45 Wh battery and 45 W round-tip adapter | D07 confirms 20 V, 2.25 A on the adapter. U08 identifies SMP LNV-5B10 with 45.28 Wh design capacity and 39.63 Wh estimated full charge |
 | Other options | HD TN, stereo speakers, 2×2 Wi-Fi 5, Bluetooth 5.1, unlit Indian English keyboard | D08 shows a wireless card and leads. U07 reports Realtek 8822CE and active monitor CMN14D6 |
 
-**Evidence convention.** D01–D08 are earlier label, photograph and screenshot transcriptions. Originals were not re-inspected for this report. D09 is an owner report. [U07](DEVICE_RESULTS.md) is the owner’s supplied Windows output. F01–F09 describe the sales model. Platform options and component ratings apply only at their stated scope. Worked examples and functional paths are engineering inferences. See the [inventory](HARDWARE_INVENTORY.md), [claim register](EVIDENCE_TABLE.md), [source links](SOURCE_REGISTER.md) and [conflict decisions](FACTORY_AND_CONFLICTS.md). No diagnostic tests or electrical measurements were performed.
+**Evidence convention.** D01–D08 are earlier label, photograph and screenshot transcriptions. Originals were not re-inspected for this report. D09 is an owner report. [U07](DEVICE_RESULTS.md) and [LaptopCheck U08](DEVICE_RESULTS.md#laptopcheck-follow-up-u08) are owner-supplied Windows results. F01–F09 describe the sales model. Platform options and component ratings apply only at their stated scope. Worked examples and functional paths are engineering inferences. See the [inventory](HARDWARE_INVENTORY.md), [claim register](EVIDENCE_TABLE.md), [source links](SOURCE_REGISTER.md) and [conflict decisions](FACTORY_AND_CONFLICTS.md). No diagnostic tests or electrical measurements were performed.
 
 ## What happens inside the laptop?
 
@@ -31,7 +31,7 @@ The owner’s Windows identifier and ten comparable 82FJ submissions report Fami
 
 For a CPU load, address translation locates the physical page. A cache miss can send a request to the memory controller. A DDR4 controller selects a rank and bank. When the row is closed it activates the row, sense amplifiers restore cell charge, and a column read returns a burst. An open row can save work. CPU and integrated graphics traffic may compete for memory bandwidth (M01–M09, X06).
 
-At 2400 MT/s a 64-bit payload path has a theoretical peak of 19.2 GB/s. Two independent paths yield 38.4 GB/s under the same assumptions. Neither is a benchmark. Two occupied slots do not establish dual-channel operation. Lenovo's later 32 GB platform test result, the older guide's 16 GB ceiling and this unit's 16 GB observation answer different questions. See [DDR4 organization and timing](DDR4_FOUNDATIONS.md) and R03.
+At 2400 MT/s a 64-bit payload path has a theoretical peak of 19.2 GB/s. Two independent paths yield 38.4 GB/s under the same assumptions. Neither is a benchmark. U08 reports balanced A/B population, 64 data bits per module and Speed 3200 with configured rate 2400. Active dual-channel operation remains unverified. The legacy array maximum of 64 GiB (S84) is untested here. Lenovo's later 32 GB platform test result, the older guide's 16 GB ceiling and this unit's 16 GB observation answer different questions. See [DDR4 organization and timing](DDR4_FOUNDATIONS.md) and R03.
 
 ### C. Storage
 
@@ -43,9 +43,11 @@ An illustrative SATA read sends an ATA command, returns data and reports status 
 
 The [board review](MOTHERBOARD_AND_FIRMWARE.md) maps processor packaging, power components, memory, storage, internal cables and external connectors to evidence (H01–H10). AMD specifies FP5. The reported baseboard product is LNVNB161216. Neither identifies a service board revision. Lenovo lists no fingerprint reader for this model despite the family service illustration.
 
-D06 records FECN18WW V1.03 and EC 1.18. Firmware code can reside in nonvolatile flash. An embedded controller can coordinate system events and power policy. These versions do not identify a flash package, the controller silicon or how the images are stored. The [power and data diagrams](POWER_AND_DATA_FLOW.md) show functional relationships only.
+U08 confirms D06 BIOS FECN18WW V1.03 dated 14 January 2021 and EC 1.18. Both board version fields read `No DPK`. The physical PCB revision remains unknown. Firmware code can reside in nonvolatile flash. An embedded controller can coordinate system events and power policy. These versions do not identify a flash package, the controller silicon or how the images are stored. The [power and data diagrams](POWER_AND_DATA_FLOW.md) show functional relationships only.
 
 ### E. Power, cooling and assemblies
+
+The battery report gives 1,096 cycles and **87.52% estimated capacity retention** (39,630 ÷ 45,280 mWh), a loss of 5.65 Wh or **12.48%**. This estimate describes full-charge capacity. Present charge, runtime and remaining lifetime are separate questions.
 
 The 45 W adapter rating covers a shared power budget. In the [charging example](BOARD_POWER_AND_CHARGING.md), higher system demand can leave less for charging. MOSFET switches, inductors and capacitors regulate supply to loads. Lenovo's stated Rapid Charge condition calls for 65 W. Use the dedicated laptop power input. Power supplied to a USB-C accessory does not establish laptop charging through that port (N23–N27, R01).
 
@@ -55,6 +57,8 @@ Heat crosses the thermal interface, moves along the heatsink assembly and leaves
 
 In the [Windows startup example](MOTHERBOARD_AND_FIRMWARE.md), firmware initializes hardware and performs POST. UEFI starts Windows Boot Manager, which selects the OS loader. The loader prepares the kernel and drivers. ACPI descriptions provide platform information to the OS (B01–B06). This sequence is conditional on the reported Windows environment.
 
+U08 lists S3 standby, hibernation and Fast Startup as available. Firmware lacks S1, S2 and Modern Standby support. Windows attributes unavailable Hybrid Sleep to the hypervisor. No sleep or resume transitions were tested.
+
 [Bus fundamentals](PROTOCOL_AND_POWER_FOUNDATIONS.md) distinguish clocked I²C exchanges, SMBus management transactions and chip-selected SPI communication. [USB and PCIe examples](PCIE_NVME_USB.md) show host-scheduled USB transfers and PCIe requests. A PCIe read response can deliver an NVMe command to the SSD. A later NVMe completion reports the storage result (N01–N22). These examples do not establish the buses used by individual internal devices.
 
 ## Failure analysis
@@ -63,16 +67,16 @@ The [diagnostic guide](HARDWARE_DIAGNOSTICS.md) covers eight scenarios (K01–K0
 
 ## Unresolved hardware details and review decision
 
-**Priority.** The [device check results](DEVICE_RESULTS.md) establish the reported CPU signature and two equal-capacity RAM records. Active channel mode remains open. Board markings matter for an exact physical map. Drive health and firmware policy can stay unspecified for general lessons.
+**Priority.** The [device check results](DEVICE_RESULTS.md) establish the reported CPU signature and equal RAM capacity on channels A and B. Active channel mode remains open. Board markings matter for an exact physical map. Drive health and firmware policy can stay unspecified for general lessons.
 
 The [checklist](PHASE_1_CHECKLIST.md) tracks the evidence needed to change each conclusion. Existing records are sufficient for this review. No new disassembly is requested.
 
 | Open question | Evidence that could settle it | Proposed treatment until then |
 |---|---|---|
-| D10 — socket mapping, profiles, active timing, channel mode and reservation cause | Per-slot SPD plus runtime memory and resource reports | Show two 8 GiB modules. Leave channel mode and reserved-memory ownership open |
+| D10 — socket mapping, profiles, active timing, channel mode and reservation cause | Per-slot SPD plus runtime memory and resource reports | Show 8 GiB on A and 8 GiB on B. Leave channel mode and reserved-memory ownership open |
 | D11, D14 — board FRU, PCB revision, flash, EC, power ICs, connectors, rails and sequence | Readable existing part markings and matching board documentation | Label functions only. No pinouts, trace overlays, rail values or precise power sequence |
-| D12–D13 — physical battery, radio and panel part numbers, audio, inputs, cooling and RTC parts | Existing part records, labels or device IDs appropriate to each assembly | Distinguish sales options from present parts. Leave condition and exact replacements unknown |
-| D15 — boot settings, ACPI resources, EC events and sleep states | Existing firmware, OS power and boot reports | Use the reference boot path. Leave installed policy and timing open |
+| D12–D13 — physical battery, radio and panel part numbers, audio, inputs, cooling and RTC parts | Existing part records, labels or device IDs appropriate to each assembly | Distinguish sales options from present parts. Use the battery estimate above. Leave exact replacements open |
+| D15 — boot settings, ACPI resources, EC events and actual sleep transitions | Existing firmware, OS power and boot reports | Use the reference boot path. Leave installed policy and timing open |
 | D16 — cache details and internal organization for the reported Model 18h | CPUID family, model, stepping and cache data plus applicable AMD documentation | Use AMD product totals only. Omit unsupported cycle counts |
 | D17 — detailed condition, controller mode, negotiated link, partitions and physical M.2 mounting | Existing drive health, controller and disk inventory records | Use Toshiba ratings and illustrative requests only |
 | R01–R03 — USB-C accessory current, 2280 bracket, RAM and OS history | Exact port and mounting documentation or existing build and service records | Retain documented capabilities. Leave unsupported upgrades and chronology open |

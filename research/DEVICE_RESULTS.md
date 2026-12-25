@@ -1,8 +1,8 @@
-# E41-55 Windows hardware findings — checkpoint 020
+# E41-55 Windows hardware findings — checkpoint 021
 
 The owner supplied text from the [read-only PowerShell check](DEVICE_CHECK.md). U07 below records the relevant fields without the terminal prompt or account name. This is device-reported evidence provided by the owner. No new photographs, raw CPUID dump, electrical measurements or independent tests were collected. [Source references](SOURCE_REGISTER.md) describe the fields and comparisons.
 
-## What changed
+## Initial Windows results (U07)
 
 | Checklist item | U07 observation | Interpretation |
 |---|---|---|
@@ -23,9 +23,45 @@ The owner supplied text from the [read-only PowerShell check](DEVICE_CHECK.md). 
 
 **Factory and present configuration.** S59's one 8 GB module describes the sales SKU. The two Windows records describe present memory. Neither tells us when, why or by whom the configuration changed. The earlier report of no replacements remains recorded.
 
+## LaptopCheck follow-up (U08)
+
+The owner supplied the 24 December 2026 LaptopCheck summary. This follow-up fills the earlier battery gap and distinguishes the two memory records. Only selected hardware fields are reproduced.
+
+### D10 — Which channels are populated?
+
+| BankLabel | DeviceLocator | Samsung part | Capacity | Speed / configured (MT/s) | Data / total bits | Rank field |
+|---|---|---|---|---|---|---|
+| P0 CHANNEL A | DIMM 0 | M471A1K43EB1-CWE | 8 GiB | 3200 / 2400 | 64 / 64 | 1 |
+| P0 CHANNEL B | DIMM 0 | M471A1K43EB1-CWE | 8 GiB | 3200 / 2400 | 64 / 64 | 1 |
+
+Both channels have equal reported capacity. The repeated slot name is distinguished by BankLabel (S76). This layout is consistent with dual-channel operation. InterleavePosition and InterleaveDataDepth are blank. There is no direct controller reading to confirm active mode or identify which physical socket is A.
+
+The array reports two devices, Location 3 (motherboard) and Use 3 (system memory). The legacy SMBIOS Type 16 MaxCapacity value of 67,108,864 KiB converts to 64 GiB by dividing by 1,048,576. Microsoft deprecates this field (S84). Treat it as firmware metadata only. Lenovo tested up to 32 GB (S01), the older guide lists 16 GB (S60) and this machine reports 16 GiB installed. A 64 GiB upgrade remains unverified.
+
+### D11 — What does the board identify?
+
+WMI and the registry agree on LENOVO LNVNB161216, version `No DPK`, for E41-55 type 82FJ. PartNumber, Model and SKU are blank on the baseboard record. The system SKU describes the computer. Neither interface supplies a PCB revision or board FRU. BIOS FECN18WW(V1.03), released 14 January 2021, and embedded controller fields 1 and 18 agree with D06. These are firmware versions.
+
+### D12 — How much capacity remains?
+
+Battery management data was unavailable. The Windows `powercfg /batteryreport` summary (S65) identifies SMP LNV-5B10, chemistry code Li-I, with 1,096 reported cycles.
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| Design energy | 45,280 mWh ÷ 1,000 | 45.28 Wh |
+| Estimated full charge | 39,630 mWh ÷ 1,000 | 39.63 Wh |
+| Capacity difference | 45.28 − 39.63 | 5.65 Wh |
+| Capacity retained | 100 × 39,630 ÷ 45,280 | **87.52%** |
+| Estimated wear | 100 × 5,650 ÷ 45,280 | **12.48%** |
+
+The design figure agrees with the nominal 45 Wh sales specification to the nearest Wh. Use the pack's own design figure for the calculation. This snapshot estimates energy available when full. Current charge, runtime under load, safety and remaining service life cannot be inferred from the ratio or cycle count alone.
+
+### D15 — Which power states does Windows offer?
+
+`powercfg /a` (S65) lists Standby (S3), Hibernate (S4) and Fast Startup as available. Fast Startup is a startup option. Windows attributes unavailable S1, S2 and S0 Low Power Idle (Modern Standby) to firmware and unavailable Hybrid Sleep to the hypervisor. This describes the current configuration. Actual transitions, wake behavior and power rails were not tested.
+
 ## Remaining priorities
 
 - **For a channel-specific illustration**, the active memory controller mode is the most useful missing field. An existing CPU-Z Memory tab showing Channel # and DRAM Frequency, or an equivalent controller report, would settle it. There is no need to repeat the PowerShell check.
 - **For a physical board replica**, FRU and revision markings and matching board documentation remain necessary. Until then keep a functional map.
-- **For a battery wear estimate only**, compare Design Capacity and Full Charge Capacity in the Installed batteries section of an existing Windows battery report (S65), if populated. Do not infer wear from the name or share the full report.
 - The current educational lessons can use the observations above without exact rail timing, firmware settings, SMART history, accessory current or SSD mounting claims.

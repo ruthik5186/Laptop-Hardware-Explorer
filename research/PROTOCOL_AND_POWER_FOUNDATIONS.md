@@ -44,7 +44,7 @@ The Linux overview notes that some PCs store BIOS code in SPI flash. That is a g
 
 **Engineering baseline — N06, S09:** ACPI has a table-passing mechanism. The Root System Description Pointer (RSDP) locates the RSDT/XSDT; those reference further description tables. This is a firmware/OS interface, not another copper communication bus like I²C. S09 includes ARM/SoC-specific guidance; those details are not imported into this AMD laptop's inventory.
 
-**Sleep baseline — N07, S10:** S3 retains system memory while CPU/cache context is lost. S4 preserves OS context in a hibernate file and restores it during resumption. Sleep support and exact powered components vary by platform. These descriptions do not establish that the laptop supports every S-state or Modern Standby. Its supported modes and ACPI contents have not been collected.
+**Sleep baseline — N07, S10:** S3 retains system memory while CPU/cache context is lost. S4 preserves OS context in a hibernate file and restores it during resumption. Sleep support and exact powered components vary by platform. These descriptions do not establish that the laptop supports every S-state or Modern Standby. [U08](DEVICE_RESULTS.md#laptopcheck-follow-up-u08) reports S3 and hibernation available and Modern Standby unavailable. ACPI contents remain unknown.
 
 **Teaching scope:** distinguish cold boot, sleep resume and hibernate resume. Do not turn the generic Windows boot sequence B01–B04 into an exact regulator-enable timeline.
 

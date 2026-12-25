@@ -1,4 +1,4 @@
-# Source register — Checkpoint 020
+# Source register — Checkpoint 021
 
 Consolidation date: **2026-12-24, workspace UTC clock**. Sources S14–S19 were retrieved on 2026-12-23 during the interrupted checkpoint-012 work and reviewed before this update. Earlier retrieval records below retain their original dates.
 
@@ -176,7 +176,7 @@ Reviewed 2026-12-24 UTC. The [PSREF detail page](https://psref.lenovo.com/Detail
 | S62 | Microsoft [WHEA error records](https://learn.microsoft.com/en-us/windows-hardware/drivers/whea/error-records) | Platform memory and PCI Express record sections |
 | S63 | [Memtest86+](https://memtest.org/) | Troubleshooting RAM Errors, limits of module attribution |
 | S64 | Microsoft [Disk errors and data corruption](https://learn.microsoft.com/en-us/troubleshoot/windows-server/backup-and-storage/troubleshoot-data-corruption-and-disk-errors) | Windows Server Storport events 129 and 153 as examples only |
-| S65 | Microsoft [Powercfg options](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options) | /batteryreport, battery usage history |
+| S65 | Microsoft [Powercfg options](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options) | /batteryreport for battery data and /a for available sleep states |
 | S66 | Microsoft [Analyze the wireless network report](https://support.microsoft.com/en-us/windows/experience/connectivity-networking/analyze-the-wireless-network-report) | Adapter details, session results and disconnect reasons |
 
 S59 retrieved PDF SHA-256 was `a771ea8b921b38a2c11959da0175391424373f5b5b0fe9bb804e013c9c2dc210`. A regenerated export can differ. Recheck the model heading and table fields. S02 pp. 21–23 and 27 were also reviewed for fault recurrence, charging and port labels.
@@ -218,3 +218,11 @@ U07 is the owner-supplied [Windows field summary](DEVICE_RESULTS.md) from the [d
 |---|---|---|
 | S82 | [Memory.NET Samsung M471A1K43EB1-CWE listing](https://memory.net/product/m471a1k43eb1-cwe-samsung-1x-8gb-ddr4-3200-sodimm-pc4-25600s-single-rank-x8-module/) | Secondary part listing for 8 GB DDR4-3200 1Rx8. Samsung's generic DDR landing page did not verify the exact SKU |
 | S83 | [systemd hardware database](https://github.com/systemd/systemd/blob/main/hwdb.d/20-acpi-vendor.hwdb) | CMN vendor prefix maps to Chimei Innolux Corporation. No product-specific mapping claimed |
+
+## Checkpoint 021 sources
+
+U08 is the owner-supplied LaptopCheck-20261224-143941.txt summary reviewed 2026-12-24 UTC. See [selected results and recalculations](DEVICE_RESULTS.md#laptopcheck-follow-up-u08). The raw attachment is excluded. Interpret with S65, S67, S76 and S84.
+
+| ID | Source | Scope |
+|---|---|---|
+| S84 | Microsoft [Win32_PhysicalMemoryArray](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-physicalmemoryarray) | MemoryDevices, Location, Use and deprecated MaxCapacity mapping to SMBIOS Type 16. No model-specific validation |

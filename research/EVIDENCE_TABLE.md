@@ -1,4 +1,4 @@
-# Current Phase 1 evidence register — Checkpoint 020
+# Current Phase 1 evidence register — Checkpoint 021
 
 Updated 2026-12-24 (workspace UTC clock). Target: Lenovo E41-55 **82FJ00A0IH**, observed **16 GB RAM**. Phase 1 remains incomplete.
 
@@ -51,7 +51,7 @@ Explanations and applicability limits: [PROTOCOL_AND_POWER_FOUNDATIONS.md](PROTO
 | N04 | SMBus provides byte/word/block operations; supported transactions depend on adapter capability | Platform-level specification (general protocol documentation) | S07 introduction, Read Byte/Read Word/block operations | Not proof of battery/SPD wiring; shared wires alone do not prove electrical compatibility |
 | N05 | USB devices expose configurations/interfaces/endpoints; default endpoint supports control transfers | Manufacturer verified (OS documentation) | S08 introduction / “Single interface device” | No actual descriptor inventory or internal topology |
 | N06 | ACPI tables describe platform information to the OS; RSDP leads to RSDT/XSDT and description tables | Manufacturer verified (OS documentation) | S09 introduction, RSDP/RSDT | No laptop table dump; no ARM-specific implementation imported |
-| N07 | S3 retains system memory; S4 saves OS context in a hibernate file; available states depend on platform | Manufacturer verified (OS documentation) | S10 introduction and S3/S4 | S3/S4/Modern Standby support on this laptop not established |
+| N07 | S3 retains system memory; S4 saves OS context in a hibernate file; available states depend on platform | Manufacturer verified (OS documentation) | S10 introduction and S3/S4 | U08 records current availability under D15 |
 | N08 | Example buck stage contains switch, inductor, diode or synchronous switch, input/output capacitors | Manufacturer verified (general engineering) | S11 §1/Fig1-1 p2 | Not an identified laptop regulator/charging circuit |
 | N09 | Input capacitance supports switching input demand; output capacitance/ESR affect ripple/transient response | Manufacturer verified (general engineering) | S11 §§6–7 p5 | Board values, parts and compensation unknown |
 | N10 | libATA supports ATA host controllers/devices; high-level preparation follows DMA mapping and command issue activates the prepared command | Platform-level specification (Linux software example) | S12 Introduction / High-level taskfile hooks | Not Windows code, exact SATA controller identity or a captured HDD transaction |
@@ -198,3 +198,12 @@ These are owner-provided software observations. Interpretations are engineering 
 | D11 | LNVNB161216, No DPK | No PCB revision established |
 | D12–D13 | Realtek 8822CE, LNV-5B10, CMN14D6 | S77–S79, S83. Blank battery capacities. Physical FRUs unknown |
 | D17 | MQ04ABF100 JU0A2E and SATA HDD Healthy | S80–S81. Size difference fits geometry rounding. No detailed SMART or link speed |
+
+## Checkpoint 021 — [LaptopCheck U08](DEVICE_RESULTS.md#laptopcheck-follow-up-u08)
+
+| ID | Owner-supplied Windows reading | Interpretation and limits |
+|---|---|---|
+| D10 | P0 CHANNEL A and B each show 8 GiB, 64/64 bits, Speed 3200, configured 2400, rank field 1 | S76. Equal population, active mode unverified. S84 legacy array maximum converts to 64 GiB, above S01 tested 32 GB |
+| D11 | LNVNB161216, No DPK, BIOS FECN18WW(V1.03), EC 1.18 | Confirms D06 firmware identifiers. Physical revision and FRU absent |
+| D12 | SMP LNV-5B10 Li-I, 45,280 mWh design, 39,630 mWh full, 1,096 cycles | S65 battery report fills U07 blanks. Calculated retention 87.52%, wear 12.48% |
+| D15 | S3, Hibernate and Fast Startup available. S1, S2 and S0 Low Power Idle unsupported by firmware. Hybrid Sleep unavailable under hypervisor | S65 availability report only. No suspend or resume test |

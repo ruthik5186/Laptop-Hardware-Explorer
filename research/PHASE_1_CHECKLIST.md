@@ -1,4 +1,4 @@
-# Phase 1 research checklist — Checkpoint 020
+# Phase 1 research checklist — Checkpoint 021
 
 Target: **Lenovo E41-55 MTM 82FJ00A0IH**, current observed **16 GB RAM**. Phase 1 is **ready for owner review**. Updated 2026-12-24 (workspace UTC clock).
 
@@ -70,6 +70,13 @@ This checklist covers PROJECT_BRIEF.md §§4–6 and §10. “Complete baseline�
 - [x] Reconcile [Windows results U07](DEVICE_RESULTS.md) with the prior observations. D16 reports 17h/18h stepping 1. D10 reports two Samsung 8 GiB modules, rank field 1 each.
 - [x] Record board, Wi-Fi, monitor and battery identifiers plus drive firmware and storage status. Keep blank capacities and unreported settings open.
 
+## Checkpoint 021 additions
+
+- [x] D10 reconcile [LaptopCheck U08](DEVICE_RESULTS.md#laptopcheck-follow-up-u08) with U07. Each channel reports 8 GiB at 2400 MT/s. Keep the legacy 64 GiB array value separate from Lenovo's 32 GB tested maximum.
+- [x] D11 compare WMI and registry board strings and confirm BIOS and EC versions. Neither interface supplies the physical revision.
+- [x] D12 recover battery capacities from powercfg and verify 87.52% retention, 12.48% estimated wear and 1,096 reported cycles.
+- [x] D15 record S3, Hibernate and Fast Startup availability and the reported firmware and hypervisor restrictions.
+
 ## Research status and remaining evidence
 
 | ID | Work and current state | Next action | Measurable completion criterion |
@@ -91,12 +98,12 @@ The Toshiba model-documentation gap is resolved for the listed ratings. AMD S21 
 
 | ID | Unknown | Minimum useful evidence | Completion criterion |
 |---|---|---|---|
-| D10 | Socket mapping, active timings and channel mode | Existing CPU-Z Memory/SPD pages for populated slots or equivalent report; targeted Win32_PhysicalMemory output can establish some module fields but normally not active channel mode | Report each established field with provenance; rank reported as 1, active channel mode unknown |
-| D11 | Board FRU/PCB revision and IC identities | Existing readable board/label photos or suitable exact-board parts documentation | Match markings to applicable datasheets; SMBIOS LNVNB161216 alone is insufficient |
-| D12 | Battery and Wi-Fi FRUs beyond LNV-5B10 and Realtek 8822CE | Existing label photo and physical network-adapter name | Identify current parts with evidence, then source their specifications |
+| D10 | Physical socket mapping, active timings and channel mode | Existing CPU-Z Memory/SPD pages for populated slots or equivalent report; targeted Win32_PhysicalMemory output can establish some module fields but normally not active channel mode | Report each established field with provenance; one rank per module and A/B population recorded, active mode unknown |
+| D11 | Board FRU/PCB revision and IC identities | Existing readable board/label photos or suitable exact-board parts documentation | Match markings to applicable datasheets; U08 LNVNB161216 and No DPK do not identify the PCB revision |
+| D12 | Battery and Wi-Fi FRUs beyond LNV-5B10 and Realtek 8822CE | Existing service records or part labels if needed | Keep FRUs distinct from the U08 battery capacity estimate and U07 adapter ID |
 | D13 | Panel part behind CMN14D6, speakers and other parts beyond F05–F07 | Existing panel/parts reports, service records or photos where available | Separate family offerings from the actual installed variant |
 | D14 | Physical rails, routing and power sequence | Reliable documentation applicable to the identified board; photos alone may be insufficient | Verify each connection/value or explicitly defer it; never fabricate a schematic |
-| D15 | Actual supported sleep modes and firmware resource contents | Optional existing OS reports if later needed | Verify support separately from generic ACPI state definitions; not required to write general lessons |
+| D15 | Firmware resource contents and observed sleep transitions | ACPI information or sleep diagnostics if needed | U08 establishes current availability only. Require separate evidence for actual transitions |
 | D16 | CPU signature recorded, detailed internals open | U07 reports 23/24/1 decimal | Require Model 18h documentation for revision-specific claims |
 | D17 | Detailed HDD condition, controller mode, negotiated speed, partitions and M.2 population | Existing drive health summary, storage controller and disk inventory reports | Distinguish observed operating data from model ratings and expansion options |
 

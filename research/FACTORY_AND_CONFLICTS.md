@@ -15,14 +15,14 @@ The middle column is **Exact SKU documented** (S59 p. 2, also p. 1 for key speci
 | F05 | 14-inch 1366 × 768 TN, 220 nits, anti-glare, 45% NTSC, non-touch | HD is the exact sales option. U07 reports active display CMN14D6 |
 | F06 | 802.11ac 2×2 with Bluetooth 5.1, 100/1000M Ethernet | D08 shows wireless hardware and antenna leads. U07 identifies Realtek 8822CE. Connection rate remains unknown |
 | F07 | Stereo speakers, mono microphone, 720p camera, English (India) non-backlit keyboard | These specify the original options. Current part numbers and condition are unknown |
-| F08 | Integrated 45 Wh battery and 45 W round-tip three-pin adapter | D07 confirms a 45 W label at 20 V, 2.25 A. D08 shows a battery. Capacity today is unknown |
+| F08 | Integrated 45 Wh battery and 45 W round-tip three-pin adapter | D07 confirms a 45 W label at 20 V, 2.25 A. D08 shows a battery. U08 reports 45.28 Wh design and 39.63 Wh full (87.52% retained) |
 | F09 | Iron Grey textured PC-ABS top and bottom, firmware TPM 2.0 enabled, no fingerprint reader, optical drive or card reader | Current firmware state and part revisions were not checked |
 
 ## Decisions for the research and teaching material
 
 **R03 — memory and software.** Use 16 GB for the observed laptop and 1 × 8 GB for Lenovo's published configuration. D09 reports no replacements. A model sheet, a later screenshot and an owner account cannot date or explain a change. Do not infer a module addition, replacement or installation history. Use the same distinction for FreeDOS and Windows 10.
 
-**Memory ceiling.** The December 2020 shared guide (S60 p. 5) says up to 16 GB. The July 2023 E41-55 PSREF (S01 p. 3) lists two slots and up to 32 GB based on Lenovo testing. Use 32 GB as the later platform test result. It is neither the shipping amount nor a guarantee for an arbitrary kit. The 16 GB observation fits both documents.
+**Memory ceiling.** The December 2020 shared guide (S60 p. 5) says up to 16 GB. The July 2023 E41-55 PSREF (S01 p. 3) lists two slots and up to 32 GB based on Lenovo testing. U08 reports a legacy memory array maximum of 64 GiB (S84). No 64 GiB configuration was tested here. Use 32 GB as the later platform test result. It is neither the shipping amount nor a guarantee for an arbitrary kit. The 16 GB observation fits both documents.
 
 **R01 — USB-C direction matters.** S02 p. 22 discusses checking a USB-C adapter. Its port map on p. 27 separates power and USB-C. S60 p. 3 directs AC input to the power connector and describes USB-C power **out to accessories** at 5 V, 3 A. That statement does not establish laptop charging through USB-C. S01 pp. 4–5 lists round-tip adapters and USB-C data transfer only. S59 confirms the 45 W round-tip selection. Teach round-tip laptop power and USB-C data. Do not promise USB-C laptop charging, video or a specific accessory current on this unit. The shared guide's accessory rating remains unverified here.
 
