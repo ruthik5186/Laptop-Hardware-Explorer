@@ -58,3 +58,31 @@ it('ships only the reconstructed internal textures within the triangle budget', 
   }
   expect(triangles).toBeLessThanOrEqual(100000);
 });
+
+it('fits the exported fan intake and copper tube to rectified service landmarks', () => {
+  const data = readFileSync('public/models/studies.glb');
+  const end = 20 + data.readUInt32LE(12);
+  const glb = JSON.parse(data.toString('utf8', 20, end));
+  function vertices(node: string, material: string) {
+    const mesh = glb.meshes[glb.nodes.find((n: {name: string}) => n.name === node).mesh];
+    const part = mesh.primitives.find((p: {material: number}) => glb.materials[p.material].name === material);
+    const accessor = glb.accessors[part.attributes.POSITION];
+    const view = glb.bufferViews[accessor.bufferView];
+    const base = end + 8 + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+    return Array.from({ length: accessor.count }, (_, i) => {
+      const offset = base + i * (view.byteStride ?? 12);
+      return [data.readFloatLE(offset)*1000, -data.readFloatLE(offset+8)*1000, data.readFloatLE(offset+4)*1000] as const;
+    });
+  }
+  const ring = vertices('study_fan', 'Bezel').filter(([x,y,z]) =>
+    Math.abs(z-11.6) < .01 && Math.abs(Math.hypot(x-57.85,y-57.49)-23) < .05);
+  expect(new Set(ring.map(([x,y]) => [x,y].join())).size).toBeGreaterThanOrEqual(96);
+  // The two vertices straddling the crown are symmetric about the tube axis.
+  const crown = vertices('study_heatpipe', 'Copper').filter(([, ,z]) => z > 14.35);
+  for (const [x, y] of [[78.3,-3.1], [124.8,.4], [138.9,60], [128.9,89.8], [58.8,98.1], [25,99]] as const) {
+    const near = crown.filter(([u,v]) => Math.hypot(x-u,y-v) < 1.3);
+    expect(near.length).toBeGreaterThanOrEqual(2);
+    expect(near.some(([a,b]) => near.some(([c,d]) =>
+      Math.hypot(x-(a+c)/2, y-(b+d)/2) < .05))).toBe(true);
+  }
+});

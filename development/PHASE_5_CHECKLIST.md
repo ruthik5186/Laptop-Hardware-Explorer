@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 036**
+**In progress · checkpoint 037**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -27,6 +27,9 @@
 - [x] Add RTC, radio, cooler and drive details and rebuild the internal GLB.
 - [x] Add an in-browser orbit test with six consecutive intervals and cancellation.
 - [x] Extract seven PNG crops from the supplied 697 × 942 JPEG and inspect the textured assembly in top view. See the limitations below.
+- [x] Refine the intake, duct, copper centreline and clamp against the portrait. Check exported geometry against the fitted landmarks.
+- [x] Combine solid meshes per part during assembly motion while retaining the original textured meshes and full-detail inspection.
+- [x] Compare six consecutive orbit intervals with the original photograph and two Chromium compositor configurations.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
 
@@ -38,20 +41,35 @@ Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/view
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 036
+## Asset manifest · revision 037
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
 | [Exterior](../public/models/overview.glb) | display, keyboard, case, touchpad | 1,270,224 | 7,404 |
-| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 2,363,864 | 30,208 |
+| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 2,376,304 | 30,528 |
 
-The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034) and three [original circuit and module textures](../assets/blender/CREDITS.md#internal-surface-reconstruction--checkpoint-035). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 3.69 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
+The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034) and three [original circuit and module textures](../assets/blender/CREDITS.md#internal-surface-reconstruction--checkpoint-035). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 3.71 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
 
 Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or isolate it at the center. Switch selections while isolated to compare parts. Reset restores the whole study. The spacing, dimensions, chip counts and HDD cutaway are teaching illustrations. D16, D10 and D05 identify the processor, RAM and drive. D08 and J02–J03 describe the cooling assembly. [Study bindings](../architecture/LEARNING_AND_SIMULATION.md#binding-and-accessibility-rules)
 
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 037 verification
+
+The [cooling geometry notes](../assets/blender/CREDITS.md#cooling-geometry--checkpoint-037) record the portrait landmarks and remaining uncertainty. The [batching code](../src/features/viewer/motion.ts) retains the original positions, normals, triangle indices relative to each source and linear colours. Solid surfaces share a draw within a part during assembly motion. Textures and the removable drive cover remain separate. The moving preview culls opaque back faces. The CPU reveal remains two-sided. Resolution factors, studio lighting at rest, isolation detail and photo sampling remain at checkpoint 036 settings.
+
+Run `npm run build` followed by `npm run benchmark -- --software --sustained --require-30 --photo="/path/to/laptop.jpeg"`. Repeat with `--cpu-compositor` for a diagnostic that moves Chromium page compositing off the software GPU. Both use SwiftShader WebGL. The command reports a pass only when each 10-second interval reaches 300 WebGL clears. This estimates submitted frames. The viewer does not override browser settings. For the Lenovo use `--headed` in place of `--software` and omit `--cpu-compositor`, or follow the on-device instructions below.
+
+Chromium 156 with SwiftShader at 1366 × 768, original JPEG, seven textures at 100% strength. Both runs restored the drawing buffer from 228 to 635 px and logged zero clears during the idle samples before and after the orbit.
+
+| Page compositor | Six ten-second averages (FPS) | Mean FPS | Longest gap | Sustained 30 |
+|---|---|---:|---:|---|
+| Default | 22.2, 23.6, 23.4, 23.6, 21.5, 22.6 | 22.8 | 369 ms | No |
+| CPU via diagnostic flag | 41.2, 41.9, 41.8, 42.6, 43.2, 41.6 | 42.1 | 102 ms | Yes |
+
+Only the CPU-composited configuration passed. The difference between these two runs includes browser compositing costs. It does not measure a speedup from batching alone. Neither test verifies the laptop GPU.
 
 ## Checkpoint 036 verification
 

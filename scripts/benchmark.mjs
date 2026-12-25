@@ -3,6 +3,9 @@
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 
+const software = process.argv.includes('--software');
+const cpuCompositor = process.argv.includes('--cpu-compositor');
+if (cpuCompositor && !software) throw Error('Use --cpu-compositor only with --software');
 const seconds = process.argv.includes('--sustained') ? 60 : 10;
 const photoPath = process.argv.find(arg => arg.startsWith('--photo='))?.slice('--photo='.length)
   || (process.argv.includes('--photo') ? 'assets/blender/textures/mainboard.jpg' : undefined);
@@ -12,7 +15,10 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.LAPTOP_CHROMIUM,
     headless: !process.argv.includes('--headed'),
-    args: process.argv.includes('--software') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
+    args: software ? [
+      '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+      ...(cpuCompositor ? ['--disable-gpu-compositing'] : []),
+    ] : [],
   });
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   const errors = [];
@@ -80,7 +86,7 @@ try {
   if (errors.length) throw Error(errors.join('\n'));
   if (await page.getByRole('alert').count()) throw Error('Viewer or photo load failed');
   const sustained30 = seconds === 60 && result.tenSecondFps.every(rate => rate >= 30);
-  console.log({ sustained30, photo: Boolean(photoPath), chromium: browser.version(), ...result });
+  console.log({ sustained30, cpuCompositor, photo: Boolean(photoPath), chromium: browser.version(), ...result });
   if ((process.argv.includes('--require-30') && !sustained30) || result.idle || result.postOrbitIdle || result.tenSecondFps.includes(0) || result.fullWidth !== result.restoredWidth) process.exitCode = 1;
 } finally {
   await browser?.close();

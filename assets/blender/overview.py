@@ -299,27 +299,32 @@ place(cpu, (-112, 54, 0), (103, 0, 4), (.49, .42, .48))
 place(ram, (0, 53, 0), (94, -62, 5), (.73, .73, .72))
 # The source spans 81 × 111 × 25 including the controller and lid fasteners.
 place(drive, (114, 53, 0), (-109, -70, 1.2), (69.85/81, 100/111, 7/25), math.pi / 2)
-place(fan, (-112, -60, 0), (58, 58, 4), (.59, .59, .47))
+place(fan, (-112, -60, 0), (57.85, 57.49, 4), (.59, .59, .47))
 place(sink, (0, -60, 0), (73, 102, 4), (.92, .19, .38))
 
 # The visible black bay sheet is separate from the sealed metal drive lid.
 film = material("Bay sheet", (.013, .012, .014), .08, .6)
 box(drive, (-109, -70, 8.12), (99, 69, .15), film)
-# Fan housing with an open circular intake surrounded by a rectangular duct.
-box(fan, (66, 55, 5), (92, 74, 4), dark, 1.5)
-for x in (21, 111):
-    box(fan, (x, 55, 9), (2, 74, 5), dark)
-for y in (19, 91):
-    box(fan, (66, y, 9), (90, 2, 5), dark)
+# Rectified portrait: rounded scroll at the cold-plate end of the duct.
+# Intersect rays from the intake with the straight walls and circular shoulder.
+cx, cy = 57.85, 57.49
 vertices, faces = [], []
-for i in range(48):
-    angle = math.tau*i/48
-    dx, dy = math.cos(angle), math.sin(angle)
-    reach = min((54 if dx > 0 else 38)/max(abs(dx),1e-6),
-                (34 if dy > 0 else 40)/max(abs(dy),1e-6))
-    for r in (24, reach):
-        vertices.append(((58+dx*r)/1000, (58+dy*r)/1000, .0116))
-    faces.append((2*i, 2*i+1, (2*i+3)%96, (2*i+2)%96))
+segments = 96
+for i in range(segments):
+    a = math.tau*i/segments
+    dx, dy = math.cos(a), math.sin(a)
+    reach = min(((110-cx) if dx > 0 else (cx-22))/max(abs(dx),1e-6),
+                ((91-cy) if dy > 0 else (cy-19))/max(abs(dy),1e-6))
+    if cx+dx*reach > 68 and cy+dy*reach < 61:
+        px, py = cx-68, cy-61
+        dot = px*dx+py*dy
+        reach = math.sqrt(dot*dot+42**2-px*px-py*py)-dot
+    for r, height in [(23, 10), (23, 11.6), (reach, 11.6), (reach, 3), (0, 3)]:
+        vertices.append(((cx+dx*r)/1000, (cy+dy*r)/1000, height/1000))
+    j, k = 5*i, 5*((i+1)%segments)
+    for index in range(3):
+        faces.append((j+index, j+index+1, k+index+1, k+index))
+    faces.append((j+3, j+4, k+3))
 shroud = bpy.data.meshes.new("Intake")
 shroud.from_pydata(vertices, [], faces)
 shroud.materials.append(dark)
@@ -327,28 +332,31 @@ intake = bpy.data.objects.new("Fan shroud", shroud)
 bpy.context.collection.objects.link(intake)
 parts[fan].append(intake)
 # Raised duct stops, fasteners and pale identification strip beside the intake.
-for x, y in [(26, 74), (26, 31), (106, 31), (106, 82)]:
+for x, y in [(29.55, 79.14), (28.33, 34.93)]:
     disc(fan, x, y, 11.8, 2.3, .8, rim)
     for angle in (0, math.pi/2):
         box(fan, (x, y, 12.25), (3, .48, .12), dark).rotation_euler.z = angle
-box(fan, (96, 57, 11.9), (24, 10, .25), silver, .1)
-for y in (47, 65):
-    box(fan, (96, y, 12), (21, 3, 1.3), key, .5)
-for x, y in [(78,33), (86,41), (87,76)]:
+box(fan, (94.37, 48.84, 11.9), (21, 10, .25), silver, .1)
+for y in (56, 61):
+    box(fan, (93, y, 12), (18, 3, 1.3), key, .5)
+for x, y in [(77,34), (87,42), (95,71)]:
     disc(fan, x, y, 12, 3, .9, key)
 
 pipe = "study_heatpipe"
-box(pipe, (103, 0, 9.6), (54, 30, 1.5), copper, 2)
-for x, y in [(75, -13), (130, -13), (103, 13)]:
+box(pipe, (100, 0, 9.6), (54, 30, 1.5), copper, 2)
+for x, y in [(69.1, -12.9), (131.9, -13.2), (101.3, 20.7)]:
     disc(pipe, x, y, 11, 2, 1, silver)
     box(pipe, (x, y, 11.55), (2, .4, .2), dark)
 curve = bpy.data.curves.new("Bent copper", "CURVE")
 curve.dimensions = "3D"
 curve.bevel_depth = .004
 curve.bevel_resolution = 3
+curve.resolution_u = 7
 curve.use_fill_caps = True
 spline = curve.splines.new("BEZIER")
-coords = [(84, -4), (113, -4), (136, 8), (142, 65), (133, 91), (110, 100), (31, 100)]
+coords = [(78.3, -3.1), (111.2, -3.5), (124.8, .4), (134.8, 10.6),
+          (138.6, 26.4), (138.9, 60), (136.7, 78.6), (128.9, 89.8),
+          (116, 95.9), (99.8, 97.5), (58.8, 98.1), (25, 99)]
 spline.bezier_points.add(len(coords)-1)
 for point, (x, y) in zip(spline.bezier_points, coords):
     point.co = (x / 1000, y / 1000, .0135)
@@ -487,9 +495,9 @@ for i in range(13):
     box(wifi, (-10.4, -51+i*1.15, 5.82), (1.4, .58, .16), gold)
 
 # Stamped pressure bar, mounting ears and cross recesses on the cold plate.
-box(pipe, (103, -12, 10.7), (57, 4, .55), rim, .25)
-box(pipe, (103, 6, 10.7), (4, 16, .55), rim, .25)
-for x, y in [(75, -13), (130, -13), (103, 13)]:
+box(pipe, (100.5, -13, 10.7), (63, 4, .55), rim, .25)
+box(pipe, (101.3, 12, 10.7), (4, 18, .55), rim, .25)
+for x, y in [(69.1, -12.9), (131.9, -13.2), (101.3, 20.7)]:
     disc(pipe, x, y, 10.75, 3.2, .45, rim)
     box(pipe, (x, y, 11.55), (.4, 2, .2), dark)
 # Insulating rail and contact teeth along the covered drive edge.

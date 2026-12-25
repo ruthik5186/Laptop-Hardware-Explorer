@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { batchSolids } from './motion';
 import { frameCounters } from './OrbitTest';
 import { crops, extractCrop } from './serviceTextures';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
+import { FrontSide, Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -200,8 +201,13 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
 // Reuse the same geometry and maps while the camera moves. The inexpensive
 // vertex shading avoids sampling the HDR reflection map on every fragment.
 function previewMaterial(finish: MeshStandardMaterial) {
-  const preview = new MeshBasicMaterial({ map: finish.map, side: finish.side });
+  const preview = new MeshBasicMaterial({ map: finish.map, vertexColors: finish.vertexColors });
   preview.onBeforeCompile = shader => {
+    if (finish.vertexColors) {
+      shader.uniforms.highlight = { value: finish.emissive };
+      shader.fragmentShader = 'uniform vec3 highlight;\n' + shader.fragmentShader.replace(
+        '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb += highlight;');
+    }
     shader.vertexShader = 'varying float shade;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', `#include <begin_vertex>
       shade = 0.60 + 0.38 * dot(normal, vec3(0.3, 0.9, 0.3));`);
@@ -247,6 +253,8 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         if (!(child instanceof Mesh)) return;
         const finish: MeshStandardMaterial = child.userData.finish ??= child.material;
         child.visible = !(moving && !isolate && fineDetails[part.id]?.includes(finish.name));
+        if (child.userData.motionBatch) child.visible = moving && !isolate;
+        if (child.userData.batched && moving && !isolate) child.visible = false;
         if (part.id === 'hdd') {
           if (finish.name === 'Bay sheet') child.visible = !cutaway && !isolate;
           else child.visible = cutaway ? !finish.name.startsWith('Cover') : !hiddenByLid.includes(finish.name);
@@ -258,8 +266,9 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         finish.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
         if (moving) {
           const preview: MeshBasicMaterial = child.userData.preview ??= previewMaterial(finish);
-          preview.color.copy(finish.color).add(finish.emissive);
+          if (!finish.vertexColors) preview.color.copy(finish.color).add(finish.emissive);
           preview.transparent = reveal;
+          preview.side = reveal ? finish.side : FrontSide;
           preview.opacity = finish.opacity;
           preview.depthWrite = !reveal;
           child.material = preview;
@@ -388,6 +397,11 @@ export default function Scene(props: Props) {
         if (!(child instanceof Mesh)) return;
         child.material = child.material.clone();
       });
+      if (props.view === 'studies') {
+        for (const part of assets.studies.nodes) {
+          if (part.id !== 'hdd') batchSolids(scene.getObjectByName(part.node)! as Group, fineDetails[part.id]);
+        }
+      }
       setModel({ scene, view: props.view });
     }
     load().catch(() => { if (active) fail.current(); });

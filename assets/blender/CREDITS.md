@@ -90,3 +90,16 @@ The owner supplied a portrait of the E41-55 interior inline. The [crop register]
 The portrait preset decodes a local file and draws seven rectangular regions into separate canvases. Each long side is capped at 2048 pixels. The shader applies the chassis homography followed by the crop offset and scale. Upward normals blend the sampled color into the material before lighting. This preserves reflections but can double baked highlights. Surrounding pixels can appear near raised edges or after alignment changes. The board, CPU and memory retain their artwork in this mode. Manual alignment still uses whole-image projection.
 
 The cell rim and spring, WLAN shield label and contacts, cooler fasteners and drive edge are illustrative geometry based on the visible shapes. Contact counts, polarity marking location and depth are estimates. The model is unsuitable for repair or electrical identification.
+
+## Cooling geometry — checkpoint 037
+
+The Blender study uses the existing four-corner fit to map the owner's 697 × 942 portrait into millimetres from the centre of the chassis. A point in the image at (171, 338) places the fan axis at (57.85, 57.49). The intake edges at (111, 338), (232, 338), (171, 277) and (171, 400) suggest a 23 mm radius. The revised duct has a circular shoulder leading into straight walls. The label centre and visible lower screws follow (192, 238), (116, 416) and (232, 415).
+
+The copper centreline follows these portrait samples in order from the cold plate to the fin stack.
+
+```text
+(332,275) (332,184) (321,147) (293,121) (250,113) (160,118)
+(111,127) (82,150) (67,186) (64,230) (65,340) (65,430)
+```
+
+The clamp screw centres follow (359, 299), (358, 125) and (267, 215). The [export test](../../tests/layout.test.ts) checks the circular aperture and six cross-sections of the curved tube. The measurements are image-plane estimates. The profile depth, rear walls and clearances remain illustrative. The owner's pixels stay local.
