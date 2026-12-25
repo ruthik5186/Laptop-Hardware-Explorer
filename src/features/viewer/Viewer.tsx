@@ -1,15 +1,6 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { assets, parts, studies, type Selection, type View } from './parts';
-
-const icons = {
-  cpu: 'M10 10H54V54H10Z M21 21H43V43H21Z M20 3V10M32 3V10M44 3V10M20 54V61M32 54V61M44 54V61',
-  memory: 'M2 10H62V30H2Z M2 36H62V56H2Z M15 16V24M32 16V24M49 16V24M15 42V50M32 42V50M49 42V50',
-  hdd: 'M10 3H54V62H10Z M32 10a15 15 0 1 0 .1 0 M32 25L45 52',
-  fan: 'M32 4a28 28 0 1 0 .1 0 M32 24a8 8 0 1 0 .1 0 M32 24L19 8M40 32L56 19M32 40L45 56M24 32L8 45',
-  heatsink: 'M3 52H61V59H3Z M7 52V9M17 52V9M27 52V9M37 52V9M47 52V9M57 52V9',
-  heatpipe: 'M5 39H29V60H5Z M12 39V16Q12 6 22 6H59M22 39V22Q22 16 28 16H59',
-};
+import { layout, assets, parts, studies, type Selection, type View } from './parts';
 
 const Scene = lazy(() => import('./Scene'));
 
@@ -22,6 +13,10 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
 
 export function Viewer() {
   const [view, setView] = useState<View>('overview');
+  const [angle, setAngle] = useState<'orbit' | 'top' | 'bottom'>('orbit');
+  const [photo, setPhoto] = useState<File>();
+  const [photoError, setPhotoError] = useState(false);
+  const [opacity, setOpacity] = useState(55);
   const internal = view === 'studies';
   const [selected, select] = useState<Selection>('display');
   const [active, setActive] = useState(false);
@@ -34,6 +29,8 @@ export function Viewer() {
   function switchView(next: View) {
     if (next === view) return;
     setIsolate(false);
+    setAngle('orbit');
+    setPhoto(undefined);
     setView(next);
     select(next === 'studies' ? 'cpu' : 'display');
     setSpread(0);
@@ -53,7 +50,7 @@ export function Viewer() {
         <button aria-pressed={!internal} onClick={() => switchView('overview')}>Exterior</button>
         <button aria-pressed={internal} onClick={() => switchView('studies')}>Internal parts</button>
       </div>
-      {internal && <p className="mb-3 text-slate-300">Illustrative components · grouped for study. Scale and installed positions are unverified.</p>}
+      {internal && <p className="mb-3 text-slate-300">Underside · Front edge at top in plan view. Approximate layout from <a href="https://download.lenovo.com/consumer/mobiles_pub/e41_55_hmm.pdf#page=40">Lenovo’s service manual</a>. The drive and memory are shown uncovered.</p>}
       <div className="flex gap-2 mb-4">
         <button aria-pressed={!active} onClick={() => setActive(false)}>2D diagram</button>
         <button aria-pressed={active} onClick={() => { setFailed(false); setActive(true); }}>
@@ -67,21 +64,24 @@ export function Viewer() {
             {active ? (
               <SceneBoundary onError={fallback}>
                 <Suspense fallback={<p role="status">Loading viewer…</p>}>
-                  <Scene isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
+                  <Scene photoFailed={() => { setPhoto(undefined); setPhotoError(true); }} angle={angle} photo={internal && !isolate ? photo : undefined} opacity={opacity} isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
                 </Suspense>
               </SceneBoundary>
             ) : internal ? (
-              <svg role="img" aria-label={current.label + ' highlighted in study'} viewBox="0 0 420 270">
-                {studies.map((part, i) => (
-                  <g key={part.id} transform={`translate(${12 + (i % 3) * 134} ${14 + Math.floor(i / 3) * 128})`}
+              <svg role="img" aria-label={current.label + ' highlighted in study'} viewBox="-5 -5 340 240">
+                <rect width="330" height="230" rx="8" fill="#131619" stroke="#526570" />
+                {studies.map(part => {
+                  const [x, y, w, h] = layout[part.id];
+                  return <g key={part.id} transform={`translate(${x} ${y})`}
                     cursor="pointer" onClick={() => select(part.id)}>
-                    <rect width="126" height="112" rx="9" fill={selected === part.id ? '#18383f' : '#192229'}
-                      stroke={selected === part.id ? '#62dce5' : '#526570'} strokeWidth="2" />
-                    <path fill="none" stroke="#8ae4eb" strokeWidth="3" transform="translate(31 10)"
-                      d={icons[part.id]} />
-                    <text x="63" y="94" textAnchor="middle" fill="white" fontSize="17">{part.label}</text>
-                  </g>
-                ))}
+                    <rect width={w} height={h} rx="4" fill={selected === part.id ? '#19616b' : '#273740'}
+                      stroke={selected === part.id ? '#62dce5' : '#526570'} />
+                    <text transform={`translate(${w/2} ${h/2}) rotate(${h > w*2 ? -90 : 0})`}
+                      textAnchor="middle" dominantBaseline="central" fill="white" fontSize="10">
+                      {({ cpu:'CPU', wifi:'Wi-Fi', rtc:'RTC' } as Record<string, string>)[part.id] ?? part.label}
+                    </text>
+                  </g>;
+                })}
               </svg>
             ) : (
               <svg role="img" aria-label={current.label + ' highlighted on laptop'} viewBox="0 0 400 320">
@@ -100,19 +100,45 @@ export function Viewer() {
             <div className="flex flex-wrap items-center gap-3 mt-3">
               {internal && <button aria-pressed={isolate} onClick={() => {
                 setIsolate(!isolate);
+                setAngle('orbit');
                 setReset(r => r + 1);
               }}>{isolate ? 'Show all parts' : 'Isolate selection'}</button>}
+              {internal && <button onClick={() => { setAngle('top'); setReset(r => r+1); }}>Top view</button>}
+              {isolate && <button onClick={() => { setAngle('bottom'); setReset(r => r+1); }}>Underside</button>}
               {!isolate && <label className="grid grow">{internal ? 'Lift selection' : 'Explode'} · {spread}%
                 <input type="range" min="0" max="100" value={spread} onChange={e => setSpread(+e.target.value)} />
               </label>}
-              <button onClick={() => { setIsolate(false); setSpread(0); setReset(r => r + 1); }}>Reset view</button>
+              <button onClick={() => { setIsolate(false); setAngle('orbit'); setPhoto(undefined); setSpread(0); setReset(r => r + 1); }}>Reset view</button>
             </div>
-            <p className="text-sm text-slate-300">Drag to orbit. Scroll or pinch to zoom. With the view focused, use arrows and + or −.</p>
+            {internal && !isolate && <details>
+              <summary>Compare an interior photograph</summary>
+              <p>Choose a cropped overhead photo with the front edge at the top and ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab and hides during isolation.</p>
+              <input className="max-w-full" type="file" accept="image/jpeg,image/png" aria-label="Interior photograph"
+                onChange={event => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (!file) return;
+                  setPhotoError(false);
+                  setOpacity(55);
+                  setPhoto(file);
+                  setAngle('top');
+                  setSpread(0);
+                  setReset(r => r+1);
+                }} />
+              {photoError && <p role="alert">Choose a readable JPEG or PNG up to 8192 pixels per side.</p>}
+              {photo && <>
+                <label className="grid">Photo strength · {opacity}%
+                  <input type="range" value={opacity} onChange={e => setOpacity(+e.target.value)} />
+                </label>
+                <button onClick={() => setPhoto(undefined)}>Remove photo</button>
+              </>}
+            </details>}
+            <p className="text-sm text-slate-300">Drag to orbit. When isolated, right-drag to pan. Scroll or pinch to zoom. With the view focused, use arrows and + or −.</p>
           </>}
         </div>
         <aside>
           <h2 className="font-semibold mb-3">{internal ? 'Internal assemblies' : 'Exterior assemblies'}</h2>
-          <div className="grid grid-cols-2 md:grid-cols-1 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {assets[view].nodes.map(part => <button key={part.id} aria-pressed={selected === part.id}
               onClick={() => select(part.id)}>{part.label}</button>)}
           </div>
@@ -123,6 +149,7 @@ export function Viewer() {
           </div>
           {active && <details className="text-sm text-slate-300">
             <summary>Photo sources and licenses</summary>
+            <p>Exterior references from Lenovo’s E41-55 gallery · <a href="https://psref.lenovo.com/syspool/Sys/Image/Lenovo/Lenovo_E41_55/Lenovo_E41_55_CT1_01.png">Front</a> · <a href="https://psref.lenovo.com/syspool/Sys/Image/Lenovo/Lenovo_E41_55/Lenovo_E41_55_CT1_02.png">Rear</a></p>
             <p>Key legends from <a href="https://commons.wikimedia.org/wiki/File:LenovoKeyboard.jpg">Raysonho’s Lenovo keyboard</a> (CC0).</p>
             <p>DDR4 surface adapted from <a href="https://commons.wikimedia.org/wiki/File:DDR_4_RAM_SO-DIMM_16GB_by_Micron-top_back_PNr%C2%B00841.jpg">D-Kuru’s Micron photo</a>. The adapted texture and study model use <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
             <p>Lighting from <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08 by Sergej Majboroda</a> (CC0).</p>

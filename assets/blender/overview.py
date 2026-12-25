@@ -43,9 +43,9 @@ def box(part, xyz, size, mat, bevel=0):
     return ob
 
 
-box("case", (0, 0, -7), (330, 224, 13), shell, 5)
-box("case", (0, 0, 0), (329, 223, 2), rim, .9)
-box("case", (0, 0, 1), (327, 221, 1), shell, .4)
+box("case", (0, 0, -7), (330, 230, 13), shell, 5)
+box("case", (0, 0, 0), (329, 229, 2), rim, .9)
+box("case", (0, 0, 1), (327, 227, 1), shell, .4)
 for x in [-115, 115]:
     box("case", (x, 103, 5), (39, 12, 10), dark, 3)
 for x in range(-104, 105, 4):
@@ -99,9 +99,18 @@ for row, edges in enumerate(rows):
         cap = box("keyboard", (x, -10 + row * 16.8, 4),
                   ((right - left) * .495 - 1.7, 14.6, 3), key, .75)
         project_top(cap, legends, (left + 2, z - 17, right - 2, z + 17), (1000, 662))
-box("touchpad", (0, -63, 2), (109, 67, 1.8), dark, .8)
-box("touchpad", (0, -63, 3), (106, 64, 1), shell, .4)
-box("touchpad", (0, -88, 3.6), (94, .7, .2), rim)
+box("touchpad", (0, -64, 2), (95, 55, 1.8), dark, .8)
+box("touchpad", (0, -64, 3), (92, 52.3, 1), shell, .4)
+for x in (-23, 23):
+    box("touchpad", (x, -98, 2.5), (45, 12, 1.7), key, .6)
+# PSREF p.1, left edge from hinge towards palm rest.
+ports = [(96, 7), (61, 16), (10, 15), (-11, 14), (-32, 14), (-52, 10), (-70, 5)]
+for y, width in ports:
+    box("case", (-165, y, -6), (.5, width, 6), rim, .2)
+    box("case", (-165.3, y, -6), (.3, width-1, 5), dark)
+    if y in (-11, -32, -52):
+        box("case", (-165.5, y, -6), (.2, width-3, 1.3), key)
+box("case", (165, 93, -6), (.6, 7, 3), dark)
 box("display", (0, 106, 108), (330, 8, 207), dark, 3)
 box("display", (0, 110, 108), (328, 2, 205), shell, .9)
 box("display", (0, 101.5, 110), (310, 1.2, 174), glass, .5)
@@ -112,7 +121,7 @@ for x in (-128, 128):
         box("case", (x, y, -14), (35, 7, 2), dark, .8)
 for x in range(-66, 67, 6):
     box("case", (x, 58, -13.55), (3, 40, .2), dark)
-box("case", (121, -111.9, -6), (7, .4, 1), aqua)
+box("case", (121, -115, -6), (7, .4, 1), aqua)
 
 # Reflective display glass and recessed fasteners.
 glass.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .14
@@ -147,7 +156,7 @@ bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete()
 parts.clear()
 
-# Detached teaching samples in two rows. Spacing and scale serve legibility.
+# Build each part in local coordinates before fitting the service layout.
 copper = material("Copper", (.8, .32, .14), .91)
 gold = material("Contacts", (.95, .64, .18), .5)
 pcb = material("PCB", (.018, .27, .19))
@@ -239,27 +248,106 @@ box(sink, (0, -60, 3), (89, 64, 6), copper, 2)
 for x in range(-40, 41, 4):
     box(sink, (x, -60, 15), (1.6, 61, 19), silver)
 
+# Service view, front edge at +Y. Approximate plan from HMM figures 4–16.
+from mathutils import Matrix
+
+def place(group, source, target, scale, angle=0):
+    def shift(point, sign):
+        return Matrix.Translation(tuple(sign * n / 1000 for n in point))
+    transform = (shift(target, 1) @ Matrix.Rotation(angle, 4, 'Z') @
+                 Matrix.Diagonal((*scale, 1)) @ shift(source, -1))
+    for item in parts[group]:
+        item.data.transform(item.matrix_world.inverted() @ transform @ item.matrix_world)
+
+
+bpy.context.view_layer.update()
+place(cpu, (-112, 54, 0), (96, 11, 4), (.49, .42, .48))
+place(ram, (0, 53, 0), (79, -60, 5), (.73, .73, .72))
+place(drive, (114, 53, 0), (-106, -69, 1), (.86, .90, .49), math.pi / 2)
+place(fan, (-112, -60, 0), (47, 55, 4), (.74, .74, .47))
+place(sink, (0, -60, 0), (56, 103, 4), (.76, .19, .38))
+
 pipe = "study_heatpipe"
-box(pipe, (92, -82, 4), (43, 39, 8), copper, 3)
-for offset in (-5, 5):
-    curve = bpy.data.curves.new("Bent copper", "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = .004
-    curve.bevel_resolution = 3
-    curve.use_fill_caps = True
-    spline = curve.splines.new("BEZIER")
-    spline.bezier_points.add(3)
-    coords = [(92+offset, -87), (92+offset, -54), (112, -33-offset), (154, -33-offset)]
-    for point, (x, y) in zip(spline.bezier_points, coords):
-        point.co = (x / 1000, y / 1000, .011)
-        point.handle_left_type = point.handle_right_type = "AUTO"
-    obj = bpy.data.objects.new("Copper bend", curve)
-    bpy.context.collection.objects.link(obj)
-    bpy.ops.object.select_all(action="DESELECT")
-    obj.select_set(True)
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.convert(target="MESH")
-    obj.data.materials.append(copper)
-    parts[pipe].append(obj)
-box(pipe, (149, -33, 5), (18, 30, 6), rim, 2)
+box(pipe, (96, 11, 9.6), (38, 28, 1.5), copper, 2)
+for x, y in [(80, 0), (112, 0), (112, 22)]:
+    disc(pipe, x, y, 11, 2, 1, silver)
+    box(pipe, (x, y, 11.55), (2, .4, .2), dark)
+curve = bpy.data.curves.new("Bent copper", "CURVE")
+curve.dimensions = "3D"
+curve.bevel_depth = .004
+curve.bevel_resolution = 3
+curve.use_fill_caps = True
+spline = curve.splines.new("BEZIER")
+coords = [(87, 11), (116, 11), (127, 24), (127, 86), (115, 101), (24, 101)]
+spline.bezier_points.add(len(coords)-1)
+for point, (x, y) in zip(spline.bezier_points, coords):
+    point.co = (x / 1000, y / 1000, .0135)
+    point.handle_left_type = point.handle_right_type = "AUTO"
+obj = bpy.data.objects.new("Copper bend", curve)
+bpy.context.collection.objects.link(obj)
+bpy.ops.object.select_all(action="DESELECT")
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+bpy.ops.object.convert(target="MESH")
+obj.data.transform(Matrix.Diagonal((1, 1, .45, 1)))
+obj.location.z = .0066
+obj.data.materials.append(copper)
+parts[pipe].append(obj)
+
+board = "study_board"
+mask = material("Solder mask", (.013, .102, .084), .31)
+trace = material("Tracks", (.035, .185, .135), .38)
+box(board, (0, 0, -2), (330, 230, 5), shell, 2)
+for x in (-162, 162):
+    box(board, (x, 0, 4), (4, 226, 9), key, 1)
+for y in (-112, 112):
+    box(board, (0, y, 4), (324, 4, 9), key, 1)
+for x in (-151, -52, 6, 151):
+    for y in (-107, 107):
+        disc(board, x, y, 5, 3, 9, rim)
+        disc(board, x, y, 9.6, 1.5, .3, dark)
+box(board, (83, -5, 2), (146, 200, 2), mask, 1)
+box(board, (-22, -67, 2), (65, 76, 2), mask, 1)
+for y in (-80, -43):
+    box(board, (79, y, 4.5), (76, 5, 3), dark, .45)
+    for x in (42, 116):
+        box(board, (x, y+12, 5), (2, 15, 3), silver, .6)
+# Representative passives, controller packages, solder pads and routed tracks.
+for x, y in [(25,-60), (133,-48), (56, 2), (89, 55), (-18,-47), (20,-6)]:
+    box(board, (x, y, 4), (11, 12, 1.8), dark, .4)
+    disc(board, x-4, y+4, 5, .6, .1, rim)
+    for i in range(-4, 5):
+        box(board, (x+i, y-12, 3.05), (.31, 13, .08), trace)
+        box(board, (x+i, y-6, 3.7), (.44, 2, .6), silver)
+        disc(board, x+i, y-18, 3.1, .32, .13, gold)
+        box(board, (x+9, y+i*2, 3.6), (3, 1.3, 1), rim)
+        box(board, (x+9, y+i*2, 3.8), (1.8, 1.32, .9), key)
+for y, width in ports:
+    box(board, (152, y, 6), (15, width, 6), silver, .7)
+    box(board, (159.6, y, 6), (.4, width-1, 4), dark)
+for x in (-118, -47):
+    box(board, (x, 99, 5), (47, 19, 8), dark, 3)
+    disc(board, x, 99, 9, 8, 1, rim)
+    disc(board, x, 99, 10, 6, 1, key)
+
+battery = "study_battery"
+box(battery, (-72, 33, 4), (169, 107, 6), dark, 2)
+for x in (-126, -72, -18):
+    box(battery, (x, 33, 7), (53, 99, 3), key, 1)
+box(battery, (-70, 36, 8.6), (83, 42, .3), dark)
+for i in range(9):
+    box(battery, (-78, 49-i*3, 8.8), (55-i%3*6, .5, .1), rim)
+for i in range(7):
+    box(battery, (13, 4+i*1.4, 5), (13, 1, 1), copper if i<2 else dark)
+box(battery, (19, 8, 5), (4, 13, 4), rim)
+
+rtc = "study_rtc"
+disc(rtc, -12, -89, 6, 11, 5, dark)
+disc(rtc, -12, -89, 8.6, 9.7, .4, silver)
+wifi = "study_wifi"
+box(wifi, (-37, -50, 5), (22, 30, 1.5), pcb, .5)
+box(wifi, (-37, -51, 6), (19, 17, 2), silver, .8)
+for x in (-44, -30):
+    disc(wifi, x, -62, 6, 1.6, 1, gold)
+    box(wifi, (x, -83, 6), (1, 40, 1), key if x == -44 else rim)
 export("studies.glb")

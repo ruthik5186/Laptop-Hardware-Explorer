@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
-import { Box3, EquirectangularReflectionMapping, Group, Mesh, MeshStandardMaterial, Spherical, Texture, Vector3 } from 'three';
+import { Box3, EquirectangularReflectionMapping, Group, Mesh, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import { assets, type Selection, type View } from './parts';
 
 type Props = {
+  angle: 'orbit' | 'top' | 'bottom';
+  photo?: File;
+  opacity: number;
+  photoFailed: () => void;
   view: View;
   selected: Selection;
   isolate: boolean;
@@ -55,6 +59,76 @@ function Studio() {
   return null;
 }
 
+// GLB vertices share a chassis origin. Project before any lift or camera transform.
+function Reference({ scene, file, opacity, onError }: { scene: Group; file: File; opacity: number; onError: () => void }) {
+  const [map, setMap] = useState<Texture>();
+  const fail = useRef(onError);
+  fail.current = onError;
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    let texture: Texture | undefined;
+    setMap(undefined);
+    image.onload = () => {
+      if (image.width > 8192 || image.height > 8192) return fail.current();
+      texture = new Texture(image);
+      texture.colorSpace = SRGBColorSpace;
+      texture.needsUpdate = true;
+      setMap(texture);
+    };
+    image.onerror = () => fail.current();
+    image.src = url;
+    return () => {
+      image.onload = image.onerror = null;
+      URL.revokeObjectURL(url);
+      texture?.dispose();
+    };
+  }, [file]);
+  const invalidate = useThree(state => state.invalidate);
+  const strength = useRef({ value: opacity / 100 });
+  useLayoutEffect(() => {
+    strength.current.value = opacity / 100;
+    invalidate();
+  }, [opacity, invalidate]);
+
+  useLayoutEffect(() => {
+    if (!map) return;
+    const materials = new Set<MeshStandardMaterial>();
+    scene.traverse(child => {
+      if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
+        materials.add(child.material);
+      }
+    });
+    for (const material of materials) {
+      material.onBeforeCompile = shader => {
+        shader.uniforms.referencePhoto = { value: map };
+        shader.uniforms.photoStrength = strength.current;
+        shader.vertexShader = 'varying vec3 photoCoord;\n' + shader.vertexShader.replace(
+          '#include <begin_vertex>', `#include <begin_vertex>
+          photoCoord = vec3(position.x / 0.330 + 0.5, 0.5 - position.z / 0.230, normal.y);`);
+        shader.fragmentShader = `varying vec3 photoCoord;
+          uniform sampler2D referencePhoto;
+          uniform float photoStrength;
+        ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec4 sampleColor = texture2D(referencePhoto, photoCoord.xy);
+          float blend = smoothstep(0.25, 0.9, photoCoord.z) * sampleColor.a * photoStrength;
+          outgoingLight = mix(outgoingLight, sampleColor.rgb, blend);
+          #include <opaque_fragment>`);
+      };
+      material.needsUpdate = true;
+    }
+    invalidate();
+    return () => {
+      for (const material of materials) {
+        material.onBeforeCompile = MeshStandardMaterial.prototype.onBeforeCompile;
+        material.needsUpdate = true;
+      }
+      invalidate();
+    };
+  }, [scene, map, invalidate]);
+  return null;
+}
+
 function Model({ scene, view, selected, isolate, spread, select }: Props & { scene: Group }) {
   const invalidate = useThree(state => state.invalidate);
   useLayoutEffect(() => {
@@ -63,8 +137,9 @@ function Model({ scene, view, selected, isolate, spread, select }: Props & { sce
       node.visible = !isolate || part.id === selected;
       if (isolate && node.visible) {
         const center = node.userData.studyCenter as Vector3;
-        node.scale.setScalar(2.7);
-        node.position.copy(center).multiplyScalar(-2.7).add(targets.studies);
+        const scale = node.userData.fit as number;
+        node.scale.setScalar(scale);
+        node.position.copy(center).multiplyScalar(-scale).add(targets.studies);
       } else {
         node.scale.setScalar(1);
         node.position.set(0, 0, 0);
@@ -73,6 +148,10 @@ function Model({ scene, view, selected, isolate, spread, select }: Props & { sce
       if (!isolate) node.position.y = lift * spread / 100;
       node.traverse(child => {
         if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
+          const reveal = !isolate && selected === 'cpu' && part.id === 'heatpipe';
+          child.material.transparent = reveal;
+          child.material.opacity = reveal ? .48 : 1;
+          child.material.depthWrite = !reveal;
           child.material.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
         }
       });
@@ -96,26 +175,29 @@ const targets = {
   studies: new Vector3(0, .015, 0),
 };
 
-function Camera({ reset, view }: Pick<Props, 'reset' | 'view'>) {
+function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 'angle' | 'isolate'>) {
   const target = targets[view];
   const controls = useRef<Controls>(null);
   const { camera, size, gl, invalidate } = useThree();
   useLayoutEffect(() => {
     const distance = (view === 'overview' ? .59 : .49) * Math.max(1, size.height / size.width);
     if (view === 'overview') camera.position.set(.42, .42, .8);
+    else if (angle === 'top') camera.position.set(0, 1, .0001);
+    else if (angle === 'bottom') camera.position.set(0, -1, .0001);
     else camera.position.set(.04, .95, .45);
     camera.position.normalize().multiplyScalar(distance).add(target);
     controls.current?.target.copy(target);
     controls.current?.update();
     invalidate();
-  }, [reset, view, target, size.width, size.height, camera, invalidate]);
+  }, [reset, angle, view, target, size.width, size.height, camera, invalidate]);
 
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.tabIndex = 0;
     canvas.setAttribute('aria-label', 'Orbit laptop with arrow keys and zoom with plus or minus');
     function move(e: KeyboardEvent) {
-      const angle = new Spherical().setFromVector3(camera.position.clone().sub(target));
+      const pivot = controls.current?.target ?? target;
+      const angle = new Spherical().setFromVector3(camera.position.clone().sub(pivot));
       switch (e.key) {
         case 'ArrowLeft': angle.theta -= .15; break;
         case 'ArrowRight': angle.theta += .15; break;
@@ -127,7 +209,7 @@ function Camera({ reset, view }: Pick<Props, 'reset' | 'view'>) {
       }
       e.preventDefault();
       angle.phi = Math.max(.05, Math.min(Math.PI - .05, angle.phi));
-      camera.position.setFromSpherical(angle).add(target);
+      camera.position.setFromSpherical(angle).add(pivot);
       controls.current?.update();
       invalidate();
     }
@@ -135,8 +217,8 @@ function Camera({ reset, view }: Pick<Props, 'reset' | 'view'>) {
     return () => canvas.removeEventListener('keydown', move);
   }, [camera, gl, invalidate, target]);
 
-  return <OrbitControls regress ref={controls} enableDamping={false} enablePan={false}
-    target={target} minDistance={.21} maxDistance={2} />;
+  return <OrbitControls regress ref={controls} enableDamping={false} enablePan={isolate}
+    target={target} minDistance={isolate ? .14 : .21} maxDistance={2} />;
 }
 
 export default function Scene(props: Props) {
@@ -173,7 +255,10 @@ export default function Scene(props: Props) {
         throw new Error('Invalid overview bindings');
       }
       for (const node of scene.children) {
-        node.userData.studyCenter = new Box3().setFromObject(node).getCenter(new Vector3());
+        const bounds = new Box3().setFromObject(node);
+        node.userData.studyCenter = bounds.getCenter(new Vector3());
+        const size = bounds.getSize(new Vector3());
+        node.userData.fit = .234 / Math.max(size.x, size.y, size.z);
       }
       scene.traverse(child => {
         if (child instanceof Mesh) child.material = child.material.clone();
@@ -205,7 +290,8 @@ export default function Scene(props: Props) {
       <directionalLight position={[2, 4, 3]} intensity={1.2} />
       <directionalLight position={[-3, 1, -2]} intensity={.8} />
       {ready && <Model {...props} scene={model.scene} />}
-      <Camera reset={props.reset} view={props.view} />
+      {ready && props.photo && <Reference scene={model.scene} file={props.photo} opacity={props.opacity} onError={props.photoFailed} />}
+      <Camera key={props.isolate ? props.selected : props.view} angle={props.angle} isolate={props.isolate} reset={props.reset} view={props.view} />
     </Canvas>
   </>;
 }

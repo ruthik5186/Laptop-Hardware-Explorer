@@ -153,3 +153,50 @@ test('missing WebGL keeps the diagram usable without fetching assets', async ({ 
   await expect(page.getByRole('img')).toHaveAccessibleName(/Display/);
   expect(requests).toEqual([]);
 });
+
+test('service view supports local photo projection and two-sided inspection', async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) errors.push(message.text());
+  });
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await page.goto('./#/viewer');
+  await click('Internal parts');
+  for (const name of ['System board', 'Main battery', 'Wi-Fi card', 'RTC battery']) {
+    await click(name);
+    await expect(page.getByRole('img')).toHaveAccessibleName(new RegExp(name));
+  }
+  await click('Open 3D');
+  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await click('Top view');
+  await page.getByText('Compare an interior photograph').click();
+  const input = page.getByLabel('Interior photograph');
+  await input.setInputFiles({ name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('bad') });
+  await expect(page.getByRole('alert')).toContainText('readable JPEG');
+  const outbound: string[] = [];
+  page.on('request', req => { if (/^https?:/.test(req.url())) outbound.push(req.url()); });
+  await input.setInputFiles('assets/blender/textures/keycaps.jpg');
+  const slider = page.getByRole('slider', { name: /Photo strength/ });
+  await slider.press('End');
+  await expect(slider).toHaveValue('100');
+  const canvas = page.locator('canvas');
+  await expect.poll(() => canvas.evaluate(c => (c as HTMLCanvasElement).width === Math.round(c.clientWidth))).toBe(true);
+  const projected = await canvas.screenshot();
+  await slider.press('Home');
+  await expect.poll(async () => projected.equals(await canvas.screenshot())).toBe(false);
+  await click('Remove photo');
+  await expect(slider).toHaveCount(0);
+  await click('Processor');
+  await click('Isolate selection');
+  await click('Underside');
+  await canvas.press('ArrowRight');
+  await click('System board');
+  await expect(page.getByRole('link', { name: 'Explore system board' })).toBeVisible();
+  await click('Reset view');
+  await expect(page.getByRole('button', { name: 'Isolate selection' })).toBeVisible();
+  expect(errors).toEqual([]);
+  expect(outbound).toEqual([]);
+});
