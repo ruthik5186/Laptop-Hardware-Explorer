@@ -1,3 +1,4 @@
+import { Viewer } from "../features/viewer/Viewer";
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { hardware, lessons } from '../domain/content';
@@ -60,11 +61,13 @@ export function App() {
         <strong>Inside My Laptop</strong>
         <nav aria-label="Main navigation" className="mt-2 flex flex-wrap gap-4">
           <NavLink to={{ pathname: '/explore', search }}>Explore</NavLink>
+          <NavLink to="/viewer">Laptop viewer</NavLink>
           <NavLink to={{ pathname: '/lab', search }}>Lessons</NavLink>
         </nav>
       </header>
       <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-5xl px-6 py-8">
         <Routes>
+          <Route path="/viewer" element={<Viewer />} />
           <Route path="/" element={<Explore />} />
           <Route path="/explore/:id?" element={<Explore />} />
           <Route path="/lab/:id?" element={<Lessons />} />

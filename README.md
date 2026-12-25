@@ -2,7 +2,13 @@
 
 Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo lists **1 × 8 GB and FreeDOS** for this model. Screenshots show **16 GB** and the owner reports Windows 10.
 
-**Phases 1–3 are closed. Phase 4 setup is ready for review.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+**Phases 1–4 are closed. Phase 5 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+
+## Phase 5 viewer
+
+Run `npm ci` and `npm run dev`, then choose **Laptop viewer → Open 3D**. Select an exterior assembly, rotate the view or adjust the explode slider.
+
+[Viewer checklist and controls](development/PHASE_5_CHECKLIST.md) · [Checkpoint 029](checkpoints/CHECKPOINT_029.md)
 
 ## Phase 4 development
 
