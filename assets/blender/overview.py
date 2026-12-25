@@ -172,6 +172,28 @@ def disc(part, x, y, z, radius, height, mat):
     return ob
 
 
+def strips(part, name, paths, mat):
+    """Sweep closed rectangular sections along a sequence of left/right banks."""
+    vertices, faces = [], []
+    for path in paths:
+        base = len(vertices)
+        for left, right, low, high in path:
+            for (x, y), z in [(right, low), (left, low), (left, high), (right, high)]:
+                vertices.append((x / 1000, y / 1000, z / 1000))
+        last = len(vertices) - 4
+        faces.extend([(base+3, base+2, base+1, base), (last, last+1, last+2, last+3)])
+        for j in range(base, last, 4):
+            for k in range(4):
+                a, b = j+k, j+(k+1)%4
+                faces.append((a, b, b+4, a+4))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    parts[part].append(obj)
+
+
 cpu = "study_cpu"
 box(cpu, (-112, 54, 2), (68, 68, 4), pcb, 1)
 box(cpu, (-112, 54, 6), (38, 30, 5), dark, 1)
@@ -199,6 +221,16 @@ for y in (28, 79):
     label = box(ram, (0, y, 5), (86, 16, .22), key)
     project_top(label, module, (44, 108, 796, 249), (840, 360))
     project_top(substrate, module)
+    # Follow the artwork's split contact strip. The overlaid pads catch light
+    # at grazing angles while the JPEG remains visible between the contacts.
+    fingers = []
+    for start, end, count in [(8, 387, 60), (401, 831, 68)]:
+        pitch = (end-start)/count
+        for i in range(count):
+            x = (start+(i+.5)*pitch)*96/840-48
+            fingers.append([((x-w, y+d), (x+w, y+d), 2.89, 2.98)
+                            for d, w in [(-20.55, .17), (-20.42, .27), (-16.65, .27)]])
+    strips(ram, "Edge plating", fingers, gold)
 
 drive = "study_hdd"
 box(drive, (114, 53, 3), (81, 111, 6), rim, 2)
@@ -232,6 +264,25 @@ arm.rotation_euler.z = .785
 tip = box(drive, (103, 52, 14), (2, 15, 1), silver)
 tip.rotation_euler.z = .785
 disc(drive, 98, 57, 12, 1.8, 1, dark)
+# Index recesses, spindle cap, pivot and flex ribbon for cutaway inspection.
+disc(drive, 114, 67, 14.15, 3.9, .4, shell)
+disc(drive, 114, 67, 14.45, 2.7, .25, silver)
+disc(drive, 136, 19, 19.65, 2, .35, dark)
+for i in range(6):
+    a = i * math.pi / 3
+    x, y = 114 + 7*math.cos(a), 67 + 7*math.sin(a)
+    box(drive, (x, y, 13.55), (1.45, .32, .15), dark).rotation_euler.z = a+.32
+for t in (-10, 0, 10):
+    x, y = 122-t*.707, 33+t*.707
+    disc(drive, x, y, 16.56, 2.15, .16, shell)
+    disc(drive, x, y, 16.7, 1.72, .18, dark)
+for offset in (0, 1.25, 2.5):
+    ribbon = []
+    for i in range(17):
+        t = i/16
+        x, y = 104+27*t, 13-5*math.sin(math.pi*t)+offset
+        ribbon.append(((x, y+.46), (x, y-.46), 10.4, 11.2))
+    strips(drive, "Flex conductor", [ribbon], copper)
 
 # Keep the lid in the same selection group. Its materials mark the removable
 # visual layer in the viewer. This is an educational cutaway only.
@@ -260,12 +311,20 @@ for x in (78, 150):
 fan = "study_fan"
 disc(fan, -112, -60, 4, 45, 8, key)
 disc(fan, -112, -60, 9, 41, 2, dark)
-# Raised vanes follow the photographed intake. Preserve the hub at its own height.
+# Swept vanes with a tapered trailing edge inside the original intake.
+vanes = []
 for i in range(36):
-    a = i * math.tau / 36
-    blade = box(fan, (-112 + 32 * math.cos(a), -60 + 32 * math.sin(a), 12),
-                (15, .72, 4), key)
-    blade.rotation_euler.z = a + .42
+    path = []
+    for step in range(5):
+        t = step / 4
+        angle = i*math.tau/36 + .06*t + .17*t*t
+        r = 22.8 + 17*t
+        x, y = -112+r*math.cos(angle), -60+r*math.sin(angle)
+        width = .54-.24*t
+        dx, dy = -width*math.sin(angle), width*math.cos(angle)
+        path.append(((x+dx, y+dy), (x-dx, y-dy), 9.9, 15.6-1.3*t))
+    vanes.append(path)
+strips(fan, "Swept impeller", vanes, key)
 disc(fan, -112, -60, 14, 23, 10, shell)
 disc(fan, -112, -60, 19, 19, .5, key)
 disc(fan, -112, -60, 19.5, 3, .6, dark)

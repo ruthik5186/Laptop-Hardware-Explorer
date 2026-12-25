@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 037**
+**In progress · checkpoint 038**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -30,6 +30,9 @@
 - [x] Refine the intake, duct, copper centreline and clamp against the portrait. Check exported geometry against the fitted landmarks.
 - [x] Combine solid meshes per part during assembly motion while retaining the original textured meshes and full-detail inspection.
 - [x] Compare six consecutive orbit intervals with the original photograph and two Chromium compositor configurations.
+- [x] Add tapered impeller blades, metallic memory contacts and drive cutaway detail. Keep the internal asset below 3 MiB and 100,000 triangles.
+- [x] Request low-latency WebGL rendering and contain canvas updates within the 3D stage.
+- [x] Sustain at least 30 FPS over six consecutive 10-second intervals in Cloud Chromium with the default compositor, both with and without the original portrait.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
 
@@ -37,24 +40,44 @@
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 118 kB gzip. Vite flags the optional Three.js chunk at approximately 998 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,006 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 037
+## Asset manifest · revision 038
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
 | [Exterior](../public/models/overview.glb) | display, keyboard, case, touchpad | 1,270,224 | 7,404 |
-| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 2,376,304 | 30,528 |
+| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 2,816,780 | 37,544 |
 
-The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034) and three [original circuit and module textures](../assets/blender/CREDITS.md#internal-surface-reconstruction--checkpoint-035). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 3.71 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
+The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034) and three [original circuit and module textures](../assets/blender/CREDITS.md#internal-surface-reconstruction--checkpoint-035). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 4.13 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
 
 Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or isolate it at the center. Switch selections while isolated to compare parts. Reset restores the whole study. The spacing, dimensions, chip counts and HDD cutaway are teaching illustrations. D16, D10 and D05 identify the processor, RAM and drive. D08 and J02–J03 describe the cooling assembly. [Study bindings](../architecture/LEARNING_AND_SIMULATION.md#binding-and-accessibility-rules)
 
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 038 verification
+
+The [surface notes](../assets/blender/CREDITS.md#surface-details--checkpoint-038) distinguish observed shapes and illustrative detail. Check the fan and memory in isolation and use **Hard drive → Show drive cutaway** to inspect the mechanism.
+
+Run `npm run build` and `npm run benchmark -- --software --sustained --require-30 --photo="/path/to/laptop.jpeg"` in Cloud Chromium. The software option selects SwiftShader for WebGL. The browser keeps its default page compositor. The built-in test in the private offline viewer also uses the normal browser settings. Results are specific to the tested hardware and browser.
+
+The WebGL context requests low latency at creation. Support varies by browser, and a desynchronized canvas can show tearing on some displays. The viewer retains the same artwork, lighting, photo strength, motion resolution and full-resolution inspection settings. The test requires at least 300 WebGL clears in each 10-second interval. This is a rendering proxy and does not measure physical display refresh.
+
+Chromium 156.0.8078.79 at 1366 × 768 accepted the low-latency request. The original 697 × 942 JPEG supplied all seven crops at 100% strength. All measurements below used the default compositor. Omit the photo argument to exercise the model alone.
+
+| Run | FPS by 10-second interval | Mean FPS | Longest gap | Sustained 30 |
+|---|---|---:|---:|---|
+| 037 portrait baseline | 22.2, 23.6, 23.4, 23.6, 21.5, 22.6 | 22.8 | 369 ms | No |
+| 038 portrait before caching transforms and limiting uploads | 31.8, 33.1, 34.9, 29.2, 29.3, 34.4 | 32.1 | 533 ms | No |
+| 038 portrait after those changes | 32.2, 32.1, 33.1, 35.1, 33.7, 35.3 | 33.6 | 143 ms | Yes |
+| 038 final portrait with platter finish | 32.8, 34.1, 32.7, 35.0, 34.7, 33.7 | 33.8 | 386 ms | Yes |
+| 038 final model only | 36.0, 36.3, 37.6, 36.5, 33.8, 33.9 | 35.7 | 230 ms | Yes |
+
+The model-only run used a 285 px buffer during motion. The portrait runs used 228 px. All runs returned to 635 px after motion and recorded zero idle clears before and after orbiting. A passing interval can still include a noticeable hitch. Check frame pacing on the physical laptop.
 
 ## Checkpoint 037 verification
 

@@ -33,3 +33,9 @@ li, details { margin-top: .5rem; }
   border: 1px solid #384b56;
 }
 .stage svg, .stage > div { width: 100%; height: 100%; }
+
+/* Bound compositor damage to the 3D surface, keeping the stage gradient. */
+.stage > div:has(canvas) {
+  contain: strict;
+  transform: translateZ(0);
+}

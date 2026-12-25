@@ -103,3 +103,11 @@ The copper centreline follows these portrait samples in order from the cold plat
 ```
 
 The clamp screw centres follow (359, 299), (358, 125) and (267, 215). The [export test](../../tests/layout.test.ts) checks the circular aperture and six cross-sections of the curved tube. The measurements are image-plane estimates. The profile depth, rear walls and clearances remain illustrative. The owner's pixels stay local.
+
+## Surface details — checkpoint 038
+
+The impeller now uses curved blades that taper from the hub to the intake perimeter. The fan crop shows a curved vane pattern, but blade count and thickness are illustrative. Both memory modules have individual raised metallic fingers aligned to the existing label artwork. The two banks follow the visible split in the artwork. They do not represent a verified connector pinout.
+
+The drive cutaway adds a spindle cap, screw slots, pivot recess, arm markings and curved conductors. These are educational shapes beneath the cover. The service portrait shows only the covered bay. None of these internal details establish the actual mechanism inside the owner's drive. The photo and the five embedded image assets are unchanged.
+
+The [platter finish](../../src/features/viewer/platter.ts) uses circumferential tangents and a physically based anisotropic material for the full-detail pass. Its directional reflection comes from the studio environment and lights. No photograph of an opened drive was used.

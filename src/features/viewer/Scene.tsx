@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { finishPlatter } from './platter';
 import { batchSolids } from './motion';
 import { frameCounters } from './OrbitTest';
 import { crops, extractCrop } from './serviceTextures';
-import { Canvas, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { FrontSide, Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
+import { WebGLRenderer, FrontSide, Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -88,7 +89,7 @@ function Studio() {
 
 // GLB vertices share a chassis origin. Project before any lift or camera transform.
 function Reference({ scene, extract, file, alignment, opacity, onError }: { extract: boolean; alignment: Alignment; scene: Group; file: File; opacity: number; onError: () => void }) {
-  type Patch = { texture: Texture; transform: Matrix3 };
+  type Patch = { texture: Texture; transform: Matrix3; projection: Matrix3 };
   const [maps, setMaps] = useState<Map<string, Patch>>();
   const fail = useRef(onError);
   fail.current = onError;
@@ -108,7 +109,7 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
           texture.colorSpace = SRGBColorSpace;
           texture.needsUpdate = true;
           const transform = new Matrix3().set(1/w, 0, -x/w, 0, 1/h, -y/h, 0, 0, 1);
-          patches.set(name, { texture, transform });
+          patches.set(name, { texture, transform, projection: new Matrix3() });
         }
         setMaps(patches);
       } catch {
@@ -124,15 +125,24 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
     };
   }, [file, extract]);
   const invalidate = useThree(state => state.invalidate);
-  const warp = useRef({ value: new Matrix3() });
-  const framing = useRef({ value: new Vector3() });
   const strength = useRef({ value: opacity / 100 });
   useLayoutEffect(() => {
-    warp.current.value.fromArray(alignment.transform).transpose();
-    framing.current.value.set(alignment.horizontal / 100, -alignment.vertical / 100, alignment.zoom / 100);
+    // Compose chassis metres -> framed plan -> photo -> crop only when the
+    // user changes alignment. Keep the homogeneous divide in the fragment.
+    const scale = 100 / alignment.zoom;
+    const plan = new Matrix3().set(
+      scale / .330, 0, .5 - alignment.horizontal / alignment.zoom,
+      0, scale / .230, .5 - alignment.vertical / alignment.zoom,
+      0, 0, 1,
+    );
+    const warp = new Matrix3().fromArray(alignment.transform).transpose().multiply(plan);
+    maps?.forEach(patch => patch.projection.multiplyMatrices(patch.transform, warp));
+    invalidate();
+  }, [alignment, maps, invalidate]);
+  useLayoutEffect(() => {
     strength.current.value = opacity / 100;
     invalidate();
-  }, [opacity, alignment, invalidate]);
+  }, [opacity, invalidate]);
 
   useLayoutEffect(() => {
     if (!maps) return;
@@ -155,20 +165,16 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
       material.onBeforeCompile = (shader, renderer) => {
         original.call(material, shader, renderer);
         shader.uniforms.referencePhoto = { value: patch.texture };
-        shader.uniforms.cropTransform = { value: patch.transform };
+        shader.uniforms.photoProjection = { value: patch.projection };
         shader.uniforms.useAlbedo = { value: maps.has('full') ? 0 : 1 };
-        shader.uniforms.warp = warp.current;
-        shader.uniforms.framing = framing.current;
         shader.uniforms.photoStrength = strength.current;
         // Interpolate homogeneous coordinates. Dividing before interpolation
         // would warp large triangles across the board and battery.
         shader.vertexShader = `varying vec4 photoCoord;
-          uniform mat3 warp, cropTransform;
-          uniform vec3 framing;
+          uniform mat3 photoProjection;
         ` + shader.vertexShader.replace(
           '#include <begin_vertex>', `#include <begin_vertex>
-          vec2 plan = (vec2(position.x / 0.330, -position.z / 0.230) - framing.xy) / framing.z + 0.5;
-          vec3 mapped = cropTransform * warp * vec3(plan.x, 1.0 - plan.y, 1.0);
+          vec3 mapped = photoProjection * vec3(position.xz, 1.0);
           photoCoord = vec4(mapped.x, mapped.z - mapped.y, mapped.z, normal.y);`);
         shader.fragmentShader = `varying vec4 photoCoord;
           uniform sampler2D referencePhoto;
@@ -234,6 +240,19 @@ const hiddenByLid = ['Polished platter', 'Graphite', 'Copper', 'Contacts', 'Beze
 function Model({ scene, view, selected, isolate, spread, select, photo, cutaway }: Props & { scene: Group }) {
   const invalidate = useThree(state => state.invalidate);
   const moving = useThree(state => state.performance.current < 1);
+  useFrame(({ camera }) => {
+    if (!moving || isolate || view !== 'studies') return;
+    // Assembly groups translate vertically for lift. Their mesh vertices
+    // already share the chassis frame, so only that offset needs undoing.
+    for (const part of scene.children) {
+      for (const mesh of part.children) {
+        if (!mesh.visible || !mesh.userData.filterFaces) continue;
+        const { x, y, z } = camera.position;
+        const reveal = selected === 'cpu' && part.name === 'study_heatpipe';
+        mesh.userData.filterFaces(x, y - part.position.y, z, reveal);
+      }
+    }
+  });
   useLayoutEffect(() => {
     for (const part of assets[view].nodes) {
       const node = scene.getObjectByName(part.node)!;
@@ -259,6 +278,11 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
           if (finish.name === 'Bay sheet') child.visible = !cutaway && !isolate;
           else child.visible = cutaway ? !finish.name.startsWith('Cover') : !hiddenByLid.includes(finish.name);
         }
+        // Draw the opaque bay sheet ahead of the lid and the chassis last
+        // so the depth test can reject covered fragments during motion.
+        child.renderOrder = moving && !isolate
+          ? finish.name === 'Bay sheet' ? -1 : part.id === 'board' ? 1 : 0
+          : 0;
         const reveal = !isolate && selected === 'cpu' && part.id === 'heatpipe';
         finish.transparent = reveal;
         finish.opacity = reveal ? .48 : 1;
@@ -395,7 +419,8 @@ export default function Scene(props: Props) {
       }
       scene.traverse(child => {
         if (!(child instanceof Mesh)) return;
-        child.material = child.material.clone();
+        if (child.material.name === 'Polished platter') finishPlatter(child);
+        else child.material = child.material.clone();
       });
       if (props.view === 'studies') {
         for (const part of assets.studies.nodes) {
@@ -417,7 +442,15 @@ export default function Scene(props: Props) {
   const ready = model?.view === props.view;
   return <>
     {!ready && <p role="status" className="absolute p-5">Loading laptop…</p>}
-    <Canvas gl={{ antialias: false }} performance={{ debounce: 650, min: props.photo ? .36 : .45 }} frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
+    <Canvas gl={defaults => {
+      // The low-latency hint belongs to the first context request. Browsers
+      // without support can ignore it or fall back to Three's normal context.
+      const context = (defaults.canvas as HTMLCanvasElement).getContext('webgl2', {
+        alpha: true, antialias: false, depth: true, stencil: false,
+        powerPreference: 'high-performance', desynchronized: true,
+      });
+      return new WebGLRenderer({ ...defaults, antialias: false, context: context ?? undefined });
+    }} performance={{ debounce: 650, min: props.photo ? .36 : .45 }} frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
       onCreated={({ gl }) => {
         frameCounters.set(gl.domElement, () => gl.info.render.frame);
         gl.domElement.addEventListener('webglcontextlost', () => {

@@ -78,7 +78,7 @@ try {
     await wait(1000);
     const afterMotion = window.clears.length;
     await wait(2000);
-    return { renderer, idle, postOrbitIdle: window.clears.length - afterMotion,
+    return { renderer, desynchronized: gl.getContextAttributes()?.desynchronized ?? false, idle, postOrbitIdle: window.clears.length - afterMotion,
       tenSecondFps: windows, slowestGapMs: deltas.at(-1), clears: times.length, meanFps: times.length * 1000 / elapsed,
       medianFps: 1000 / deltas[Math.floor(deltas.length/2)],
       fullWidth, movingWidth, restoredWidth: surface.width };

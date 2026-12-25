@@ -1,6 +1,7 @@
+import { finishPlatter } from '../src/features/viewer/platter';
 import { expect, it } from 'vitest';
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
-import { batchSolids } from '../src/features/viewer/motion';
+import { BoxGeometry, CylinderGeometry, MeshPhysicalMaterial, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
+import { batchSolids, faceFilter } from '../src/features/viewer/motion';
 
 it('batches the same faces with linear colours and keeps maps and fine details separate', () => {
   const group = new Group();
@@ -39,4 +40,36 @@ it('batches the same faces with linear colours and keeps maps and fine details s
     }
   }
   expect(combined.index!.count).toBe(offset);
+});
+
+it('filters only back-facing triangles and restores every index for transparency', () => {
+  const geometry = new BoxGeometry(2, 2, 2);
+  const index = geometry.index!;
+  const original = Array.from(index.array);
+  const filter = faceFilter(geometry);
+  const visible = () => Array.from(index.array.slice(0, geometry.drawRange.count));
+  filter(0, 4, 0, false);
+  expect(visible()).toEqual(original.slice(12, 18));
+  filter(0, -4, 0, false);
+  expect(visible()).toEqual(original.slice(18, 24));
+  filter(1, 4, 0, false);
+  expect(visible()).toEqual([...original.slice(0, 6), ...original.slice(12, 18)]);
+  filter(4, 4, 4, false);
+  expect(geometry.drawRange.count).toBe(18);
+  filter(4, 4, 4, true);
+  expect(visible()).toEqual(original);
+});
+
+it('keeps platter tangents perpendicular and the cutaway material identifiable', () => {
+  const mesh = new Mesh(new CylinderGeometry(1, 1, .1, 48).translate(2, 0, -3),
+    new MeshStandardMaterial({ name: 'Polished platter' }));
+  finishPlatter(mesh);
+  expect(mesh.material.name).toBe('Polished platter');
+  expect(mesh.material).toBeInstanceOf(MeshPhysicalMaterial);
+  const tangent = mesh.geometry.getAttribute('tangent');
+  const normal = mesh.geometry.getAttribute('normal');
+  for (let i = 0; i < tangent.count; i++) {
+    expect(Math.hypot(tangent.getX(i), tangent.getZ(i))).toBeCloseTo(1, 5);
+    expect(tangent.getX(i)*normal.getX(i) + tangent.getZ(i)*normal.getZ(i)).toBeCloseTo(0, 5);
+  }
 });
