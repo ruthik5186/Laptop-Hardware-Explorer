@@ -1,0 +1,15 @@
+[
+  {"case":"Observed RAM","id":"memory","key":"capacity","scope":"observed","patch":{},"valid":true},
+  {"case":"Wrong dimension","id":"memory","key":"capacity","scope":"observed","patch":{"unit":"Wh"},"valid":false},
+  {"case":"Raw Windows text","id":"battery","key":"cycles","scope":"reported","patch":{},"valid":true},
+  {"case":"Reported evidence promoted to image","id":"battery","key":"cycles","scope":"reported","patch":{"scope":"observed","classification":"Photograph verified"},"valid":false},
+  {"case":"Fractional cycle count","id":"battery","key":"cycles","scope":"reported","patch":{"value":2.5},"valid":false},
+  {"case":"Undefined key","id":"cpu","key":"model","scope":"observed","patch":{"key":"mystery"},"valid":false},
+  {"case":"Unknown PCB","id":"board","key":"pcb-revision","scope":"unknown","patch":{},"valid":true},
+  {"case":"Invented PCB","id":"board","key":"pcb-revision","scope":"unknown","patch":{"value":"B1"},"valid":false},
+  {"case":"Unsupported upgrade as installed","id":"nvme","key":"capacity","scope":"platform","patch":{"scope":"observed","classification":"Photograph verified"},"valid":false},
+  {"case":"Preserve speed conflict","conflict":1,"patch":{},"valid":true},
+  {"case":"Missing comparison source","conflict":1,"patch":{"sources":["U09"]},"valid":false},
+  {"case":"Unrelated conflict evidence","conflict":1,"patch":{"sources":["U09","U04"]},"valid":false},
+  {"case":"Duplicate source","conflict":0,"patch":{"sources":["U09","U09"]},"valid":false}
+]

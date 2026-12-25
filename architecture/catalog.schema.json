@@ -1,15 +1,1287 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "property": {
+      "oneOf": [
+        {
+          "properties": {
+            "key": {
+              "const": "backlit"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "binary-capacity"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "GiB"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "buffer"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "MiB"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "capacity"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "GB"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "cas"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "channels"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "chemistry"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "command-rate"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "configuration"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "configured-rate"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "MT/s"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "controller-mode"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "cores"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "current"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "A"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "cycles"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "design-energy"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "Wh"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "diagonal"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "in"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "dram-clock"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "MHz"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "firmware"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "form-factor"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "full-energy"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "Wh"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "height"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "px"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "id-code"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "included"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "interface"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "l1-data-total"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "KiB"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "l1-instruction-total"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "KiB"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "l2-total"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "KiB"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "l3-total"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "KiB"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "language"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "link-maximum"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "Gbit/s"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "material"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "memory-type"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "model"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "name"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "nominal-energy"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "Wh"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "package"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "panel"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "part"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "pcb-revision"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "populated"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "profile"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "ranks"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "rapid-charge-adapter"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "W"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "rated-power"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "W"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "revision"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "rotation"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "rpm"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "slots"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "spd-display"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "MHz"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "technology"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "tested-maximum"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "GB"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "threads"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "tras"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "trc"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "trcd"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "trp"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "visible"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "voltage"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "V"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "width"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "px"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "windows-speed"
+            },
+            "value": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": null
+            }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "oneOf": [
+        {
+          "properties": {
+            "scope": {
+              "const": "observed"
+            },
+            "classification": {
+              "const": "Photograph verified"
+            },
+            "source": {
+              "enum": [
+                "U02",
+                "U03",
+                "U04",
+                "U05",
+                "U06",
+                "U09"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "scope": {
+              "const": "reported"
+            },
+            "classification": {
+              "const": "Unknown / needs investigation"
+            },
+            "source": {
+              "enum": [
+                "U07",
+                "U08"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "scope": {
+              "const": "sales"
+            },
+            "classification": {
+              "const": "Exact SKU documented"
+            },
+            "source": {
+              "enum": [
+                "S59"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "scope": {
+              "const": "platform"
+            },
+            "classification": {
+              "const": "Platform-level specification"
+            },
+            "source": {
+              "enum": [
+                "S01",
+                "S02"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "scope": {
+              "const": "model"
+            },
+            "classification": {
+              "const": "Manufacturer verified"
+            },
+            "source": {
+              "enum": [
+                "S03",
+                "S15"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "scope": {
+              "const": "conceptual"
+            },
+            "classification": {
+              "const": "Engineering inference"
+            },
+            "source": {
+              "enum": [
+                "S11",
+                "S43",
+                "S02",
+                "S03",
+                "S01",
+                "S70",
+                "S68",
+                "S47",
+                "S45",
+                "U04",
+                "U09",
+                "U06"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "scope": {
+              "const": "unknown"
+            },
+            "classification": {
+              "const": "Unknown / needs investigation"
+            },
+            "source": {
+              "enum": [
+                "U09",
+                "U07",
+                "U06",
+                "U02",
+                "S01",
+                "S02",
+                "S11",
+                "S43",
+                "S68",
+                "S70",
+                "S59",
+                "S45"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "enum": [
+            "backlit",
+            "binary-capacity",
+            "buffer",
+            "capacity",
+            "cas",
+            "channels",
+            "chemistry",
+            "command-rate",
+            "configuration",
+            "configured-rate",
+            "controller-mode",
+            "cores",
+            "current",
+            "cycles",
+            "design-energy",
+            "diagonal",
+            "dram-clock",
+            "firmware",
+            "form-factor",
+            "full-energy",
+            "height",
+            "id-code",
+            "included",
+            "interface",
+            "l1-data-total",
+            "l1-instruction-total",
+            "l2-total",
+            "l3-total",
+            "language",
+            "link-maximum",
+            "material",
+            "memory-type",
+            "model",
+            "name",
+            "nominal-energy",
+            "package",
+            "panel",
+            "part",
+            "pcb-revision",
+            "populated",
+            "profile",
+            "ranks",
+            "rapid-charge-adapter",
+            "rated-power",
+            "revision",
+            "rotation",
+            "slots",
+            "spd-display",
+            "technology",
+            "tested-maximum",
+            "threads",
+            "tras",
+            "trc",
+            "trcd",
+            "trp",
+            "visible",
+            "voltage",
+            "width",
+            "windows-speed"
+          ]
+        },
+        "value": {},
+        "unit": {},
+        "scope": {},
+        "classification": {},
+        "source": {},
+        "locator": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "key",
+        "value",
+        "unit",
+        "scope",
+        "classification",
+        "source",
+        "locator"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "#/$defs/evidence"
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "const": null
+              },
+              "unit": {
+                "const": null
+              }
+            }
+          },
+          "else": {
+            "$ref": "#/$defs/property"
+          }
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "claims"
+      ],
+      "additionalProperties": false
+    },
+    "relationship": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "kind": {
+          "enum": [
+            "data",
+            "thermal",
+            "power",
+            "contains"
+          ]
+        },
+        "scope": {
+          "const": "conceptual"
+        },
+        "classification": {
+          "const": "Engineering inference"
+        },
+        "source": {},
+        "locator": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "origin",
+        "target",
+        "kind",
+        "scope",
+        "classification",
+        "source",
+        "locator"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "#/$defs/evidence"
+        }
+      ]
+    },
+    "conflict": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "backlit",
+              "binary-capacity",
+              "buffer",
+              "capacity",
+              "cas",
+              "channels",
+              "chemistry",
+              "command-rate",
+              "configuration",
+              "configured-rate",
+              "controller-mode",
+              "cores",
+              "current",
+              "cycles",
+              "design-energy",
+              "diagonal",
+              "dram-clock",
+              "firmware",
+              "form-factor",
+              "full-energy",
+              "height",
+              "id-code",
+              "included",
+              "interface",
+              "l1-data-total",
+              "l1-instruction-total",
+              "l2-total",
+              "l3-total",
+              "language",
+              "link-maximum",
+              "material",
+              "memory-type",
+              "model",
+              "name",
+              "nominal-energy",
+              "package",
+              "panel",
+              "part",
+              "pcb-revision",
+              "populated",
+              "profile",
+              "ranks",
+              "rapid-charge-adapter",
+              "rated-power",
+              "revision",
+              "rotation",
+              "slots",
+              "spd-display",
+              "technology",
+              "tested-maximum",
+              "threads",
+              "tras",
+              "trc",
+              "trcd",
+              "trp",
+              "visible",
+              "voltage",
+              "width",
+              "windows-speed"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "S01",
+              "S02",
+              "S03",
+              "S11",
+              "S15",
+              "S43",
+              "S45",
+              "S47",
+              "S59",
+              "S68",
+              "S70",
+              "U02",
+              "U03",
+              "U04",
+              "U05",
+              "U06",
+              "U07",
+              "U08",
+              "U09"
+            ]
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "status": {
+          "enum": [
+            "open",
+            "scoped"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "component",
+        "keys",
+        "sources",
+        "status",
+        "decision"
+      ],
+      "additionalProperties": false
+    }
+  },
   "type": "object",
-  "required": [
-    "version",
-    "mtm",
-    "components",
-    "relationships"
-  ],
   "properties": {
     "version": {
-      "const": 1
+      "const": 2
     },
     "mtm": {
       "const": "82FJ00A0IH"
@@ -17,193 +1289,7 @@
     "components": {
       "type": "array",
       "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "claims"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$"
-          },
-          "label": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "claims": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "key",
-                "value",
-                "unit",
-                "scope",
-                "classification",
-                "source",
-                "locator"
-              ],
-              "properties": {
-                "key": {
-                  "type": "string",
-                  "pattern": "^[a-z][a-z0-9-]*$"
-                },
-                "value": {
-                  "type": [
-                    "string",
-                    "number",
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "unit": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "scope": {
-                  "enum": [
-                    "observed",
-                    "sales",
-                    "platform",
-                    "model",
-                    "conceptual",
-                    "unknown"
-                  ]
-                },
-                "classification": {
-                  "enum": [
-                    "Manufacturer verified",
-                    "Exact SKU documented",
-                    "Platform-level specification",
-                    "Photograph verified",
-                    "Engineering inference",
-                    "Unknown / needs investigation"
-                  ]
-                },
-                "source": {
-                  "type": "string",
-                  "pattern": "^[SU][0-9]{2,}$"
-                },
-                "locator": {
-                  "type": "string",
-                  "pattern": "\\S"
-                }
-              },
-              "additionalProperties": false,
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "scope": {
-                        "const": "unknown"
-                      }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "value": {
-                        "const": null
-                      },
-                      "unit": {
-                        "const": null
-                      },
-                      "classification": {
-                        "const": "Unknown / needs investigation"
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "value": {
-                        "const": null
-                      }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "scope": {
-                        "const": "unknown"
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "classification": {
-                        "const": "Unknown / needs investigation"
-                      }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "scope": {
-                        "const": "unknown"
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "scope": {
-                        "const": "sales"
-                      }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "classification": {
-                        "const": "Exact SKU documented"
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "scope": {
-                        "const": "platform"
-                      }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "classification": {
-                        "const": "Platform-level specification"
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "scope": {
-                        "const": "observed"
-                      }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "classification": {
-                        "const": "Photograph verified"
-                      }
-                    }
-                  }
-                }
-              ]
-            },
-            "minItems": 1,
-            "uniqueItems": true
-          }
-        },
-        "additionalProperties": false
+        "$ref": "#/$defs/component"
       },
       "minItems": 1,
       "uniqueItems": true
@@ -211,53 +1297,26 @@
     "relationships": {
       "type": "array",
       "items": {
-        "type": "object",
-        "required": [
-          "origin",
-          "target",
-          "kind",
-          "scope",
-          "classification",
-          "source",
-          "locator"
-        ],
-        "properties": {
-          "origin": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$"
-          },
-          "target": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$"
-          },
-          "kind": {
-            "enum": [
-              "contains",
-              "data",
-              "power",
-              "thermal"
-            ]
-          },
-          "scope": {
-            "const": "conceptual"
-          },
-          "classification": {
-            "const": "Engineering inference"
-          },
-          "source": {
-            "type": "string",
-            "pattern": "^[SU][0-9]{2,}$"
-          },
-          "locator": {
-            "type": "string",
-            "pattern": "\\S"
-          }
-        },
-        "additionalProperties": false
+        "$ref": "#/$defs/relationship"
       },
       "minItems": 1,
       "uniqueItems": true
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/conflict"
+      },
+      "minItems": 0,
+      "uniqueItems": true
     }
   },
+  "required": [
+    "version",
+    "mtm",
+    "components",
+    "relationships",
+    "conflicts"
+  ],
   "additionalProperties": false
 }

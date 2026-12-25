@@ -1,6 +1,6 @@
 # Phase 2 checklist and development roadmap
 
-**In progress · checkpoint 023** · [Phase 1 accepted](../research/PHASE_1_CHECKLIST.md#review-decision)
+**In progress · checkpoint 024** · [Phase 1 accepted](../research/PHASE_1_CHECKLIST.md#review-decision)
 
 ## Architecture and component database
 
@@ -8,8 +8,8 @@
 - [x] Allocate route, session and rendering state. Document dependencies, proposed folders and measurable performance budgets.
 - [x] Draft the [record model](COMPONENT_DATABASE.md), versioned schema and representative fixture.
 - [x] Check eight records, four directed relationships, source IDs and invalid example mutations against the draft constraints.
-- [ ] Complete the inventory coverage matrix. Every Phase 1 assembly must have a record or documented deferral. Separate optional upgrades and installed hardware.
-- [ ] Specify the property/unit dictionary, owner-text evidence handling and conflict history. Supply positive and negative fixtures for each.
+- [x] Complete the [inventory coverage matrix](ASSEMBLY_COVERAGE.md) for 55 records. Every Phase 1 assembly must have a record or documented deferral. Separate optional upgrades and installed hardware.
+- [x] Define 59 properties and units, owner-text evidence handling and conflict history in [v2](COMPONENT_DATABASE.md). Validate 127 claims, 14 relationships and [13 test cases](catalog.cases.json).
 - [ ] Specify and walk through lesson, asset binding and scenario records for a memory read, startup and thermal fault. Every ID must resolve and every path must have a text alternative.
 - [ ] Review the proposed budgets and contracts with the owner. Record architecture approval before application implementation.
 

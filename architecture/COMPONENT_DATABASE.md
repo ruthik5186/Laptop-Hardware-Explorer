@@ -1,28 +1,40 @@
-# Component database design · version 1
+# Component database design · version 2
 
-Use a static, versioned catalog per machine. The [JSON Schema](catalog.schema.json) defines the design contract. The [example](catalog.example.json) is a test fixture with eight components and four conceptual relationships, covering a subset of [inventory](../research/HARDWARE_INVENTORY.md). It is deliberately incomplete. No server or writable database is needed.
+[Catalog](catalog.json) · [Assembly coverage and units](ASSEMBLY_COVERAGE.md) · [JSON Schema](catalog.schema.json) · [Validation cases](catalog.cases.json)
 
-## Record model
+The static catalog targets one MTM, Lenovo 82FJ00A0IH. Its 55 records cover the [Phase 1 inventory](../research/HARDWARE_INVENTORY.md), including functional groups and alternatives. Counting records does not give a physical parts count. The 14 logical edges are examples for subsequent scenario design. They do not describe board traces or an exhaustive graph.
 
-| Record | Key and cardinality | Rules |
+## Record contract
+
+- One catalog has an exact version and MTM. Components have stable unique IDs, editorial labels and one or more claims. Use IDs for lessons and bindings. Matching Samsung part numbers still represent distinct slot records.
+- Claim identity within a component is the tuple of key, scope, source and locator. Keep evidence next to each value. The schema enforces the [dictionary](ASSEMBLY_COVERAGE.md#property-dictionary) through its property definition. New keys require a type, unit, examples and review. Missing keys mean no claim has been entered. An explicit unknown has null value and unit with an explanatory locator. A false boolean is an actual negative claim.
+- Each directed relationship has an origin, target, kind, conceptual scope and citation. Containment must be acyclic. Data, power and thermal paths can have distinct return paths. Keep mesh placement, scene coordinates, fault state and text outside the catalog.
+- Conflict entries reference a component, property keys, competing sources, review status and decision. A scoped decision preserves both values in their respective contexts. Open issues stay visible. Never silently pick the largest or latest value. Keep prior versions in Git and review changes alongside their sources.
+
+## Evidence policy
+
+| Scope | Brief classification | Interpretation |
 |---|---|---|
-| Catalog | One MTM and schema version | Reject unknown versions. Preserve the previous validated release until a migration passes |
-| Component | Stable unique ID, label and one or more claims | IDs survive label changes. CPU-Z slot IDs describe reported instances. Identical part numbers can belong to separate instances |
-| Claim | Component ID + key + scope + source + locator | Preserve value, unit, classification and provenance together. A count or text uses null units. Unknowns use null values. Absence means no entry yet |
-| Relationship | Origin + target + kind + source + locator | Explicit direction. Contains models membership, data models a logical transfer, power models energy flow and thermal models heat transfer. Each edge is an engineering inference |
-| Reference | Source ID and locator | Resolve S IDs through the [source register](../research/SOURCE_REGISTER.md) to original URLs. Resolve U IDs through the [evidence table](../research/EVIDENCE_TABLE.md) or the source register to redacted observations. Never publish private originals |
+| observed | Photograph verified | Only visible readings from U02–U06 or U09. U06 shows a historical interior. Screenshots establish what software displayed |
+| reported | Unknown / needs investigation | Owner-provided Windows text U07–U08. Preserve the reported value and identify the method. Independent verification remains open |
+| sales | Exact SKU documented | S59 describes the sold configuration, including negative claims |
+| platform | Platform-level specification | S01 or S02 support an option or service assembly |
+| model | Manufacturer verified | S03 or S15 describe processor or disk capabilities and ratings |
+| conceptual | Engineering inference | Logical links and teaching examples. No installation, measurements or wiring implied |
+| unknown | Unknown / needs investigation | Explicit evidence gap. The cited source supplies context only |
 
-In Phase 4 infer readonly TypeScript types from strict Zod schemas corresponding to Catalog, Component, Claim and Relationship. Narrow claim values by scope and property key before arithmetic. Derive component and relationship indexes after validation. Test Zod against the same valid and rejected fixtures as JSON Schema. Do not maintain another hand-written copy of the TypeScript shapes.
+Resolve S IDs via the [source register](../research/SOURCE_REGISTER.md), including its external links. U IDs lead to [redacted observations](../research/EVIDENCE_TABLE.md), [Windows reports](../research/DEVICE_RESULTS.md) or [CPU-Z](../research/CPU_Z_RESULTS.md). Locators such as F05, D08 and J01 identify research rows or source fields. Do not publish raw identifiers. Validate new sources against the scope allowlist before extending it.
 
-## Reading and editing
+## Presentation and conflicts
 
-1. Filter by MTM and component ID. For installed facts display only observed claims. Label screenshot readings with their software source. “Photograph verified” here means visible in the supplied image. It does not certify hidden electronics.
-2. Show sales, platform, model and conceptual claims in separate groups. Keep unknowns visible with a reason. Example: board revision is null because CPU-Z repeats the product name. Never substitute the chipset revision.
-3. For memory show 16 GB observed, 8 GB sales and 32 GB tested maximum. Count the two slot capacities once when validating the aggregate. Do not add the parent again. Keep clocks in MHz and transfers in MT/s.
-4. If two observations disagree, retain both with locators and flag for editorial review. Never silently choose the larger value. Store revised readings as a reviewed catalog revision in Git. Incompatible shape or unit changes require a version bump and migration tests.
-5. Validate unique IDs, reference resolution, non-self edges, acyclic containment and property units after schema validation. Bidirectional data transfers can have separate directed edges. No relationship authorizes placing a mesh or drawing a PCB trace.
-6. Keep lesson text, scenario steps and geometry bindings outside hardware records. Join them by stable ID. A binding needs its own placement evidence. Missing bindings retain the text and diagram view.
+Show observed and reported information with distinct labels. Keep sales, model and platform facts in comparison panels. A catalog entry alone cannot trigger a mesh. For example, the NVMe entry describes an option. The M.2 population field is unknown. Fingerprint, card reader and optical drive are excluded from the sales configuration.
 
-### Before extending the fixture
+Memory shows 16 GB observed, 8 GB at sale and 32 GB tested on the platform. Do not add the memory parent to its two children. U08 reports identical fields for both modules. Repeating those fields for each slot does not assign channel A or B to a physical socket. The Windows Speed and SPD Max Speed readings are preserved separately. Use configured-rate and the observed DRAM clock to explain operation. Keep raw labels out of automated unit conversion.
 
-Define a property dictionary for allowed units and primitive types, and a separate evidence method for owner text such as U08. A Windows text report must never be recast as a screenshot. Add reviewed mappings for battery, cooling, radio, display, keyboard, touchpad, audio, RTC, firmware and platform-only alternatives. The current fixture does not assert any of those as identified parts.
+## Validation and migration
+
+Run `python3 architecture/check_catalog.py` from the repository root with Python 3.10+ and jsonschema 4. The offline design check validates the schema, records, coverage IDs, source IDs, claim identities, graph references, containment and conflict references. It runs positive and negative patches in memory. Source interpretation and placement evidence require editorial review.
+
+Checkpoint 023's [example](catalog.example.json) uses the [archived v1 schema](catalog.v1.schema.json). Version 2 keeps its eight component IDs, revises the power path through DC-in, adds conflict records and separates text reports from image evidence. Reject unknown versions. Do not load both catalogs as one inventory. Migrate by reviewing each prior claim against the dictionary, retaining its provenance and adding explicit conflict decisions.
+
+In Phase 4 infer readonly TypeScript records from strict Zod schemas and test parity using these fixtures. Build lookup indexes only after validation. Serve the validated static data without a backend.

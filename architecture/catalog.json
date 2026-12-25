@@ -1,0 +1,1647 @@
+{
+  "version": 2,
+  "mtm": "82FJ00A0IH",
+  "components": [
+    {
+      "id": "cpu",
+      "label": "Processor",
+      "claims": [
+        {
+          "key": "model",
+          "value": "AMD Ryzen 3 3250U",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU name"
+        },
+        {
+          "key": "cores",
+          "value": 2,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU cores"
+        },
+        {
+          "key": "threads",
+          "value": 4,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU and cache panel"
+        },
+        {
+          "key": "revision",
+          "value": "B1",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU and cache panel"
+        },
+        {
+          "key": "package",
+          "value": "FP5",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU and cache panel"
+        },
+        {
+          "key": "l1-data-total",
+          "value": 64,
+          "unit": "KiB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU and cache panel"
+        },
+        {
+          "key": "l1-instruction-total",
+          "value": 128,
+          "unit": "KiB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU and cache panel"
+        },
+        {
+          "key": "l2-total",
+          "value": 1024,
+          "unit": "KiB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU and cache panel"
+        },
+        {
+          "key": "l3-total",
+          "value": 4096,
+          "unit": "KiB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "CPU and cache panel"
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "label": "Motherboard",
+      "claims": [
+        {
+          "key": "model",
+          "value": "LNVNB161216",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Mainboard model"
+        },
+        {
+          "key": "pcb-revision",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U09",
+          "locator": "Mainboard repeats model"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U09",
+          "locator": "Mainboard"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "label": "System memory",
+      "claims": [
+        {
+          "key": "capacity",
+          "value": 16,
+          "unit": "GB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory size"
+        },
+        {
+          "key": "capacity",
+          "value": 8,
+          "unit": "GB",
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F02"
+        },
+        {
+          "key": "tested-maximum",
+          "value": 32,
+          "unit": "GB",
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "p. 3"
+        },
+        {
+          "key": "channels",
+          "value": 2,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory Channel #"
+        },
+        {
+          "key": "dram-clock",
+          "value": 1197.6,
+          "unit": "MHz",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory DRAM Frequency"
+        },
+        {
+          "key": "memory-type",
+          "value": "DDR4",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory timings"
+        },
+        {
+          "key": "cas",
+          "value": 17,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory timings"
+        },
+        {
+          "key": "trcd",
+          "value": 17,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory timings"
+        },
+        {
+          "key": "trp",
+          "value": 17,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory timings"
+        },
+        {
+          "key": "tras",
+          "value": 39,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory timings"
+        },
+        {
+          "key": "trc",
+          "value": 56,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory timings"
+        },
+        {
+          "key": "command-rate",
+          "value": 1,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Memory timings"
+        },
+        {
+          "key": "slots",
+          "value": 2,
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P03"
+        }
+      ]
+    },
+    {
+      "id": "dimm-1",
+      "label": "CPU-Z slot 1",
+      "claims": [
+        {
+          "key": "capacity",
+          "value": 8,
+          "unit": "GB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #1"
+        },
+        {
+          "key": "part",
+          "value": "Samsung M471A1K43EB1-CWE",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #1"
+        },
+        {
+          "key": "spd-display",
+          "value": 2400,
+          "unit": "MHz",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #1 Max Speed and empty timing table"
+        },
+        {
+          "key": "profile",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U09",
+          "locator": "SPD #1 Max Speed and empty timing table"
+        },
+        {
+          "key": "configured-rate",
+          "value": 2400,
+          "unit": "MT/s",
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "Both records report identical fields on A and B"
+        },
+        {
+          "key": "ranks",
+          "value": 1,
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "Both records report identical fields on A and B"
+        },
+        {
+          "key": "binary-capacity",
+          "value": 8,
+          "unit": "GiB",
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "Both records report identical fields on A and B"
+        },
+        {
+          "key": "windows-speed",
+          "value": 3200,
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "Both Memory modules Speed fields, raw provider value"
+        }
+      ]
+    },
+    {
+      "id": "dimm-2",
+      "label": "CPU-Z slot 2",
+      "claims": [
+        {
+          "key": "capacity",
+          "value": 8,
+          "unit": "GB",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #2"
+        },
+        {
+          "key": "part",
+          "value": "Samsung M471A1K43EB1-CWE",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #2"
+        },
+        {
+          "key": "spd-display",
+          "value": 2400,
+          "unit": "MHz",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "SPD #2 Max Speed and empty timing table"
+        },
+        {
+          "key": "profile",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U09",
+          "locator": "SPD #2 Max Speed and empty timing table"
+        },
+        {
+          "key": "configured-rate",
+          "value": 2400,
+          "unit": "MT/s",
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "Both records report identical fields on A and B"
+        },
+        {
+          "key": "ranks",
+          "value": 1,
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "Both records report identical fields on A and B"
+        },
+        {
+          "key": "binary-capacity",
+          "value": 8,
+          "unit": "GiB",
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "Both records report identical fields on A and B"
+        },
+        {
+          "key": "windows-speed",
+          "value": 3200,
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "Both Memory modules Speed fields, raw provider value"
+        }
+      ]
+    },
+    {
+      "id": "hdd",
+      "label": "Hard drive",
+      "claims": [
+        {
+          "key": "model",
+          "value": "TOSHIBA MQ04ABF100",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U03",
+          "locator": "D05"
+        },
+        {
+          "key": "firmware",
+          "value": "JU0A2E",
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U07",
+          "locator": "Drive and storage status"
+        },
+        {
+          "key": "interface",
+          "value": "SATA",
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U07",
+          "locator": "Drive and storage status"
+        },
+        {
+          "key": "capacity",
+          "value": 1000,
+          "unit": "GB",
+          "scope": "model",
+          "classification": "Manufacturer verified",
+          "source": "S15",
+          "locator": "T01–T03, T07"
+        },
+        {
+          "key": "rotation",
+          "value": 5400,
+          "unit": "rpm",
+          "scope": "model",
+          "classification": "Manufacturer verified",
+          "source": "S15",
+          "locator": "T01–T03, T07"
+        },
+        {
+          "key": "buffer",
+          "value": 128,
+          "unit": "MiB",
+          "scope": "model",
+          "classification": "Manufacturer verified",
+          "source": "S15",
+          "locator": "T01–T03, T07"
+        },
+        {
+          "key": "link-maximum",
+          "value": 6,
+          "unit": "Gbit/s",
+          "scope": "model",
+          "classification": "Manufacturer verified",
+          "source": "S15",
+          "locator": "T01–T03, T07"
+        },
+        {
+          "key": "voltage",
+          "value": 5,
+          "unit": "V",
+          "scope": "model",
+          "classification": "Manufacturer verified",
+          "source": "S15",
+          "locator": "T01–T03, T07"
+        }
+      ]
+    },
+    {
+      "id": "adapter",
+      "label": "Power adapter",
+      "claims": [
+        {
+          "key": "rated-power",
+          "value": 45,
+          "unit": "W",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U04",
+          "locator": "D07"
+        },
+        {
+          "key": "model",
+          "value": "ADLX45NCC3A",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U04",
+          "locator": "D07"
+        },
+        {
+          "key": "voltage",
+          "value": 20,
+          "unit": "V",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U04",
+          "locator": "D07"
+        },
+        {
+          "key": "current",
+          "value": 2.25,
+          "unit": "A",
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U04",
+          "locator": "D07"
+        }
+      ]
+    },
+    {
+      "id": "graphics",
+      "label": "Integrated graphics",
+      "claims": [
+        {
+          "key": "name",
+          "value": "AMD Radeon Graphics",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Graphics name"
+        },
+        {
+          "key": "revision",
+          "value": "C4",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Graphics"
+        },
+        {
+          "key": "memory-type",
+          "value": "DDR4",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Graphics"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "label": "Lenovo E41-55",
+      "claims": [
+        {
+          "key": "model",
+          "value": "82FJ00A0IH",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U05",
+          "locator": "D01"
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "label": "Enclosure",
+      "claims": [
+        {
+          "key": "material",
+          "value": "Iron Grey PC-ABS",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F09"
+        }
+      ]
+    },
+    {
+      "id": "uefi",
+      "label": "UEFI firmware",
+      "claims": [
+        {
+          "key": "firmware",
+          "value": "FECN18WW(V1.03)",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U09",
+          "locator": "Mainboard BIOS"
+        }
+      ]
+    },
+    {
+      "id": "ec",
+      "label": "Embedded controller",
+      "claims": [
+        {
+          "key": "firmware",
+          "value": "1.18",
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U02",
+          "locator": "D06"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U02",
+          "locator": "D06 version only"
+        }
+      ]
+    },
+    {
+      "id": "bios-flash",
+      "label": "Firmware storage",
+      "claims": [
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S68",
+          "locator": "H08 example only"
+        }
+      ]
+    },
+    {
+      "id": "tpm",
+      "label": "Firmware TPM",
+      "claims": [
+        {
+          "key": "configuration",
+          "value": "Firmware TPM 2.0 enabled at sale",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F09"
+        }
+      ]
+    },
+    {
+      "id": "memory-controller",
+      "label": "Memory controller",
+      "claims": [
+        {
+          "key": "channels",
+          "value": 2,
+          "unit": null,
+          "scope": "model",
+          "classification": "Manufacturer verified",
+          "source": "S03",
+          "locator": "A05"
+        }
+      ]
+    },
+    {
+      "id": "memory-circuits",
+      "label": "Memory circuitry",
+      "claims": [
+        {
+          "key": "configuration",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S01",
+          "locator": "P03 routing and termination undocumented"
+        }
+      ]
+    },
+    {
+      "id": "pcie",
+      "label": "PCI Express",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "PCIe 3.0",
+          "unit": null,
+          "scope": "model",
+          "classification": "Manufacturer verified",
+          "source": "S03",
+          "locator": "A05"
+        }
+      ]
+    },
+    {
+      "id": "sata",
+      "label": "Storage controller",
+      "claims": [
+        {
+          "key": "controller-mode",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U07",
+          "locator": "SATA bus reported without mode"
+        }
+      ]
+    },
+    {
+      "id": "drive-bay",
+      "label": "Hard drive bay",
+      "claims": [
+        {
+          "key": "visible",
+          "value": true,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U06",
+          "locator": "D08"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "label": "M.2 expansion",
+      "claims": [
+        {
+          "key": "form-factor",
+          "value": "2242",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P04"
+        },
+        {
+          "key": "populated",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S01",
+          "locator": "P04 connector population unverified"
+        }
+      ]
+    },
+    {
+      "id": "nvme",
+      "label": "Optional SSD",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "NVMe over PCIe 3.0 x4",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P04–P06"
+        },
+        {
+          "key": "capacity",
+          "value": 512,
+          "unit": "GB",
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P06 largest listed offering"
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "label": "Main battery",
+      "claims": [
+        {
+          "key": "visible",
+          "value": true,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U06",
+          "locator": "D08 historical interior"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U06",
+          "locator": "D08 exact service part not established"
+        },
+        {
+          "key": "nominal-energy",
+          "value": 45,
+          "unit": "Wh",
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F08"
+        },
+        {
+          "key": "model",
+          "value": "SMP LNV-5B10",
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "D12 powercfg battery report"
+        },
+        {
+          "key": "chemistry",
+          "value": "Li-I",
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "D12 powercfg battery report"
+        },
+        {
+          "key": "design-energy",
+          "value": 45.28,
+          "unit": "Wh",
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "D12 powercfg battery report"
+        },
+        {
+          "key": "full-energy",
+          "value": 39.63,
+          "unit": "Wh",
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "D12 powercfg battery report"
+        },
+        {
+          "key": "cycles",
+          "value": 1096,
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U08",
+          "locator": "D12 powercfg battery report"
+        }
+      ]
+    },
+    {
+      "id": "fan",
+      "label": "Cooling fan",
+      "claims": [
+        {
+          "key": "visible",
+          "value": true,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U06",
+          "locator": "D08 historical interior"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U06",
+          "locator": "D08 exact service part not established"
+        }
+      ]
+    },
+    {
+      "id": "heatsink",
+      "label": "Heatsink",
+      "claims": [
+        {
+          "key": "visible",
+          "value": true,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U06",
+          "locator": "D08 historical interior"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U06",
+          "locator": "D08 exact service part not established"
+        }
+      ]
+    },
+    {
+      "id": "heatpipe",
+      "label": "Heatpipe",
+      "claims": [
+        {
+          "key": "visible",
+          "value": true,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U06",
+          "locator": "D08 historical interior"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U06",
+          "locator": "D08 exact service part not established"
+        }
+      ]
+    },
+    {
+      "id": "rtc",
+      "label": "RTC backup cell",
+      "claims": [
+        {
+          "key": "visible",
+          "value": true,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U06",
+          "locator": "D08 historical interior"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U06",
+          "locator": "D08 exact service part not established"
+        }
+      ]
+    },
+    {
+      "id": "antenna",
+      "label": "WLAN antenna leads",
+      "claims": [
+        {
+          "key": "visible",
+          "value": true,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U06",
+          "locator": "D08 historical interior"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U06",
+          "locator": "D08 exact service part not established"
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "label": "Wireless card",
+      "claims": [
+        {
+          "key": "visible",
+          "value": true,
+          "unit": null,
+          "scope": "observed",
+          "classification": "Photograph verified",
+          "source": "U06",
+          "locator": "D08 historical interior"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "U06",
+          "locator": "D08 exact service part not established"
+        },
+        {
+          "key": "model",
+          "value": "Realtek 8822CE",
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U07",
+          "locator": "D12 adapter name"
+        },
+        {
+          "key": "interface",
+          "value": "PCIe",
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U07",
+          "locator": "D12 adapter name"
+        }
+      ]
+    },
+    {
+      "id": "thermal-interface",
+      "label": "Thermal interface",
+      "claims": [
+        {
+          "key": "material",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S02",
+          "locator": "J01 actual compound unknown"
+        }
+      ]
+    },
+    {
+      "id": "charging",
+      "label": "Charging circuit",
+      "claims": [
+        {
+          "key": "rapid-charge-adapter",
+          "value": 65,
+          "unit": "W",
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P08"
+        },
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S43",
+          "locator": "N23 example only"
+        }
+      ]
+    },
+    {
+      "id": "pmic",
+      "label": "Power-management IC",
+      "claims": [
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S11",
+          "locator": "N24 reference circuit only"
+        }
+      ]
+    },
+    {
+      "id": "regulator",
+      "label": "Voltage regulator",
+      "claims": [
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S11",
+          "locator": "N24 reference circuit only"
+        }
+      ]
+    },
+    {
+      "id": "mosfet",
+      "label": "Switching MOSFET",
+      "claims": [
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S11",
+          "locator": "N24 reference circuit only"
+        }
+      ]
+    },
+    {
+      "id": "capacitor",
+      "label": "Filter capacitor",
+      "claims": [
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S11",
+          "locator": "N24 reference circuit only"
+        }
+      ]
+    },
+    {
+      "id": "inductor",
+      "label": "Power inductor",
+      "claims": [
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S11",
+          "locator": "N24 reference circuit only"
+        }
+      ]
+    },
+    {
+      "id": "pack-protection",
+      "label": "Battery protection",
+      "claims": [
+        {
+          "key": "part",
+          "value": null,
+          "unit": null,
+          "scope": "unknown",
+          "classification": "Unknown / needs investigation",
+          "source": "S45",
+          "locator": "N26 example only"
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "label": "Internal display",
+      "claims": [
+        {
+          "key": "id-code",
+          "value": "CMN14D6",
+          "unit": null,
+          "scope": "reported",
+          "classification": "Unknown / needs investigation",
+          "source": "U07",
+          "locator": "D13 active display"
+        },
+        {
+          "key": "width",
+          "value": 1366,
+          "unit": "px",
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F05"
+        },
+        {
+          "key": "height",
+          "value": 768,
+          "unit": "px",
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F05"
+        },
+        {
+          "key": "diagonal",
+          "value": 14,
+          "unit": "in",
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F05"
+        },
+        {
+          "key": "panel",
+          "value": "TN",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F05"
+        }
+      ]
+    },
+    {
+      "id": "bluetooth",
+      "label": "Bluetooth",
+      "claims": [
+        {
+          "key": "technology",
+          "value": "Bluetooth 5.1",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F06"
+        }
+      ]
+    },
+    {
+      "id": "ethernet",
+      "label": "Ethernet",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "100/1000M",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F06"
+        }
+      ]
+    },
+    {
+      "id": "speakers",
+      "label": "Speakers",
+      "claims": [
+        {
+          "key": "configuration",
+          "value": "Stereo",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F07"
+        }
+      ]
+    },
+    {
+      "id": "microphone",
+      "label": "Microphone",
+      "claims": [
+        {
+          "key": "configuration",
+          "value": "Mono",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F07"
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "label": "Webcam",
+      "claims": [
+        {
+          "key": "configuration",
+          "value": "720p",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F07"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "label": "Keyboard",
+      "claims": [
+        {
+          "key": "language",
+          "value": "English (India)",
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F07"
+        },
+        {
+          "key": "backlit",
+          "value": false,
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F07"
+        }
+      ]
+    },
+    {
+      "id": "fingerprint",
+      "label": "Fingerprint reader",
+      "claims": [
+        {
+          "key": "included",
+          "value": false,
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F09"
+        }
+      ]
+    },
+    {
+      "id": "optical",
+      "label": "Optical drive",
+      "claims": [
+        {
+          "key": "included",
+          "value": false,
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F09"
+        }
+      ]
+    },
+    {
+      "id": "card-reader",
+      "label": "Card reader",
+      "claims": [
+        {
+          "key": "included",
+          "value": false,
+          "unit": null,
+          "scope": "sales",
+          "classification": "Exact SKU documented",
+          "source": "S59",
+          "locator": "F09"
+        }
+      ]
+    },
+    {
+      "id": "touchpad",
+      "label": "Touchpad",
+      "claims": [
+        {
+          "key": "configuration",
+          "value": "Two-button multi-touch",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "J08"
+        }
+      ]
+    },
+    {
+      "id": "codec",
+      "label": "Audio codec",
+      "claims": [
+        {
+          "key": "model",
+          "value": "Realtek ALC3287",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P07"
+        }
+      ]
+    },
+    {
+      "id": "internal-cables",
+      "label": "Internal connector and cable groups",
+      "claims": [
+        {
+          "key": "configuration",
+          "value": "Fan, WLAN, speaker, keyboard, LCD, touchpad and DC-in",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S02",
+          "locator": "H07"
+        }
+      ]
+    },
+    {
+      "id": "dc-in",
+      "label": "Power input",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "Dedicated DC-in",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P12"
+        }
+      ]
+    },
+    {
+      "id": "usb-a",
+      "label": "USB Type-A ports",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "USB 2.0 and 3.2 Gen 1",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P12"
+        }
+      ]
+    },
+    {
+      "id": "usb-c",
+      "label": "USB Type-C port",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "USB 3.2 Gen 1 data only",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P12"
+        }
+      ]
+    },
+    {
+      "id": "hdmi",
+      "label": "Display output",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "HDMI 1.4b",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P12"
+        }
+      ]
+    },
+    {
+      "id": "audio-jack",
+      "label": "Audio jack",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "Headphone / microphone",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P12"
+        }
+      ]
+    },
+    {
+      "id": "rj45",
+      "label": "Network port",
+      "claims": [
+        {
+          "key": "interface",
+          "value": "RJ-45",
+          "unit": null,
+          "scope": "platform",
+          "classification": "Platform-level specification",
+          "source": "S01",
+          "locator": "P12"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "origin": "memory",
+      "target": "dimm-1",
+      "kind": "contains",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "U09",
+      "locator": "SPD #1"
+    },
+    {
+      "origin": "memory",
+      "target": "dimm-2",
+      "kind": "contains",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "U09",
+      "locator": "SPD #2"
+    },
+    {
+      "origin": "cpu",
+      "target": "memory",
+      "kind": "data",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S03",
+      "locator": "A05 memory channels"
+    },
+    {
+      "origin": "cpu",
+      "target": "thermal-interface",
+      "kind": "thermal",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S02",
+      "locator": "J01"
+    },
+    {
+      "origin": "thermal-interface",
+      "target": "heatsink",
+      "kind": "thermal",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S02",
+      "locator": "J01"
+    },
+    {
+      "origin": "heatsink",
+      "target": "heatpipe",
+      "kind": "thermal",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S02",
+      "locator": "J02"
+    },
+    {
+      "origin": "adapter",
+      "target": "dc-in",
+      "kind": "power",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "U04",
+      "locator": "D07"
+    },
+    {
+      "origin": "dc-in",
+      "target": "charging",
+      "kind": "power",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S43",
+      "locator": "N23"
+    },
+    {
+      "origin": "charging",
+      "target": "battery",
+      "kind": "power",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S43",
+      "locator": "N25"
+    },
+    {
+      "origin": "battery",
+      "target": "board",
+      "kind": "power",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S43",
+      "locator": "N23"
+    },
+    {
+      "origin": "sata",
+      "target": "hdd",
+      "kind": "data",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S01",
+      "locator": "P04"
+    },
+    {
+      "origin": "graphics",
+      "target": "memory",
+      "kind": "data",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S03",
+      "locator": "A06"
+    },
+    {
+      "origin": "memory-controller",
+      "target": "memory",
+      "kind": "data",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S03",
+      "locator": "A05"
+    },
+    {
+      "origin": "board",
+      "target": "internal-cables",
+      "kind": "contains",
+      "scope": "conceptual",
+      "classification": "Engineering inference",
+      "source": "S02",
+      "locator": "H07"
+    }
+  ],
+  "conflicts": [
+    {
+      "component": "memory",
+      "keys": [
+        "capacity"
+      ],
+      "sources": [
+        "S59",
+        "U09"
+      ],
+      "status": "scoped",
+      "decision": "Show 8 GB at sale and 16 GB observed. Upgrade history unknown."
+    },
+    {
+      "component": "dimm-1",
+      "keys": [
+        "spd-display",
+        "windows-speed"
+      ],
+      "sources": [
+        "U08",
+        "U09"
+      ],
+      "status": "open",
+      "decision": "Compare windows-speed 3200 with SPD Max Speed display 2400 MHz. Use configured-rate for operation. Programmed maximum unresolved."
+    },
+    {
+      "component": "dimm-2",
+      "keys": [
+        "spd-display",
+        "windows-speed"
+      ],
+      "sources": [
+        "U08",
+        "U09"
+      ],
+      "status": "open",
+      "decision": "Compare windows-speed 3200 with SPD Max Speed display 2400 MHz. Use configured-rate for operation. Programmed maximum unresolved."
+    }
+  ]
+}
