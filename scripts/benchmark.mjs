@@ -4,6 +4,8 @@ import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 
 const seconds = process.argv.includes('--sustained') ? 60 : 10;
+const photoPath = process.argv.find(arg => arg.startsWith('--photo='))?.slice('--photo='.length)
+  || (process.argv.includes('--photo') ? 'assets/blender/textures/mainboard.jpg' : undefined);
 const server = await preview({ preview: { host: '127.0.0.1', port: 4193, strictPort: true } });
 let browser;
 try {
@@ -13,6 +15,11 @@ try {
     args: process.argv.includes('--software') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
   });
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) errors.push(message.text());
+  });
   await page.addInitScript(() => {
     window.clears = [];
     const proto = WebGL2RenderingContext.prototype;
@@ -31,6 +38,12 @@ try {
   await page.getByRole('status').waitFor({ state: 'hidden' });
   const canvas = page.locator('canvas');
   await canvas.waitFor();
+  if (photoPath) {
+    await page.getByText('Compare an interior photograph').click();
+    await page.getByLabel('Interior photograph').setInputFiles(photoPath);
+    await page.getByText('Align E41-55 service photo').click();
+    await canvas.scrollIntoViewIfNeeded();
+  }
   const result = await canvas.evaluate(async (surface, duration) => {
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     const gl = surface.getContext('webgl2');
@@ -64,8 +77,11 @@ try {
       medianFps: 1000 / deltas[Math.floor(deltas.length/2)],
       fullWidth, movingWidth, restoredWidth: surface.width };
   }, seconds * 1000);
-  console.log({ chromium: browser.version(), ...result });
-  if (result.idle || result.postOrbitIdle || result.tenSecondFps.includes(0) || result.fullWidth !== result.restoredWidth) process.exitCode = 1;
+  if (errors.length) throw Error(errors.join('\n'));
+  if (await page.getByRole('alert').count()) throw Error('Viewer or photo load failed');
+  const sustained30 = seconds === 60 && result.tenSecondFps.every(rate => rate >= 30);
+  console.log({ sustained30, photo: Boolean(photoPath), chromium: browser.version(), ...result });
+  if ((process.argv.includes('--require-30') && !sustained30) || result.idle || result.postOrbitIdle || result.tenSecondFps.includes(0) || result.fullWidth !== result.restoredWidth) process.exitCode = 1;
 } finally {
   await browser?.close();
   await server.close();

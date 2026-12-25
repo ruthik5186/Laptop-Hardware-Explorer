@@ -190,20 +190,20 @@ for x in (-139, -85):
         box(cpu, (x, y, 4.6), (5, 2.6, 1.2), rim)
         box(cpu, (x, y, 4.8), (3, 2.7, 1.4), key)
 ram = "study_memory"
-module = photo("DDR4 reference", "micron.jpg")
+module = photo("Samsung reconstruction", "sodimm.jpg")
 for y in (28, 79):
-    board = box(ram, (0, y, 2), (96, 41.4, 1.8), pcb, .25)
-    project_top(board, module, (46, 46, 754, 351), (800, 397))
-    for left in (117, 236, 484, 602):
-        chip = box(ram, ((left + 52 - 400) * .1355, y - .8, 3.8), (14, 15.5, 2), dark, .22)
-        project_top(chip, module, (left, 148, left + 104, 262), (800, 397))
-    for x in range(-45, 46, 2):
-        box(ram, (x, y - 19, 1), (1.4, 3, .2), gold)
+    substrate = box(ram, (0, y, 2), (96, 41.4, 1.8), pcb, .25)
+    for x in (-37, -19, 19, 37):
+        box(ram, (x, y+2, 3.8), (14, 15.5, 2), dark, .22)
+    # One continuous label over the packages. Only the printed strip is raised.
+    label = box(ram, (0, y, 5), (86, 16, .22), key)
+    project_top(label, module, (44, 108, 796, 249), (840, 360))
+    project_top(substrate, module)
 
 drive = "study_hdd"
 box(drive, (114, 53, 3), (81, 111, 6), rim, 2)
 controller = box(drive, (114, 64, -.7), (75, 77, 1.4), pcb, .45)
-project_top(controller, photo("Controller solder side", "controller.jpg"), underside=True)
+project_top(controller, photo("Illustrative controller", "disk-pcb.jpg"), underside=True)
 for x in (81, 147):
     for y in (31, 97):
         disc(drive, x, y, -1.55, 2, .5, silver)
@@ -259,15 +259,16 @@ for x in (78, 150):
 
 fan = "study_fan"
 disc(fan, -112, -60, 4, 45, 8, key)
-impeller = photo("Impeller", "blower.jpg")
-project_top(disc(fan, -112, -60, 9, 41, 2, dark), impeller)
+disc(fan, -112, -60, 9, 41, 2, dark)
 # Raised vanes follow the photographed intake. Preserve the hub at its own height.
 for i in range(36):
     a = i * math.tau / 36
     blade = box(fan, (-112 + 32 * math.cos(a), -60 + 32 * math.sin(a), 12),
                 (15, .72, 4), key)
     blade.rotation_euler.z = a + .42
-project_top(disc(fan, -112, -60, 14, 23, 10, shell), impeller, (.22, .22, .78, .78))
+disc(fan, -112, -60, 14, 23, 10, shell)
+disc(fan, -112, -60, 19, 19, .5, key)
+disc(fan, -112, -60, 19.5, 3, .6, dark)
 for x, y in [(-149, -96), (-76, -95), (-149, -25)]:
     disc(fan, x, y, 4, 8, 7, key)
     disc(fan, x, y, 8, 3, 1, rim)
@@ -325,6 +326,16 @@ shroud.materials.append(dark)
 intake = bpy.data.objects.new("Fan shroud", shroud)
 bpy.context.collection.objects.link(intake)
 parts[fan].append(intake)
+# Raised duct stops, fasteners and pale identification strip beside the intake.
+for x, y in [(26, 74), (26, 31), (106, 31), (106, 82)]:
+    disc(fan, x, y, 11.8, 2.3, .8, rim)
+    for angle in (0, math.pi/2):
+        box(fan, (x, y, 12.25), (3, .48, .12), dark).rotation_euler.z = angle
+box(fan, (96, 57, 11.9), (24, 10, .25), silver, .1)
+for y in (47, 65):
+    box(fan, (96, y, 12), (21, 3, 1.3), key, .5)
+for x, y in [(78,33), (86,41), (87,76)]:
+    disc(fan, x, y, 12, 3, .9, key)
 
 pipe = "study_heatpipe"
 box(pipe, (103, 0, 9.6), (54, 30, 1.5), copper, 2)
@@ -372,12 +383,20 @@ for x in (-151, -52, 6, 151):
         disc(board, x, y, 5, 3, 9, rim)
         disc(board, x, y, 9.6, 1.5, .3, dark)
 # Use photographed regions as surface references, without copying a donor layout.
-logic = photo("Logic area", "pcb.jpg")
-power = photo("Power area", "regulator.jpg")
-for surface, x, y, w, h in [
-        (logic, 83, 33, 146, 124), (power, 83, -67, 146, 76),
-        (logic, -22, -67, 65, 76)]:
-    project_top(box(board, (x, y, 2), (w, h, 2), mask, .35), surface)
+# Share one blue solder mask across the stepped outline, without repeating the artwork.
+logic = photo("Blue laminate", "mainboard.jpg")
+for x, y, w, h in [(83, 33, 146, 124), (83, -67, 146, 76), (-22, -67, 65, 76)]:
+    rect = (55+x-w/2, 95-y-h/2, 55+x+w/2, 95-y+h/2)
+    project_top(box(board, (x, y, 2), (w, h, 2), mask, .35), logic, rect, (211, 200))
+# Ribbon tails and socket latches at the edge next to the pack.
+for x, y, width in [(18, -23, 14), (28, -15, 17)]:
+    box(board, (x, y, 5), (width, 29, .55), dark)
+    for j in range(width):
+        box(board, (x-width/2+j+.5, y, 5.32), (.32, 28, .1), rim)
+    box(board, (x, y-14, 5.8), (width+2, 2, 1.35), silver)
+for x, y in [(47, -94), (-46, -87), (67, 9), (139, 85)]:
+    disc(board, x, y, 3.15, 3.2, .26, gold)
+    disc(board, x, y, 3.32, 1.8, .14, dark)
 for y in (-80, -43):
     box(board, (94, y, 4.5), (76, 5, 3), dark, .45)
     for x in (57, 131):

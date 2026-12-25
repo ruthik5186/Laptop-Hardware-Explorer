@@ -11,12 +11,12 @@ export type Part = typeof parts[number]['id'];
 
 export const studies = [
   { id: 'cpu', label: 'Processor', detail: 'The Ryzen 3 3250U has two cores and four threads. The CPU sits under the copper plate. Isolate it to see the die, then turn it over to inspect the solder balls (D16).' },
-  { id: 'memory', label: 'Memory', detail: 'Your two 8 GiB Samsung modules run in dual-channel mode (D10). The loose module in the service photo records an earlier moment. The model shows the installed pair using Micron example surfaces.' },
-  { id: 'hdd', label: 'Hard drive', detail: 'The installed 1 TB Toshiba MQ04ABF100 spins at 5,400 rpm. Its 100 × 69.85 × 7 mm enclosure carries an illustrative label. Use the virtual cutaway to inspect the platter and arm. Keep physical drives sealed. The example controller photo comes from a ThinkPad X230 (D05, T03).' },
-  { id: 'fan', label: 'Fan', detail: 'The fan drives air through the cooling fins. The impeller photo comes from a ThinkPad E335. Restricted airflow can reduce cooling even while the blades turn (J03, K05).' },
+  { id: 'memory', label: 'Memory', detail: 'Your two 8 GiB Samsung modules run in dual-channel mode (D10). The loose module in the service photo records an earlier moment. The model shows the installed pair with reconstructed Samsung labels.' },
+  { id: 'hdd', label: 'Hard drive', detail: 'The installed 1 TB Toshiba MQ04ABF100 spins at 5,400 rpm. Its 100 × 69.85 × 7 mm enclosure carries an illustrative label. Use the virtual cutaway to inspect the platter and arm. Keep physical drives sealed. The controller layout is illustrative (D05, T03).' },
+  { id: 'fan', label: 'Fan', detail: 'The fan drives air through the cooling fins. The shroud follows the service photo. Blade count is estimated. Restricted airflow can reduce cooling even while the blades turn (J03, K05).' },
   { id: 'heatsink', label: 'Heatsink', detail: 'Fins increase the area available to transfer heat into moving air. The contact layer helps heat reach the cooler (J01–J02).' },
   { id: 'heatpipe', label: 'Heatpipe', detail: 'In a typical heatpipe, fluid evaporates near the hot end and condenses near the cooler end, transporting heat (J02).' },
-  { id: 'board', label: 'System board', detail: 'Isolate the board to inspect the power stages and ribbon connector. Surface details use ThinkPad X230 photos. Circuit placement is illustrative (D06, S02).' },
+  { id: 'board', label: 'System board', detail: 'Isolate the board to inspect the power stages and ribbon connector. The blue solder mask follows the service photo. Circuit placement is illustrative (D06, S02).' },
   { id: 'battery', label: 'Main battery', detail: 'The SMP LNV-5B10 report recorded 45.28 Wh design capacity and 39.63 Wh at full charge (87.52% retention, U08). The label is reconstructed. Look for the connector near the drive-side corner (S02 p. 41).' },
   { id: 'wifi', label: 'Wi-Fi card', detail: 'The two antenna leads carry radio signals. The laptop reports a Realtek 8822CE. Cable paths are illustrative (J04).' },
   { id: 'rtc', label: 'RTC battery', detail: 'This small backup cell supports the real-time clock while main power is absent. Its exact type is unknown (J09).' },

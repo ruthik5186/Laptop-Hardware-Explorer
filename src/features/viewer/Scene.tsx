@@ -100,35 +100,44 @@ function Reference({ scene, file, alignment, opacity, onError }: { alignment: Al
 
   useLayoutEffect(() => {
     if (!map) return;
-    const materials = new Set<MeshStandardMaterial>();
+    // Register both shading paths, even when the file finishes decoding mid-orbit.
+    type Surface = MeshStandardMaterial | MeshBasicMaterial;
+    const materials = new Map<Surface, Surface['onBeforeCompile']>();
     scene.traverse(child => {
-      if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
-        // The top-down photo can describe the cover, never the platter beneath it.
-        if (child.parent?.name === 'study_hdd' && !child.material.name.startsWith('Cover') && child.material.name !== 'Bay sheet') return;
-        materials.add(child.material);
-      }
+      if (!(child instanceof Mesh)) return;
+      const finish: MeshStandardMaterial = child.userData.finish ?? child.material;
+      const group = child.parent?.name;
+      // The service image shows an exposed socket, a loose DIMM and a covered CPU.
+      if (group === 'study_cpu' || group === 'study_memory') return;
+      if (group === 'study_hdd' && !finish.name.startsWith('Cover') && finish.name !== 'Bay sheet') return;
+      const preview: MeshBasicMaterial = child.userData.preview ??= previewMaterial(finish);
+      for (const surface of [finish, preview]) materials.set(surface, surface.onBeforeCompile);
     });
-    for (const material of materials) {
-      material.onBeforeCompile = shader => {
+    for (const [material, original] of materials) {
+      material.onBeforeCompile = (shader, renderer) => {
+        original.call(material, shader, renderer);
         shader.uniforms.referencePhoto = { value: map };
         shader.uniforms.warp = warp.current;
         shader.uniforms.framing = framing.current;
         shader.uniforms.photoStrength = strength.current;
-        shader.vertexShader = 'varying vec3 photoCoord;\n' + shader.vertexShader.replace(
-          '#include <begin_vertex>', `#include <begin_vertex>
-          photoCoord = vec3(position.x / 0.330 + 0.5, 0.5 - position.z / 0.230, normal.y);`);
-        shader.fragmentShader = `varying vec3 photoCoord;
-          uniform sampler2D referencePhoto;
+        // Interpolate homogeneous coordinates. Dividing before interpolation
+        // would warp large triangles across the board and battery.
+        shader.vertexShader = `varying vec4 photoCoord;
           uniform mat3 warp;
           uniform vec3 framing;
+        ` + shader.vertexShader.replace(
+          '#include <begin_vertex>', `#include <begin_vertex>
+          vec2 plan = (vec2(position.x / 0.330, -position.z / 0.230) - framing.xy) / framing.z + 0.5;
+          vec3 mapped = warp * vec3(plan.x, 1.0 - plan.y, 1.0);
+          photoCoord = vec4(mapped.x, mapped.z - mapped.y, mapped.z, normal.y);`);
+        shader.fragmentShader = `varying vec4 photoCoord;
+          uniform sampler2D referencePhoto;
           uniform float photoStrength;
         ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
-          vec2 uvPhoto = (photoCoord.xy - 0.5 - framing.xy) / framing.z + 0.5;
-          vec3 mapped = warp * vec3(uvPhoto.x, 1.0 - uvPhoto.y, 1.0);
-          uvPhoto = vec2(mapped.x, mapped.z - mapped.y) / max(mapped.z, 0.00001);
+          vec2 uvPhoto = photoCoord.xy / max(photoCoord.z, 0.00001);
           vec4 sampleColor = texture2D(referencePhoto, uvPhoto);
           if (any(greaterThan(abs(uvPhoto - 0.5), vec2(0.5)))) sampleColor.a = 0.0;
-          float blend = smoothstep(0.25, 0.9, photoCoord.z) * sampleColor.a * photoStrength;
+          float blend = smoothstep(0.25, 0.9, photoCoord.w) * sampleColor.a * photoStrength;
           outgoingLight = mix(outgoingLight, sampleColor.rgb, blend);
           #include <opaque_fragment>`);
       };
@@ -136,8 +145,8 @@ function Reference({ scene, file, alignment, opacity, onError }: { alignment: Al
     }
     invalidate();
     return () => {
-      for (const material of materials) {
-        material.onBeforeCompile = MeshStandardMaterial.prototype.onBeforeCompile;
+      for (const [material, original] of materials) {
+        material.onBeforeCompile = original;
         material.needsUpdate = true;
       }
       invalidate();
@@ -205,7 +214,7 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         finish.opacity = reveal ? .48 : 1;
         finish.depthWrite = !reveal;
         finish.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
-        if (moving && !photo) {
+        if (moving) {
           const preview: MeshBasicMaterial = child.userData.preview ??= previewMaterial(finish);
           preview.color.copy(finish.color).add(finish.emissive);
           preview.transparent = reveal;
@@ -336,10 +345,6 @@ export default function Scene(props: Props) {
       scene.traverse(child => {
         if (!(child instanceof Mesh)) return;
         child.material = child.material.clone();
-        // Tint the donor PCB detail towards the blue solder mask in the service photo.
-        if (['Logic area', 'Power area'].includes(child.material.name)) {
-          child.material.color.setRGB(.38, .52, 3.8);
-        }
       });
       setModel({ scene, view: props.view });
     }
@@ -356,7 +361,7 @@ export default function Scene(props: Props) {
   const ready = model?.view === props.view;
   return <>
     {!ready && <p role="status" className="absolute p-5">Loading laptop…</p>}
-    <Canvas performance={{ debounce: 650, min: .45 }} frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
+    <Canvas gl={{ antialias: false }} performance={{ debounce: 650, min: props.photo ? .36 : .45 }} frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener('webglcontextlost', () => {
           if (gl.domElement.isConnected) fail.current();

@@ -232,6 +232,7 @@ test('photo corners follow the isolated battery and drive cover', async ({ page 
   await page.getByLabel('Interior photograph').setInputFiles('assets/blender/textures/battery.jpg');
   const marker = page.getByRole('button', { name: 'Mark photo corner' });
   await click('Align E41-55 service photo');
+  await expect(page.getByRole('slider', { name: /Photo strength/ })).toHaveValue('100');
   await expect(page.getByText('Four corners aligned')).toBeVisible();
   await click('Center photo');
   await marker.scrollIntoViewIfNeeded();
@@ -255,6 +256,14 @@ test('photo corners follow the isolated battery and drive cover', async ({ page 
   await expect(strength).toBeVisible();
   await click('Show drive cutaway');
   await expect(strength).toHaveCount(0);
+  await click('Fan');
+  await expect(strength).toBeVisible();
+  await page.locator('canvas').press('ArrowRight');
+  await click('Wi-Fi card');
+  await expect(strength).toBeVisible();
+  await click('Memory');
+  await expect(strength).toHaveCount(0);
+  await click('Hard drive');
   await click('Show drive cover');
   await expect(strength).toBeVisible();
   await click('Reset view');

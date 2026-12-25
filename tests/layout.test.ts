@@ -46,3 +46,15 @@ it('keeps the sealed drive at the Toshiba MQ04ABF100 published dimensions', () =
     expect(span * 1000).toBeCloseTo(expected, 2);
   }
 });
+
+it('ships only the reconstructed internal textures within the triangle budget', () => {
+  const data = readFileSync('public/models/studies.glb');
+  const glb = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
+  expect(glb.images.map((image: { name: string }) => image.name).sort())
+    .toEqual(['battery', 'disk-pcb', 'drive', 'mainboard', 'sodimm']);
+  let triangles = 0;
+  for (const mesh of glb.meshes) {
+    for (const primitive of mesh.primitives) triangles += glb.accessors[primitive.indices].count / 3;
+  }
+  expect(triangles).toBeLessThanOrEqual(100000);
+});

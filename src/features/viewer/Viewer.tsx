@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { closeups, centered, type Angle, layout, assets, parts, studies, type Selection, type View } from './parts';
 
 import { PhotoCorners } from './PhotoCorners';
-import type { Point } from './projection';
+import { serviceCorners, type Point } from './projection';
 
 const Scene = lazy(() => import('./Scene'));
 
@@ -30,7 +30,7 @@ export function Viewer() {
   const [isolate, setIsolate] = useState(false);
   const [spread, setSpread] = useState(0);
   const [reset, setReset] = useState(0);
-  const photoVisible = internal && (!isolate || selected === 'battery' || (selected === 'hdd' && !cutaway));
+  const photoVisible = internal && (!isolate || ((selected !== 'hdd' || !cutaway) && ['battery', 'hdd', 'fan', 'heatsink', 'heatpipe', 'wifi', 'rtc'].includes(selected)));
   const current = assets[view].nodes.find(part => part.id === selected)!;
 
   function switchView(next: View) {
@@ -142,7 +142,7 @@ export function Viewer() {
             </div>}
             {internal && !isolate && <details>
               <summary>Compare an interior photograph</summary>
-              <p>Choose the original portrait service photo or an overhead photo with ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab. You can also inspect the aligned photo on the isolated battery and closed drive.</p>
+              <p>Choose the original portrait service photo or an overhead photo with ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab. The portrait preset sets photo strength to 100%. Inspect the fan, cooling fins, heatpipe, Wi-Fi card, RTC cell, battery and covered drive individually. Isolated board, memory, processor and drive internals keep their reconstructed surfaces.</p>
               <input className="max-w-full" type="file" accept="image/jpeg,image/png" aria-label="Interior photograph"
                 onChange={event => {
                   const file = event.target.files?.[0];
@@ -162,6 +162,7 @@ export function Viewer() {
               {photo && <>
                 <PhotoCorners file={photo} points={corners} change={(next, transform) => {
                   setCorners(next);
+                  if (next === serviceCorners) setOpacity(100);
                   setAlignment({ ...centered, transform });
                 }} />
                 <label className="grid">Photo strength · {opacity}%
@@ -197,8 +198,7 @@ export function Viewer() {
             <summary>Photo sources and licenses</summary>
             <p>Exterior references from Lenovo’s E41-55 gallery · <a href="https://psref.lenovo.com/syspool/Sys/Image/Lenovo/Lenovo_E41_55/Lenovo_E41_55_CT1_01.png">Front</a> · <a href="https://psref.lenovo.com/syspool/Sys/Image/Lenovo/Lenovo_E41_55/Lenovo_E41_55_CT1_02.png">Rear</a></p>
             <p>Key legends from <a href="https://commons.wikimedia.org/wiki/File:LenovoKeyboard.jpg">Raysonho’s Lenovo keyboard</a> (CC0).</p>
-            <p>DDR4 surface adapted from <a href="https://commons.wikimedia.org/wiki/File:DDR_4_RAM_SO-DIMM_16GB_by_Micron-top_back_PNr%C2%B00841.jpg">D-Kuru’s Micron photo</a>. The adapted texture and study model use <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
-            <p>Board, controller and fan crops by Raimond Spekking via Wikimedia Commons · <a href="https://commons.wikimedia.org/wiki/File:ThinkPad_X230_-_mainboard_LDB-2-0972.jpg">X230 back</a> · <a href="https://commons.wikimedia.org/wiki/File:ThinkPad_X230_-_mainboard_LDB-2-0974.jpg">X230 front</a> · <a href="https://commons.wikimedia.org/wiki/File:ThinkPad_E335_-_motherboard-3497.jpg">E335</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+            <p>Internal surfaces use original artwork and the owner’s E41-55 photo as a layout reference. Board routing and labels are illustrative. The study model retains its <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> license.</p>
             <p>Lighting from <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08 by Sergej Majboroda</a> (CC0).</p>
           </details>}
         </aside>
