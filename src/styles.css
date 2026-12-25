@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  background: #131619;
+  color: #edf3f4;
+  font-family: system-ui, sans-serif;
+}
+
+a { color: #8ae4eb; text-decoration: underline; }
+h1 { margin-bottom: .75rem; font-size: 2rem; font-weight: 650; }
+li, details { margin-top: .5rem; }
+:focus-visible { outline: 3px solid #ffd28d; outline-offset: 3px; }
+.skip { position: absolute; transform: translateY(-120%); background: #131619; padding: .5rem; }
+.skip:focus { transform: none; }
