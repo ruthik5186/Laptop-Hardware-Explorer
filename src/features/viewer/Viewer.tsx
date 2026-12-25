@@ -2,6 +2,9 @@ import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { closeups, centered, type Angle, layout, assets, parts, studies, type Selection, type View } from './parts';
 
+import { PhotoCorners } from './PhotoCorners';
+import type { Point } from './projection';
+
 const Scene = lazy(() => import('./Scene'));
 
 class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }> {
@@ -15,6 +18,8 @@ export function Viewer() {
   const [view, setView] = useState<View>('overview');
   const [angle, setAngle] = useState<Angle>('orbit');
   const [alignment, setAlignment] = useState(centered);
+  const [corners, setCorners] = useState<Point[]>([]);
+  const [cutaway, setCutaway] = useState(false);
   const [photo, setPhoto] = useState<File>();
   const [photoError, setPhotoError] = useState(false);
   const [opacity, setOpacity] = useState(55);
@@ -25,6 +30,7 @@ export function Viewer() {
   const [isolate, setIsolate] = useState(false);
   const [spread, setSpread] = useState(0);
   const [reset, setReset] = useState(0);
+  const photoVisible = internal && (!isolate || selected === 'battery' || (selected === 'hdd' && !cutaway));
   const current = assets[view].nodes.find(part => part.id === selected)!;
 
   function switchView(next: View) {
@@ -32,6 +38,7 @@ export function Viewer() {
     setIsolate(false);
     setAngle('orbit');
     setPhoto(undefined);
+    setCutaway(false);
     setView(next);
     select(next === 'studies' ? 'cpu' : 'display');
     setSpread(0);
@@ -51,7 +58,7 @@ export function Viewer() {
         <button aria-pressed={!internal} onClick={() => switchView('overview')}>Exterior</button>
         <button aria-pressed={internal} onClick={() => switchView('studies')}>Internal parts</button>
       </div>
-      {internal && <p className="mb-3 text-slate-300">Underside · Front edge at top in plan view. Approximate layout from <a href="https://download.lenovo.com/consumer/mobiles_pub/e41_55_hmm.pdf#page=40">Lenovo’s service manual</a>. The drive and memory are shown uncovered.</p>}
+      {internal && <p className="mb-3 text-slate-300">Underside · Front edge at top in plan view. Layout fitted to the E41-55 service photo and <a href="https://download.lenovo.com/consumer/mobiles_pub/e41_55_hmm.pdf#page=40">Lenovo’s service manual</a>. Memory is exposed. Isolate the hard drive to see beneath the black bay sheet. Labels are reconstructed.</p>}
       <div className="flex gap-2 mb-4">
         <button aria-pressed={!active} onClick={() => setActive(false)}>2D diagram</button>
         <button aria-pressed={active} onClick={() => { setFailed(false); setActive(true); }}>
@@ -65,7 +72,7 @@ export function Viewer() {
             {active ? (
               <SceneBoundary onError={fallback}>
                 <Suspense fallback={<p role="status">Loading viewer…</p>}>
-                  <Scene photoFailed={() => { setPhoto(undefined); setPhotoError(true); }} angle={angle} alignment={alignment} photo={internal && !isolate ? photo : undefined} opacity={opacity} isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
+                  <Scene cutaway={cutaway} photoFailed={() => { setPhoto(undefined); setPhotoError(true); }} angle={angle} alignment={alignment} photo={photoVisible ? photo : undefined} opacity={opacity} isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
                 </Suspense>
               </SceneBoundary>
             ) : internal ? (
@@ -106,11 +113,22 @@ export function Viewer() {
               }}>{isolate ? 'Show all parts' : 'Isolate selection'}</button>}
               {internal && <button onClick={() => { setAngle('top'); setReset(r => r+1); }}>Top view</button>}
               {isolate && <button onClick={() => { setAngle('bottom'); setReset(r => r+1); }}>Underside</button>}
+              {selected === 'hdd' && <button aria-pressed={cutaway} onClick={() => {
+                setCutaway(!cutaway);
+                setAngle('top');
+                setReset(r => r + 1);
+              }}>{cutaway ? 'Show drive cover' : 'Show drive cutaway'}</button>}
               {!isolate && <label className="grid grow">{internal ? 'Lift selection' : 'Explode'} · {spread}%
                 <input type="range" min="0" max="100" value={spread} onChange={e => setSpread(+e.target.value)} />
               </label>}
-              <button onClick={() => { setIsolate(false); setAngle('orbit'); setPhoto(undefined); setSpread(0); setReset(r => r + 1); }}>Reset view</button>
+              <button onClick={() => { setIsolate(false); setAngle('orbit'); setPhoto(undefined); setCutaway(false); setSpread(0); setReset(r => r + 1); }}>Reset view</button>
             </div>
+            {isolate && photoVisible && photo && <div className="mt-2">
+              <label className="grid">Photo strength · {opacity}%
+                <input type="range" value={opacity} onChange={e => setOpacity(+e.target.value)} />
+              </label>
+              <button onClick={() => setPhoto(undefined)}>Remove photo</button>
+            </div>}
             {isolate && selected === 'board' && <div className="mt-3">
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(closeups) as Array<keyof typeof closeups>).map(key =>
@@ -124,7 +142,7 @@ export function Viewer() {
             </div>}
             {internal && !isolate && <details>
               <summary>Compare an interior photograph</summary>
-              <p>Choose a cropped overhead photo with the front edge at the top and ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab and hides during isolation.</p>
+              <p>Choose the original portrait service photo or an overhead photo with ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab. You can also inspect the aligned photo on the isolated battery and closed drive.</p>
               <input className="max-w-full" type="file" accept="image/jpeg,image/png" aria-label="Interior photograph"
                 onChange={event => {
                   const file = event.target.files?.[0];
@@ -133,6 +151,8 @@ export function Viewer() {
                   setPhotoError(false);
                   setOpacity(55);
                   setAlignment(centered);
+                  setCorners([]);
+                  setCutaway(false);
                   setPhoto(file);
                   setAngle('top');
                   setSpread(0);
@@ -140,6 +160,10 @@ export function Viewer() {
                 }} />
               {photoError && <p role="alert">Choose a readable JPEG or PNG up to 8192 pixels per side.</p>}
               {photo && <>
+                <PhotoCorners file={photo} points={corners} change={(next, transform) => {
+                  setCorners(next);
+                  setAlignment({ ...centered, transform });
+                }} />
                 <label className="grid">Photo strength · {opacity}%
                   <input type="range" value={opacity} onChange={e => setOpacity(+e.target.value)} />
                 </label>
@@ -148,7 +172,7 @@ export function Viewer() {
                     <input type="range" min={key === 'zoom' ? 70 : -30} max={key === 'zoom' ? 170 : 30}
                       value={alignment[key]} onChange={e => setAlignment({ ...alignment, [key]: +e.target.value })} />
                   </label>)}
-                <button onClick={() => setAlignment(centered)}>Center photo</button>
+                <button onClick={() => { setCorners([]); setAlignment(centered); }}>Center photo</button>
                 <button onClick={() => setPhoto(undefined)}>Remove photo</button>
               </>}
             </details>}

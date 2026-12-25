@@ -4,7 +4,8 @@ import { assets, layout } from '../src/features/viewer/parts';
 
 type Glb = {
   nodes: { name: string; mesh: number }[];
-  meshes: { primitives: { attributes: { POSITION: number } }[] }[];
+  materials: { name: string }[];
+  meshes: { primitives: { material: number; attributes: { POSITION: number } }[] }[];
   accessors: { min: number[]; max: number[] }[];
 };
 
@@ -29,5 +30,19 @@ it('keeps the underside diagram and photo projection aligned with the exported c
       expect(marker, id).toBeGreaterThanOrEqual(min);
       expect(marker, id).toBeLessThanOrEqual(max);
     }
+  }
+});
+
+it('keeps the sealed drive at the Toshiba MQ04ABF100 published dimensions', () => {
+  const data = readFileSync('public/models/studies.glb');
+  expect(data.length).toBeLessThanOrEqual(3 * 1024 * 1024);
+  const glb: Glb = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
+  const drive = glb.nodes.find(n => n.name === 'study_hdd')!;
+  const bounds = glb.meshes[drive.mesh]!.primitives
+    .filter(p => glb.materials[p.material]!.name !== 'Bay sheet')
+    .map(p => glb.accessors[p.attributes.POSITION]!);
+  for (const [axis, expected] of [100, 7, 69.85].entries()) {
+    const span = Math.max(...bounds.map(a => a.max[axis]!)) - Math.min(...bounds.map(a => a.min[axis]!));
+    expect(span * 1000).toBeCloseTo(expected, 2);
   }
 });

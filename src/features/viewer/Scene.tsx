@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
-import { Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
+import { Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -16,6 +16,7 @@ type Props = {
   view: View;
   selected: Selection;
   isolate: boolean;
+  cutaway: boolean;
   select: (id: Selection) => void;
   spread: number;
   reset: number;
@@ -87,9 +88,11 @@ function Reference({ scene, file, alignment, opacity, onError }: { alignment: Al
     };
   }, [file]);
   const invalidate = useThree(state => state.invalidate);
+  const warp = useRef({ value: new Matrix3() });
   const framing = useRef({ value: new Vector3() });
   const strength = useRef({ value: opacity / 100 });
   useLayoutEffect(() => {
+    warp.current.value.fromArray(alignment.transform).transpose();
     framing.current.value.set(alignment.horizontal / 100, -alignment.vertical / 100, alignment.zoom / 100);
     strength.current.value = opacity / 100;
     invalidate();
@@ -100,12 +103,15 @@ function Reference({ scene, file, alignment, opacity, onError }: { alignment: Al
     const materials = new Set<MeshStandardMaterial>();
     scene.traverse(child => {
       if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
+        // The top-down photo can describe the cover, never the platter beneath it.
+        if (child.parent?.name === 'study_hdd' && !child.material.name.startsWith('Cover') && child.material.name !== 'Bay sheet') return;
         materials.add(child.material);
       }
     });
     for (const material of materials) {
       material.onBeforeCompile = shader => {
         shader.uniforms.referencePhoto = { value: map };
+        shader.uniforms.warp = warp.current;
         shader.uniforms.framing = framing.current;
         shader.uniforms.photoStrength = strength.current;
         shader.vertexShader = 'varying vec3 photoCoord;\n' + shader.vertexShader.replace(
@@ -113,10 +119,13 @@ function Reference({ scene, file, alignment, opacity, onError }: { alignment: Al
           photoCoord = vec3(position.x / 0.330 + 0.5, 0.5 - position.z / 0.230, normal.y);`);
         shader.fragmentShader = `varying vec3 photoCoord;
           uniform sampler2D referencePhoto;
+          uniform mat3 warp;
           uniform vec3 framing;
           uniform float photoStrength;
         ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
           vec2 uvPhoto = (photoCoord.xy - 0.5 - framing.xy) / framing.z + 0.5;
+          vec3 mapped = warp * vec3(uvPhoto.x, 1.0 - uvPhoto.y, 1.0);
+          uvPhoto = vec2(mapped.x, mapped.z - mapped.y) / max(mapped.z, 0.00001);
           vec4 sampleColor = texture2D(referencePhoto, uvPhoto);
           if (any(greaterThan(abs(uvPhoto - 0.5), vec2(0.5)))) sampleColor.a = 0.0;
           float blend = smoothstep(0.25, 0.9, photoCoord.z) * sampleColor.a * photoStrength;
@@ -152,7 +161,20 @@ function previewMaterial(finish: MeshStandardMaterial) {
   return preview;
 }
 
-function Model({ scene, view, selected, isolate, spread, select, photo }: Props & { scene: Group }) {
+// These material groups contain contacts, packages and fasteners below the
+// resolution of the moving assembly. Keep all details when a part is isolated.
+const fineDetails: Partial<Record<Selection, string[]>> = {
+  cpu: ['Brushed edge', 'Contacts', 'Keys'],
+  memory: ['Contacts'],
+  fan: ['Brushed edge'],
+  board: ['Contacts', 'Ceramic', 'Ferrite', 'Bezel', 'Brushed edge'],
+  heatpipe: ['Aluminium', 'Bezel'],
+  battery: ['Brushed edge', 'Insulation'],
+};
+// The underside shares aluminium with the actuator. Retain it in both modes.
+const hiddenByLid = ['Polished platter', 'Graphite', 'Copper', 'Contacts', 'Bezel'];
+
+function Model({ scene, view, selected, isolate, spread, select, photo, cutaway }: Props & { scene: Group }) {
   const invalidate = useThree(state => state.invalidate);
   const moving = useThree(state => state.performance.current < 1);
   useLayoutEffect(() => {
@@ -173,6 +195,11 @@ function Model({ scene, view, selected, isolate, spread, select, photo }: Props 
       node.traverse(child => {
         if (!(child instanceof Mesh)) return;
         const finish: MeshStandardMaterial = child.userData.finish ??= child.material;
+        child.visible = !(moving && !isolate && fineDetails[part.id]?.includes(finish.name));
+        if (part.id === 'hdd') {
+          if (finish.name === 'Bay sheet') child.visible = !cutaway && !isolate;
+          else child.visible = cutaway ? !finish.name.startsWith('Cover') : !hiddenByLid.includes(finish.name);
+        }
         const reveal = !isolate && selected === 'cpu' && part.id === 'heatpipe';
         finish.transparent = reveal;
         finish.opacity = reveal ? .48 : 1;
@@ -191,7 +218,7 @@ function Model({ scene, view, selected, isolate, spread, select, photo }: Props 
       });
     }
     invalidate();
-  }, [scene, view, selected, isolate, spread, moving, photo, invalidate]);
+  }, [scene, view, selected, isolate, spread, moving, photo, cutaway, invalidate]);
 
   return <primitive object={scene} onClick={(event: import('@react-three/fiber').ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
@@ -307,7 +334,12 @@ export default function Scene(props: Props) {
         node.userData.fit = .234 / Math.max(size.x, size.y, size.z);
       }
       scene.traverse(child => {
-        if (child instanceof Mesh) child.material = child.material.clone();
+        if (!(child instanceof Mesh)) return;
+        child.material = child.material.clone();
+        // Tint the donor PCB detail towards the blue solder mask in the service photo.
+        if (['Logic area', 'Power area'].includes(child.material.name)) {
+          child.material.color.setRGB(.38, .52, 3.8);
+        }
       });
       setModel({ scene, view: props.view });
     }
@@ -324,7 +356,7 @@ export default function Scene(props: Props) {
   const ready = model?.view === props.view;
   return <>
     {!ready && <p role="status" className="absolute p-5">Loading laptop…</p>}
-    <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
+    <Canvas performance={{ debounce: 650, min: .45 }} frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener('webglcontextlost', () => {
           if (gl.domElement.isConnected) fail.current();

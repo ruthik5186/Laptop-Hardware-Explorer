@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 033**
+**In progress · checkpoint 034**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -16,24 +16,28 @@
 - [x] Map licensed ThinkPad hardware photographs to the motherboard, fan and drive underside. Tune material roughness and add raised circuit and connector details.
 - [x] Add board inspection presets and controls for local image zoom and horizontal and vertical alignment.
 - [x] Reduce shader work during camera motion and add a repeatable browser benchmark.
-- [ ] Validate the layout against an original overhead E41-55 interior photograph. Obtain matching component photographs with permission for distribution before replacing illustrative textures.
+- [x] Reconstruct the battery pack and connector using Lenovo figure 12 and recorded battery values. Fit a removable drive cover to the MQ04ABF100 dimensions.
+- [x] Add four-corner perspective alignment and preserve the photograph during isolated battery and sealed-drive inspection.
+- [x] Add a 60-second orbit with consecutive sampling windows, frame gaps and checks for idle activity before and after movement.
+- [x] Fit six landmarks to the supplied E41-55 service photo and add a portrait alignment preset. See the [source notes](../assets/blender/CREDITS.md#e41-55-owner-photograph--034).
+- [ ] Validate hidden geometry with additional views and replace remaining donor surfaces when matching redistributable photographs are available.
 
 ## Overview asset
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 117 kB gzip. Vite flags the optional Three.js chunk at approximately 997 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads eight JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 118 kB gzip. Vite flags the optional Three.js chunk at approximately 998 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 033
+## Asset manifest · revision 034
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
 | [Exterior](../public/models/overview.glb) | display, keyboard, case, touchpad | 1,270,224 | 7,404 |
-| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 2,909,520 | 29,236 |
+| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 2,935,936 | 27,628 |
 
-The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds a Micron memory photo and four [ThinkPad texture crops](../assets/blender/CREDITS.md#hardware-surface-photographs--checkpoint-033). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 4.21 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
+The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034), a Micron memory photo and four [ThinkPad texture crops](../assets/blender/CREDITS.md#hardware-surface-photographs--checkpoint-033). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 4.24 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
 
 Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or isolate it at the center. Switch selections while isolated to compare parts. Reset restores the whole study. The spacing, dimensions, chip counts and HDD cutaway are teaching illustrations. D16, D10 and D05 identify the processor, RAM and drive. D08 and J02–J03 describe the cooling assembly. [Study bindings](../architecture/LEARNING_AND_SIMULATION.md#binding-and-accessibility-rules)
 
@@ -41,7 +45,24 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
 
-## Checkpoint 033 verification
+## Checkpoint 034 verification
+
+**Surface inspection.** Use **Main battery → Isolate selection → Top view** to read the design capacity. Switch to **Hard drive** for the sealed lid. Toggle **Show drive cutaway** to see the platter and arm. The GLB test checks the published drive dimensions and the 3 MiB internal asset budget. The installed drive sits under a black sheet as in the service photo. Isolation removes the sheet. The labels are reconstructions from the [battery record](../research/PHASE_1_REPORT.md) and [drive specifications](../research/TOSHIBA_MQ04ABF100.md).
+
+**Photo registration.** Follow the [alignment instructions](../assets/blender/CREDITS.md#aligning-an-existing-photo). Unit tests map all four corners of a tilted image and reject crossed, reversed and degenerate outlines. Browser tests use a local test image to exercise picking, undo, keyboard input and the transition between an isolated photograph and the virtual cutaway. These checks do not verify the physical layout.
+
+**Sustained orbit.** After `npm run build`, run `npm run benchmark -- --sustained --headed` on the target laptop. Record power mode and renderer. The software comparison uses `npm run benchmark -- --sustained --software`, Chromium 156 and SwiftShader at 1366 × 768, one ArrowRight event per animation frame, without a local photo. WebGL clears approximate rendered frames. Six ten-second windows show how the rate changes over a minute. The benchmark checks two seconds of idle time before and after motion and allows one second for resolution recovery.
+
+The moving assembly skips small features such as contacts and capacitor bodies. The 650 ms delay before full shading reduces resolution changes during brief stalls. Isolation retains geometric detail. The performance figures below are individual software runs and depend on available CPU resources.
+
+| Build | FPS in six consecutive windows | Mean FPS | Median FPS | Longest gap |
+|---|---|---:|---:|---:|
+| 033 baseline | 5.5, 16.5, 17.3, 19.1, 9.1, 13.8 | 13.6 | 26.0 | 861 ms |
+| 034 | 22.1, 29.8, 17.7, 16.1, 24.6, 30.3 | 23.4 | 27.3 | 274 ms |
+
+The 034 run recorded zero idle clears before and after motion. Buffer width dropped from 635 to 285 pixels while moving and recovered to 635 pixels within one second. Sustained 30 FPS remains unverified on the Lenovo.
+
+## Historical checkpoint 033 verification
 
 Choose **Internal parts → System board → Isolate selection**. The **Power stages**, **Ribbon connector** and **Edge ports** presets frame illustrative circuits. Switch to **Hard drive → Underside** to inspect the example controller. In the assembled view, use the photo sliders to match the fan and drive edges. Centering restores the initial framing. Image processing stays in the browser.
 

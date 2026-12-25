@@ -104,11 +104,11 @@ box("touchpad", (0, -64, 3), (92, 52.3, 1), shell, .4)
 for x in (-23, 23):
     box("touchpad", (x, -98, 2.5), (45, 12, 1.7), key, .6)
 # PSREF p.1, left edge from hinge towards palm rest.
-ports = [(96, 7), (61, 16), (10, 15), (-11, 14), (-32, 14), (-52, 10), (-70, 5)]
+ports = [(102, 7), (59, 16), (-9, 15), (-31, 14), (-55, 14), (-73, 10), (-93, 5)]
 for y, width in ports:
     box("case", (-165, y, -6), (.5, width, 6), rim, .2)
     box("case", (-165.3, y, -6), (.3, width-1, 5), dark)
-    if y in (-11, -32, -52):
+    if y in (-31, -55, -73):
         box("case", (-165.5, y, -6), (.2, width-3, 1.3), key)
 box("case", (165, 93, -6), (.6, 7, 3), dark)
 box("display", (0, 106, 108), (330, 8, 207), dark, 3)
@@ -164,7 +164,7 @@ silver = material("Aluminium", (.72, .74, .78), .91, .34)
 
 
 def disc(part, x, y, z, radius, height, mat):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=10 if radius < 2 else 48, radius=radius / 1000,
+    bpy.ops.mesh.primitive_cylinder_add(vertices=10 if radius < 2 else 20 if radius < 4 else 48, radius=radius / 1000,
         depth=height / 1000, location=(x / 1000, y / 1000, z / 1000))
     ob = bpy.context.object
     ob.data.materials.append(mat)
@@ -233,6 +233,30 @@ tip = box(drive, (103, 52, 14), (2, 15, 1), silver)
 tip.rotation_euler.z = .785
 disc(drive, 98, 57, 12, 1.8, 1, dark)
 
+# Keep the lid in the same selection group. Its materials mark the removable
+# visual layer in the viewer. This is an educational cutaway only.
+lid = material("Cover steel", (.57, .6, .63), .82, .36)
+gasket = material("Cover gasket", (.016, .018, .02), .05, .72)
+box(drive, (114, 53, 12.7), (81, 111, 14), gasket, .85)
+# The renderer hides the entire cover, including this closed volume.
+box(drive, (114, 53, 20.8), (80.8, 110.8, 2.2), lid, 1)
+box(drive, (114, 53, 22), (77, 107, .3), lid)
+decal = box(drive, (114, 53, 22.25), (60, 94, .18), gasket)
+project_top(decal, photo("Cover decal", "drive.jpg"))
+# Read the inscription along the long dimension after the quarter turn.
+for uv in decal.data.uv_layers.active.data:
+    uv.uv = (1 - uv.uv.y, uv.uv.x)
+# Stamped ridges and captive screw heads sit beneath the 7 mm envelope.
+for x in (82, 146):
+    box(drive, (x, 53, 22.36), (1.1, 83, .42), lid)
+for y in (4, 102):
+    box(drive, (114, y, 22.36), (55, 1, .42), lid)
+for x in (78, 150):
+    for y in (3, 53, 103):
+        disc(drive, x, y, 22.3, 2.35, .4, gasket)
+        disc(drive, x, y, 22.6, 1.85, .5, lid)
+        disc(drive, x, y, 22.9, 1.05, .15, gasket)
+
 fan = "study_fan"
 disc(fan, -112, -60, 4, 45, 8, key)
 impeller = photo("Impeller", "blower.jpg")
@@ -256,7 +280,8 @@ box(sink, (0, -60, 3), (89, 64, 6), copper, 2)
 for x in range(-40, 41, 4):
     box(sink, (x, -60, 15), (1.6, 61, 19), silver)
 
-# Service view, front edge at +Y. Approximate plan from HMM figures 4–16.
+# E41-55 service photo, rectified to the 330 x 230 mm footprint.
+# Front edge at +Y. See the coordinate register in CREDITS.md.
 from mathutils import Matrix
 
 def place(group, source, target, scale, angle=0):
@@ -269,15 +294,41 @@ def place(group, source, target, scale, angle=0):
 
 
 bpy.context.view_layer.update()
-place(cpu, (-112, 54, 0), (96, 11, 4), (.49, .42, .48))
-place(ram, (0, 53, 0), (79, -60, 5), (.73, .73, .72))
-place(drive, (114, 53, 0), (-106, -69, 1), (.86, .90, .49), math.pi / 2)
-place(fan, (-112, -60, 0), (47, 55, 4), (.74, .74, .47))
-place(sink, (0, -60, 0), (56, 103, 4), (.76, .19, .38))
+place(cpu, (-112, 54, 0), (103, 0, 4), (.49, .42, .48))
+place(ram, (0, 53, 0), (94, -62, 5), (.73, .73, .72))
+# The source spans 81 × 111 × 25 including the controller and lid fasteners.
+place(drive, (114, 53, 0), (-109, -70, 1.2), (69.85/81, 100/111, 7/25), math.pi / 2)
+place(fan, (-112, -60, 0), (58, 58, 4), (.59, .59, .47))
+place(sink, (0, -60, 0), (73, 102, 4), (.92, .19, .38))
+
+# The visible black bay sheet is separate from the sealed metal drive lid.
+film = material("Bay sheet", (.013, .012, .014), .08, .6)
+box(drive, (-109, -70, 8.12), (99, 69, .15), film)
+# Fan housing with an open circular intake surrounded by a rectangular duct.
+box(fan, (66, 55, 5), (92, 74, 4), dark, 1.5)
+for x in (21, 111):
+    box(fan, (x, 55, 9), (2, 74, 5), dark)
+for y in (19, 91):
+    box(fan, (66, y, 9), (90, 2, 5), dark)
+vertices, faces = [], []
+for i in range(48):
+    angle = math.tau*i/48
+    dx, dy = math.cos(angle), math.sin(angle)
+    reach = min((54 if dx > 0 else 38)/max(abs(dx),1e-6),
+                (34 if dy > 0 else 40)/max(abs(dy),1e-6))
+    for r in (24, reach):
+        vertices.append(((58+dx*r)/1000, (58+dy*r)/1000, .0116))
+    faces.append((2*i, 2*i+1, (2*i+3)%96, (2*i+2)%96))
+shroud = bpy.data.meshes.new("Intake")
+shroud.from_pydata(vertices, [], faces)
+shroud.materials.append(dark)
+intake = bpy.data.objects.new("Fan shroud", shroud)
+bpy.context.collection.objects.link(intake)
+parts[fan].append(intake)
 
 pipe = "study_heatpipe"
-box(pipe, (96, 11, 9.6), (38, 28, 1.5), copper, 2)
-for x, y in [(80, 0), (112, 0), (112, 22)]:
+box(pipe, (103, 0, 9.6), (54, 30, 1.5), copper, 2)
+for x, y in [(75, -13), (130, -13), (103, 13)]:
     disc(pipe, x, y, 11, 2, 1, silver)
     box(pipe, (x, y, 11.55), (2, .4, .2), dark)
 curve = bpy.data.curves.new("Bent copper", "CURVE")
@@ -286,7 +337,7 @@ curve.bevel_depth = .004
 curve.bevel_resolution = 3
 curve.use_fill_caps = True
 spline = curve.splines.new("BEZIER")
-coords = [(87, 11), (116, 11), (127, 24), (127, 86), (115, 101), (24, 101)]
+coords = [(84, -4), (113, -4), (136, 8), (142, 65), (133, 91), (110, 100), (31, 100)]
 spline.bezier_points.add(len(coords)-1)
 for point, (x, y) in zip(spline.bezier_points, coords):
     point.co = (x / 1000, y / 1000, .0135)
@@ -303,7 +354,7 @@ obj.data.materials.append(copper)
 parts[pipe].append(obj)
 
 board = "study_board"
-mask = material("Solder mask", (.013, .102, .084), .31)
+mask = material("Solder mask", (.018, .085, .18), .31)
 box(board, (0, 0, -2), (330, 230, 5), shell, 2)
 box(board, (-162, 0, 4), (4, 226, 9), key, 1)
 # Leave the port mouths visible from the outer edge.
@@ -328,12 +379,12 @@ for surface, x, y, w, h in [
         (logic, -22, -67, 65, 76)]:
     project_top(box(board, (x, y, 2), (w, h, 2), mask, .35), surface)
 for y in (-80, -43):
-    box(board, (79, y, 4.5), (76, 5, 3), dark, .45)
-    for x in (42, 116):
+    box(board, (94, y, 4.5), (76, 5, 3), dark, .45)
+    for x in (57, 131):
         box(board, (x, y+12, 5), (2, 15, 3), silver, .6)
 # Raised controller bodies, exposed leads and decoupling capacitors.
 ceramic = material("Ceramic", (.32, .22, .12), .08, .59)
-for x, y in [(25,-60), (133,-48), (56, 2), (89, 55), (-18,-47), (20,-6)]:
+for x, y in [(25,-60), (142,-48), (56, 2), (92, 9), (-8,-65), (20,-6)]:
     box(board, (x, y, 4), (11, 12, 1.8), dark, .4)
     disc(board, x-4, y+4, 5, .6, .1, rim)
     for i in range(-4, 5):
@@ -344,46 +395,58 @@ for x, y in [(25,-60), (133,-48), (56, 2), (89, 55), (-18,-47), (20,-6)]:
         box(board, (x+9, y+i*3, 3.8), (1.8, 1.32, .9), ceramic)
 # Example power stages and flex cable socket beside the cooling path.
 ferrite = material("Ferrite", (.085, .089, .09), .24, .68)
-for y in (31, 43, 55, 67):
-    box(board, (110, y, 5), (8, 8, 4), ferrite, .5)
-    box(board, (118, y, 4), (5, 7, 2), dark, .35)
-    for x in (101, 104):
+for y in (30, 42, 54, 66):
+    box(board, (121, y, 5), (8, 8, 4), ferrite, .5)
+    box(board, (129, y, 4), (5, 7, 2), dark, .35)
+    for x in (114, 116):
         box(board, (x, y, 4), (2, 5, 2), rim)
         box(board, (x, y, 4.2), (2, 3, 2.1), ceramic)
-box(board, (25, -32, 4), (23, 6, 2), rim, .4)
-box(board, (25, -30, 5), (21, 2, 1), dark)
-for x in range(16, 35):
-    box(board, (x, -34, 5), (.45, 4, .4), gold)
+box(board, (19, -44, 4), (23, 6, 2), rim, .4)
+box(board, (19, -42, 5), (21, 2, 1), dark)
+for x in range(10, 29):
+    box(board, (x, -46, 5), (.45, 4, .4), gold)
 for y, width in ports:
     box(board, (154, y, 6), (19, width, 6), silver, .7)
     box(board, (163.6, y, 6), (.4, width-1, 4.5), dark)
-    if y in (-11, -32, -52):
+    if y in (-31, -55, -73):
         box(board, (163.9, y, 6), (.4, width-3, 1.1), key)
         for pin in (-3, -1, 1, 3):
             box(board, (164.2, y+pin, 6.45), (.25, .6, .22), gold)
-for x in (-118, -47):
-    box(board, (x, 99, 5), (47, 19, 8), dark, 3)
+for x in (-101, -32):
+    box(board, (x, 97, 5), (47, 19, 8), dark, 3)
     disc(board, x, 99, 9, 8, 1, rim)
     disc(board, x, 99, 10, 6, 1, key)
 
 battery = "study_battery"
-box(battery, (-72, 33, 4), (169, 107, 6), dark, 2)
-for x in (-126, -72, -18):
-    box(battery, (x, 33, 7), (53, 99, 3), key, 1)
-box(battery, (-70, 36, 8.6), (83, 42, .3), dark)
-for i in range(9):
-    box(battery, (-78, 49-i*3, 8.8), (55-i%3*6, .5, .1), rim)
+wrap = material("Pack film", (.021, .023, .027), .06, .48)
+edge = material("Pack seam", (.008, .009, .012), .03, .71)
+red = material("Insulation", (.34, .018, .011), .02, .54)
+box(battery, (-72, 30, 4), (169, 111, 6), edge, 2)
+box(battery, (-72, 30, 7.3), (166, 108, 2), wrap, .95)
+# Folded film edges around a continuous pack, with one visible retaining tab.
+for y in (-22, 82):
+    box(battery, (-72, y, 8.36), (161, 1.2, .2), edge)
+for x in (-151, 7):
+    box(battery, (x, 30, 8.4), (4, 99, .28), key)
+tag = box(battery, (-72, 27, 8.41), (149, 72, .2), edge)
+project_top(tag, photo("Pack decal", "battery.jpg"))
+box(battery, (-158, -9, 5), (5, 10, 2), edge)
+disc(battery, -158, -9, 6.7, 2.3, 1.4, rim)
+box(battery, (-158, -9, 7.45), (2.6, .55, .12), dark)
+box(battery, (-158, -9, 7.45), (.55, 2.6, .12), dark)
+# HMM Fig. 12 places the connector at the pack corner facing the board.
 for i in range(7):
-    box(battery, (13, 4+i*1.4, 5), (13, 1, 1), copper if i<2 else dark)
-box(battery, (19, 8, 5), (4, 13, 4), rim)
+    box(battery, (13, -23+i*1.25, 5), (13, 1, 1), red if i<2 else dark)
+box(battery, (19, -19.25, 5), (5, 13, 4), rim)
+box(battery, (17, -19.25, 7), (3, 11, .8), key)
 
 rtc = "study_rtc"
-disc(rtc, -12, -89, 6, 11, 5, dark)
-disc(rtc, -12, -89, 8.6, 9.7, .4, silver)
+disc(rtc, -24, -94, 6, 11, 5, dark)
+disc(rtc, -24, -94, 8.6, 9.7, .4, silver)
 wifi = "study_wifi"
-box(wifi, (-37, -50, 5), (22, 30, 1.5), pcb, .5)
-box(wifi, (-37, -51, 6), (19, 17, 2), silver, .8)
-for x in (-44, -30):
+box(wifi, (-25, -44, 5), (30, 23, 1.5), pcb, .5)
+box(wifi, (-25, -44, 6), (23, 17, 2), silver, .8)
+for x in (-38, -33):
     disc(wifi, x, -62, 6, 1.6, 1, gold)
-    box(wifi, (x, -83, 6), (1, 40, 1), key if x == -44 else rim)
+    box(wifi, (x, -67, 6), (1, 26, 1), key if x == -38 else rim)
 export("studies.glb")

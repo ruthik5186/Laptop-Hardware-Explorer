@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <rect width="960" height="600" fill="#eeeee9"/>
+  <g font-family="DejaVu Sans" fill="#202226">
+    <text x="36" y="73" font-size="47" font-weight="bold">TOSHIBA</text>
+    <text x="922" y="76" font-size="58" text-anchor="end" font-weight="bold">1 TB</text>
+    <path stroke="#262729" stroke-width="4" d="M36 104H924 M36 347H924 M36 513H924"/>
+    <text x="36" y="172" font-size="50" font-weight="bold" font-family="DejaVu Sans Mono">MQ04ABF100</text>
+    <text x="922" y="169" font-size="26" text-anchor="end">2.5″ HDD</text>
+    <g font-size="27" font-family="DejaVu Sans Mono">
+      <text x="36" y="235">SATA 6 Gbit/s</text><text x="515" y="235">5,400 rpm</text>
+      <text x="36" y="290">DC 5 V</text><text x="515" y="290">7 mm   /   512e</text>
+    </g>
+    <text x="36" y="404" font-size="26" font-weight="bold">FRAGILE   /   HANDLE WITH CARE</text>
+    <text x="36" y="453" font-size="24">Keep the cover sealed. Avoid impact and static discharge.</text>
+    <text x="36" y="565" font-size="22" letter-spacing="2">MQ04AB SERIES</text>
+    <text x="922" y="565" font-size="20" letter-spacing="2" text-anchor="end">ILLUSTRATIVE LABEL</text>
+  </g>
+</svg>

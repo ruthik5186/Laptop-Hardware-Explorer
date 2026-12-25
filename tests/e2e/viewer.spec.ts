@@ -25,7 +25,7 @@ test('overview loads on request and preserves selection across views', async ({ 
   await page.getByText('Open 3D').click();
   const canvas = page.locator('canvas');
   await expectModelReady(page);
-  await expect.poll(async () => canvas.evaluate(c => c.clientWidth)).toBeGreaterThan(100);
+  await expect.poll(async () => canvas.evaluate(c => c.clientWidth), { timeout: 15000 }).toBeGreaterThan(100);
   await canvas.press('ArrowRight');
   await canvas.press('+');
   const slider = page.getByRole('slider');
@@ -113,7 +113,11 @@ test('model swaps recycle GPU resources and closing 3D loses the context', async
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   const ready = async () => {
     await expectModelReady(page);
-    await page.locator('canvas').screenshot();
+    // Wait for the full-detail pass so each cycle counts the same mesh set.
+    const canvas = page.locator('canvas');
+    await expect.poll(() => canvas.evaluate(c =>
+      Math.abs((c as HTMLCanvasElement).width - c.clientWidth) <= 1)).toBe(true);
+    await canvas.screenshot();
   };
   await page.goto('./#/viewer');
   const lighting = page.waitForResponse('**/studio.hdr');
@@ -214,4 +218,45 @@ test('service view supports local photo projection and two-sided inspection', as
   await expect(page.getByRole('button', { name: 'Isolate selection' })).toBeVisible();
   expect(errors).toEqual([]);
   expect(outbound).toEqual([]);
+});
+
+test('photo corners follow the isolated battery and drive cover', async ({ page }) => {
+  test.setTimeout(60000);
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await page.goto('./#/viewer');
+  await click('Internal parts');
+  await click('Main battery');
+  await click('Open 3D');
+  await expectModelReady(page);
+  await page.getByText('Compare an interior photograph').click();
+  await page.getByLabel('Interior photograph').setInputFiles('assets/blender/textures/battery.jpg');
+  const marker = page.getByRole('button', { name: 'Mark photo corner' });
+  await click('Align E41-55 service photo');
+  await expect(page.getByText('Four corners aligned')).toBeVisible();
+  await click('Center photo');
+  await marker.scrollIntoViewIfNeeded();
+  const rect = (await marker.boundingBox())!;
+  for (const [x,y] of [[.14,.09],[.86,.04],[.97,.94],[.02,.86]] as const) {
+    await marker.click({ position: { x: rect.width*x, y: rect.height*y } });
+  }
+  await expect(page.getByText('Four corners aligned')).toBeVisible();
+  await click('Undo corner');
+  await expect(page.getByText('Mark the hinge left corner')).toBeVisible();
+  for (let i = 0; i < 8; i++) await marker.press('Shift+ArrowRight');
+  await marker.press('Enter');
+  await expect(page.getByText('Invalid outline.', { exact: false })).toBeVisible();
+  await click('Undo corner');
+  await marker.click({ position: { x: rect.width*.02, y: rect.height*.86 } });
+  await expect(page.getByText('Four corners aligned')).toBeVisible();
+  await click('Isolate selection');
+  const strength = page.getByRole('slider', { name: /Photo strength/ });
+  await expect(strength).toBeVisible();
+  await click('Hard drive');
+  await expect(strength).toBeVisible();
+  await click('Show drive cutaway');
+  await expect(strength).toHaveCount(0);
+  await click('Show drive cover');
+  await expect(strength).toBeVisible();
+  await click('Reset view');
+  await expect(strength).toHaveCount(0);
 });

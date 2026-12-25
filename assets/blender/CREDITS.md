@@ -21,11 +21,11 @@ Reviewed on 2026-12-25. The Lenovo images are linked for comparison. Lenovo’s 
 | 40–41 | RTC near drive, main pack opposite fan | Pack divisions and label marks illustrative |
 | 43 | WLAN near drive and RTC | Cable paths, connector details and shielding illustrative |
 
-The motherboard outline, electronics, thicknesses, mounting details and chip patterns are approximate. Optional SSD hardware is omitted. D08 records an earlier interior image but its original pixels are unavailable. Exact board revision, installed coordinates and clearances remain unverified.
+The motherboard outline, electronics, thicknesses, mounting details and chip patterns are approximate. Optional SSD hardware is omitted. The D08 image was unavailable at checkpoint 032. The owner supplied a service photo at checkpoint 034. Exact board revision, installed coordinates and clearances remain unverified.
 
 ### Local photo alignment
 
-Use an existing overhead image with identifiers removed. Crop to the chassis outline, orient it as above and choose **Compare an interior photograph**. Adjust **Photo strength** to compare the battery corners, fan hub and drive bay. The shader maps chassis X and Z to image coordinates before lifting components. It fades the image on vertical faces. A single view cannot reconstruct hidden surfaces or correct perspective. The image hides during isolation to avoid showing an overlying part on a hidden one. Remove the photo or reset the view to clear it. Files are decoded locally and excluded from builds and repository history.
+Use an existing overhead image with identifiers removed. Crop to the chassis outline, orient it as above and choose **Compare an interior photograph**. Adjust **Photo strength** to compare the battery corners, fan hub and drive bay. The shader maps chassis X and Z to image coordinates before lifting components. It fades the image on vertical faces. A single view cannot reconstruct hidden surfaces or correct perspective. Checkpoint 034 retains the projection on the isolated battery and drive lid. Remove the photo or reset the view to clear it. Files are decoded locally and excluded from builds and repository history.
 
 ## Hardware surface photographs · checkpoint 033
 
@@ -37,6 +37,40 @@ These reference photographs by **Raimond Spekking / Wikimedia Commons** are lice
 | [ThinkPad X230 mainboard LDB-2-0974](https://commons.wikimedia.org/wiki/File:ThinkPad_X230_-_mainboard_LDB-2-0974.jpg) | [Board surface](textures/regulator.jpg) and [drive underside](textures/controller.jpg) |
 | [ThinkPad E335 motherboard 3497](https://commons.wikimedia.org/wiki/File:ThinkPad_E335_-_motherboard-3497.jpg) | [Fan intake and hub](textures/blower.jpg) |
 
-These images provide surface examples. Printed markings, component counts and routes describe the photographed hardware only. The E41-55 reconstruction retains the manual-based layout above. The power stages, ribbon socket and edge connectors are teaching models. The actual drive is the Toshiba MQ04ABF100.
+These images provide surface examples. Printed markings, component counts and routes describe the photographed hardware only. Checkpoint 034 adjusts the manual-based layout to the owner’s service photograph. The power stages, ribbon socket and edge connectors are teaching models. The actual drive is the Toshiba MQ04ABF100.
 
 When comparing a local photograph, adjust horizontal and vertical position and zoom to align the outer edges. **Center photo** restores the original framing. Perspective distortion and hidden surfaces still require additional views.
+
+## Battery and storage reconstruction · checkpoint 034
+
+The E41-55 [Hardware Maintenance Manual](https://download.lenovo.com/consumer/mobiles_pub/e41_55_hmm.pdf#page=45) shows the pack outline, corner connector and retaining screw in figure 12, printed page 41. The drive and bracket appear on pp. 36–37. The reconstruction uses those landmarks alongside the service photo below. The pack film, folded edges, connector contacts, cable colors, fasteners and printing are illustrative. No internal cell arrangement is inferred.
+
+| Original drawing | Basis |
+|---|---|
+| [Battery decal](labels/battery.svg) | The [device report](../../research/PHASE_1_REPORT.md) identifies SMP LNV-5B10 and a 45,280 mWh design capacity. Lenovo lists 45 Wh. The 39,630 mWh full-charge estimate is historical and appears only in the viewer text. |
+| [Drive decal](labels/drive.svg) | The [MQ04ABF100 specifications](../../research/TOSHIBA_MQ04ABF100.md) give the model, capacity, rated SATA speed, power, sector presentation and dimensions. The label and lid are original teaching artwork. |
+
+The editable drawings are marked as illustrative and contain no serial numbers. Run `node assets/blender/labels/render.mjs` from the repository root with Playwright Chromium installed to regenerate the two JPEGs before running Blender. Fonts depend on the local DejaVu Sans installation.
+
+### E41-55 owner photograph · 034
+
+The owner supplied a portrait service photograph in this conversation. It shows a blue board, a black fan duct, the copper path bending around it, a dark drive-bay sheet, the main pack and the loose SO-DIMM. The photo contains identifying labels. Only derived geometry, placement estimates and normalized corner coordinates are in the repository. No personal photograph, serial, barcode or watermark was copied into the model.
+
+The [preset](../../src/features/viewer/projection.ts) uses a 697 × 942 reference frame. In order around the viewer’s top view, the four estimated chassis corners are (37, 920), (14, 56), (645, 12), (642, 925). The portrait has the speaker edge at left and the port bank at top. Rectification rotates the hardware clockwise into the viewer’s orientation. A planar perspective transform maps those corners to the nominal 330 × 230 mm footprint. X increases to the right from the centre and Y toward the speaker edge.
+
+| Visible feature | Estimated photo pixel | Approximate model XY in mm |
+|---|---:|---:|
+| Fan hub | 170, 337 | 58, 58 |
+| Copper contact plate | 324, 207 | 103, 0 |
+| SO-DIMM region | 496, 222 | 94, −62 |
+| Drive bay | 517, 780 | −109, −70 |
+| WLAN module | 446, 551 | −25, −44 |
+| RTC cell | 584, 545 | −24, −94 |
+
+The [projection test](../../tests/projection.test.ts) checks the coordinate convention against these estimates. These are fitted reference points, not independent measurements. Thickness, hidden faces and exact PCB routing remain illustrative. The current two-module configuration follows CPU-Z (U09), while the photograph depicts an earlier service state. The viewer tints donor-board surfaces towards the observed blue. Isolating the drive hides the bay sheet to reveal the reconstructed lid.
+
+### Aligning an existing photo
+
+Use a JPEG or PNG with private identifiers obscured. For the same uncropped portrait, choose **Align E41-55 service photo** after selecting the file. For other photos with the front edge at the top and ports on the right, mark the outside corners clockwise from the upper left. The viewer computes a perspective transform between the 330 × 230 mm outline and those points. Use **Undo corner** for a misplaced point and **Center photo** to clear the outline and slider offsets. Arrow keys move the marker, Shift increases the step and Enter places a corner.
+
+Alignment applies to a plane. Check the fan hub and drive corners for parallax or a different board variant. The projection stays visible on the isolated main pack and sealed drive. It is suppressed on the exposed mechanism and other isolated parts. No photograph is saved or transmitted by the viewer.

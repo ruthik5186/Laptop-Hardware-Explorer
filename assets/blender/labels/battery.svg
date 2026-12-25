@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="480" viewBox="0 0 1024 480">
+  <defs>
+    <linearGradient id="film" x2="0.4" y2="1">
+      <stop stop-color="#343639"/><stop offset=".48" stop-color="#202225"/><stop offset="1" stop-color="#292b2d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="480" fill="url(#film)"/>
+  <g font-family="DejaVu Sans" fill="#d8dad9">
+    <text x="40" y="65" font-size="31" font-weight="bold">SMP    /    LNV-5B10</text>
+    <text x="40" y="105" font-size="21" letter-spacing="3">RECHARGEABLE BATTERY PACK</text>
+    <text x="982" y="79" text-anchor="end" font-size="48" font-weight="bold">45.28 Wh</text>
+    <text x="982" y="110" text-anchor="end" font-size="17" letter-spacing="2">DESIGN CAPACITY</text>
+    <path d="M40 140H984 M40 374H984" stroke="#b7babc" stroke-width="2"/>
+    <path d="M43 252L89 172 135 252Z M89 199V226 M89 233V240" fill="none" stroke="#ddd" stroke-width="6"/>
+    <text x="165" y="200" font-size="25" font-weight="bold">CAUTION</text>
+    <g font-size="22">
+      <text x="165" y="243">Keep away from fire and excessive heat.</text>
+      <text x="165" y="282">Do not crush, puncture or short the terminals.</text>
+      <text x="165" y="321">Recycle through an approved battery collection point.</text>
+    </g>
+    <text x="40" y="432" font-size="21" letter-spacing="2">E41-55    /    82FJ</text>
+    <text x="982" y="432" text-anchor="end" font-size="19" letter-spacing="2">ILLUSTRATIVE LABEL</text>
+  </g>
+</svg>

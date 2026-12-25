@@ -6,9 +6,9 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 ## Phase 5 viewer
 
-Run `npm ci` and `npm run dev`, then choose **Laptop viewer → Open 3D**. Use **Internal parts** to explore ten selectable groups in an approximate E41-55 service layout. Select one and choose **Isolate selection** to inspect it in detail. Choose **Top view** for the plan or **Underside** while isolated. Isolate **System board** for close-ups of power stages, ribbon contacts and edge ports. In the complete assembly, use **Compare an interior photograph** to align your own image locally. The exterior supports an exploded view. See the [reference photographs and licenses](assets/blender/CREDITS.md) for the ThinkPad reference surfaces, keyboard, DDR4 and studio lighting.
+Run `npm ci` and `npm run dev`, then choose **Laptop viewer → Open 3D**. Use **Internal parts** to explore ten selectable groups in an approximate E41-55 service layout. Select one and choose **Isolate selection** to inspect it in detail. Choose **Top view** for the plan or **Underside** while isolated. Isolate **System board** for close-ups of power stages, ribbon contacts and edge ports. In the complete assembly, use **Compare an interior photograph** to align your own image locally using the E41-55 portrait preset or by marking four corners. Choose **Hard drive → Show drive cutaway** to see inside the sealed drive. The exterior supports an exploded view. See the [reference photographs and licenses](assets/blender/CREDITS.md) for the ThinkPad reference surfaces, keyboard, DDR4 and studio lighting.
 
-[Viewer checklist and controls](development/PHASE_5_CHECKLIST.md) · [Checkpoint 033](checkpoints/CHECKPOINT_033.md)
+[Viewer checklist and controls](development/PHASE_5_CHECKLIST.md) · [Checkpoint 034](checkpoints/CHECKPOINT_034.md)
 
 ## Phase 4 development
 
