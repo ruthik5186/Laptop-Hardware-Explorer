@@ -1,0 +1,7 @@
+# Photographic references for the viewer
+
+These photographs provide surface detail and lighting. The laptop geometry is an educational reconstruction. The owner's hardware specifications come from the [evidence register](../../research/EVIDENCE_TABLE.md).
+
+- [LenovoKeyboard.jpg](https://commons.wikimedia.org/wiki/File:LenovoKeyboard.jpg) by Raysonho @ Open Grid Scheduler / Grid Engine, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The resized [keycap texture](textures/keycaps.jpg) has metadata removed. The Blender script maps individual areas of this desktop keyboard photo onto raised laptop keys.
+- [DDR 4 RAM SO-DIMM 16GB by Micron, top back, PNr°0841](https://commons.wikimedia.org/wiki/File:DDR_4_RAM_SO-DIMM_16GB_by_Micron-top_back_PNr%C2%B00841.jpg) by D-Kuru, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [resized photo](textures/micron.jpg) has metadata removed and is mapped onto board and chip surfaces. The adapted texture and [studies.glb](../../public/models/studies.glb) are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Both example boards share the same photo. The installed modules are two Samsung 8 GiB SO-DIMMs.
+- [Studio Small 08](https://polyhaven.com/a/studio_small_08) by Sergej Majboroda via Poly Haven, [CC0](https://polyhaven.com/license). The [1K HDR environment](../../public/models/studio.hdr) is used unchanged for lighting and reflections.

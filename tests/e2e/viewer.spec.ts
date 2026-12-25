@@ -17,6 +17,7 @@ test('overview loads on request and preserves selection across views', async ({ 
   await page.getByText('Open 3D').click();
   const canvas = page.locator('canvas');
   await expect(canvas).toHaveAccessibleName(/Orbit laptop/);
+  await expect(page.getByRole('status')).toHaveCount(0);
   await expect.poll(async () => canvas.evaluate(c => c.clientWidth)).toBeGreaterThan(100);
   await canvas.press('ArrowRight');
   await canvas.press('+');
@@ -55,6 +56,7 @@ test('internal studies load independently and selection survives fallback', asyn
   expect(models).toHaveLength(0);
   await button('Open 3D').click();
   await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
+  await expect(page.getByRole('status')).toHaveCount(0);
   expect(models.every(url => url.endsWith('/studies.glb'))).toBe(true);
   await button('Isolate selection').click();
   await button('Hard drive').click();
@@ -68,7 +70,86 @@ test('internal studies load independently and selection survives fallback', asyn
   await button('Exterior').click();
   await button('Open 3D').click();
   await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
+  await expect(page.getByRole('status')).toHaveCount(0);
   await button('Internal parts').click();
   await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
+  await expect(page.getByRole('status')).toHaveCount(0);
   await expect(button('Processor')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('model swaps recycle GPU resources and closing 3D loses the context', async ({ page }) => {
+  test.setTimeout(60000);
+  // Track actual WebGL handles and ignore the capability probe, which draws nothing.
+  await page.addInitScript(`{
+    const contexts = new Set();
+    const prototype = WebGL2RenderingContext.prototype;
+    const live = { Buffer: new Set(), Texture: new Set() };
+    for (const kind of Object.keys(live)) {
+      const create = prototype['create' + kind];
+      const remove = prototype['delete' + kind];
+      prototype['create' + kind] = function() {
+        const resource = create.call(this);
+        if (resource) {
+          contexts.add(this);
+          live[kind].add(resource);
+        }
+        return resource;
+      };
+      prototype['delete' + kind] = function(resource) {
+        live[kind].delete(resource);
+        return remove.call(this, resource);
+      };
+    }
+    window.readGpu = () => ({
+      buffers: live.Buffer.size, textures: live.Texture.size,
+      contexts: contexts.size, lost: [...contexts].filter(gl => gl.isContextLost()).length
+    });
+  }`);
+  const read = () => page.evaluate<{ buffers: number; textures: number; contexts: number; lost: number }>('window.readGpu()');
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  const ready = async () => {
+    await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/);
+    await expect(page.getByRole('status')).toHaveCount(0);
+    await page.locator('canvas').screenshot();
+  };
+  await page.goto('./#/viewer');
+  const lighting = page.waitForResponse('**/studio.hdr');
+  await click('Open 3D');
+  await (await lighting).finished();
+  await ready();
+  const baseline = new Map<string, Awaited<ReturnType<typeof read>>>();
+  for (let cycle = 0; cycle < 4; cycle++) {
+    for (const view of ['Internal parts', 'Exterior']) {
+      await click(view);
+      await ready();
+      const counts = await read();
+      expect(counts.contexts).toBe(1);
+      expect(counts.buffers).toBeGreaterThan(0);
+      expect(counts.textures).toBeGreaterThan(0);
+      if (!cycle) baseline.set(view, counts);
+      else expect(counts).toEqual(baseline.get(view));
+    }
+  }
+  expect(baseline.get('Exterior')?.buffers).not.toEqual(baseline.get('Internal parts')?.buffers);
+  await test.info().attach('WebGL counts', { body: JSON.stringify([...baseline]), contentType: 'application/json' });
+  await click('2D diagram');
+  await expect.poll(async () => (await read()).lost).toBe(1);
+  await click('Open 3D');
+  await ready();
+  await expect.poll(async () => (await read()).contexts).toBe(2);
+  await click('2D diagram');
+  await expect.poll(async () => (await read()).lost).toBe(2);
+});
+
+test('missing WebGL keeps the diagram usable without fetching assets', async ({ page }) => {
+  await page.addInitScript('HTMLCanvasElement.prototype.getContext = () => null');
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/models/')) requests.push(request.url());
+  });
+  await page.goto('./#/viewer');
+  await page.getByText('Open 3D').click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('img')).toHaveAccessibleName(/Display/);
+  expect(requests).toEqual([]);
 });

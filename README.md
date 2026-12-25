@@ -6,9 +6,9 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 ## Phase 5 viewer
 
-Run `npm ci` and `npm run dev`, then choose **Laptop viewer → Open 3D**. Use **Internal parts** to explore six illustrative components. Select one and choose **Isolate selection** to inspect it in detail. The exterior supports an exploded view.
+Run `npm ci` and `npm run dev`, then choose **Laptop viewer → Open 3D**. Use **Internal parts** to explore six illustrative components. Select one and choose **Isolate selection** to inspect it in detail. The exterior supports an exploded view. See the [reference photographs and licenses](assets/blender/CREDITS.md) for the keyboard, DDR4 and studio lighting.
 
-[Viewer checklist and controls](development/PHASE_5_CHECKLIST.md) · [Checkpoint 030](checkpoints/CHECKPOINT_030.md)
+[Viewer checklist and controls](development/PHASE_5_CHECKLIST.md) · [Checkpoint 031](checkpoints/CHECKPOINT_031.md)
 
 ## Phase 4 development
 

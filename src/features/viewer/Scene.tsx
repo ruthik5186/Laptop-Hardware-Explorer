@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
-import { Box3, Group, Mesh, MeshStandardMaterial, Spherical, Vector3 } from 'three';
+import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
+import { Box3, EquirectangularReflectionMapping, Group, Mesh, MeshStandardMaterial, Spherical, Texture, Vector3 } from 'three';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import { assets, type Selection, type View } from './parts';
@@ -17,12 +18,41 @@ type Props = {
 };
 
 function release(scene: Group) {
+  const textures = new Set<Texture>();
   scene.traverse(object => {
-    if (object instanceof Mesh) {
-      object.geometry.dispose();
-      object.material.dispose();
+    if (!(object instanceof Mesh)) return;
+    object.geometry.dispose();
+    for (const material of [object.material].flat()) {
+      for (const value of Object.values(material)) {
+        if (value instanceof Texture) textures.add(value);
+      }
+      material.dispose();
     }
   });
+  for (const texture of textures) {
+    texture.dispose();
+    if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) texture.image.close();
+  }
+}
+
+function Studio() {
+  const { scene, invalidate } = useThree();
+  useEffect(() => {
+    let active = true;
+    const texture = new HDRLoader().load(import.meta.env.BASE_URL + 'models/studio.hdr', map => {
+      if (!active) return map.dispose();
+      map.mapping = EquirectangularReflectionMapping;
+      scene.environment = map;
+      scene.environmentIntensity = .65;
+      invalidate();
+    });
+    return () => {
+      active = false;
+      scene.environment = null;
+      texture.dispose();
+    };
+  }, [scene, invalidate]);
+  return null;
 }
 
 function Model({ scene, view, selected, isolate, spread, select }: Props & { scene: Group }) {
@@ -43,7 +73,7 @@ function Model({ scene, view, selected, isolate, spread, select }: Props & { sce
       if (!isolate) node.position.y = lift * spread / 100;
       node.traverse(child => {
         if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
-          child.material.emissive.setHex(part.id === selected ? 0x07454e : 0);
+          child.material.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
         }
       });
     }
@@ -71,7 +101,7 @@ function Camera({ reset, view }: Pick<Props, 'reset' | 'view'>) {
   const controls = useRef<Controls>(null);
   const { camera, size, gl, invalidate } = useThree();
   useLayoutEffect(() => {
-    const distance = (view === 'overview' ? .64 : .54) * Math.max(1, size.height / size.width);
+    const distance = (view === 'overview' ? .59 : .49) * Math.max(1, size.height / size.width);
     if (view === 'overview') camera.position.set(.42, .42, .8);
     else camera.position.set(.04, .95, .45);
     camera.position.normalize().multiplyScalar(distance).add(target);
@@ -105,22 +135,29 @@ function Camera({ reset, view }: Pick<Props, 'reset' | 'view'>) {
     return () => canvas.removeEventListener('keydown', move);
   }, [camera, gl, invalidate, target]);
 
-  return <OrbitControls ref={controls} enableDamping={false} enablePan={false}
-    target={target} minDistance={.32} maxDistance={2} />;
+  return <OrbitControls regress ref={controls} enableDamping={false} enablePan={false}
+    target={target} minDistance={.21} maxDistance={2} />;
 }
 
 export default function Scene(props: Props) {
-  const [model, setModel] = useState<Group>();
+  const [model, setModel] = useState<{ scene: Group; view: View }>();
+  const [supported, setSupported] = useState(false);
   const fail = useRef(props.fallback);
   fail.current = props.fallback;
   useEffect(() => {
-    const asset = assets[props.view];
     const probe = document.createElement('canvas').getContext('webgl2');
     if (!probe) {
       fail.current();
       return;
     }
     probe.getExtension('WEBGL_lose_context')?.loseContext();
+    setSupported(true);
+  }, []);
+
+  useEffect(() => {
+    if (!supported) return;
+    const asset = assets[props.view];
+    setModel(undefined);
     let active = true;
     let loaded: Group | undefined;
     const controller = new AbortController();
@@ -141,7 +178,7 @@ export default function Scene(props: Props) {
       scene.traverse(child => {
         if (child instanceof Mesh) child.material = child.material.clone();
       });
-      setModel(scene);
+      setModel({ scene, view: props.view });
     }
     load().catch(() => { if (active) fail.current(); });
     return () => {
@@ -149,19 +186,26 @@ export default function Scene(props: Props) {
       controller.abort();
       if (loaded) release(loaded);
     };
-  }, [props.view]);
+  }, [props.view, supported]);
 
-  if (!model) return <p role="status" className="p-5">Loading laptop…</p>;
-  return <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
-    onCreated={({ gl }) => {
-      gl.domElement.addEventListener('webglcontextlost', () => {
-        if (gl.domElement.isConnected) fail.current();
-      }, { once: true });
-    }}>
-    <hemisphereLight intensity={2} />
-    <directionalLight position={[2, 4, 3]} intensity={2.5} />
-    <directionalLight position={[-3, 1, -2]} intensity={1.4} />
-    <Model {...props} scene={model} />
-    <Camera reset={props.reset} view={props.view} />
-  </Canvas>;
+  if (!supported) return <p role="status">Checking WebGL…</p>;
+
+  const ready = model?.view === props.view;
+  return <>
+    {!ready && <p role="status" className="absolute p-5">Loading laptop…</p>}
+    <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener('webglcontextlost', () => {
+          if (gl.domElement.isConnected) fail.current();
+        }, { once: true });
+      }}>
+      <AdaptiveDpr />
+      <Studio />
+      <hemisphereLight intensity={.5} />
+      <directionalLight position={[2, 4, 3]} intensity={1.2} />
+      <directionalLight position={[-3, 1, -2]} intensity={.8} />
+      {ready && <Model {...props} scene={model.scene} />}
+      <Camera reset={props.reset} view={props.view} />
+    </Canvas>
+  </>;
 }

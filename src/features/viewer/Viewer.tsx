@@ -67,7 +67,7 @@ export function Viewer() {
             {active ? (
               <SceneBoundary onError={fallback}>
                 <Suspense fallback={<p role="status">Loading viewer…</p>}>
-                  <Scene isolate={isolate} key={view} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
+                  <Scene isolate={isolate} view={view} selected={selected} select={select} spread={spread} reset={reset} fallback={fallback} />
                 </Suspense>
               </SceneBoundary>
             ) : internal ? (
@@ -121,6 +121,12 @@ export function Viewer() {
             <p className="my-2 text-slate-300">{current.detail}</p>
             <Link to={'/explore/' + current.id}>Explore {current.label.toLowerCase()}</Link>
           </div>
+          {active && <details className="text-sm text-slate-300">
+            <summary>Photo sources and licenses</summary>
+            <p>Key legends from <a href="https://commons.wikimedia.org/wiki/File:LenovoKeyboard.jpg">Raysonho’s Lenovo keyboard</a> (CC0).</p>
+            <p>DDR4 surface adapted from <a href="https://commons.wikimedia.org/wiki/File:DDR_4_RAM_SO-DIMM_16GB_by_Micron-top_back_PNr%C2%B00841.jpg">D-Kuru’s Micron photo</a>. The adapted texture and study model use <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+            <p>Lighting from <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08 by Sergej Majboroda</a> (CC0).</p>
+          </details>}
         </aside>
       </div>
     </section>
