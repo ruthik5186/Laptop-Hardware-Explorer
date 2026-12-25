@@ -1,0 +1,636 @@
+{
+  "version": 1,
+  "catalogVersion": 2,
+  "mtm": "82FJ00A0IH",
+  "classification": "Engineering inference",
+  "lessons": [
+    {
+      "id": "learn-memory-read",
+      "title": "Where does a missing value come from?",
+      "scenario": "memory-read",
+      "objective": {
+        "beginner": "Follow a request from the processor to RAM and back.",
+        "engineering": "Distinguish cache service, row activation and a DDR4 read burst."
+      },
+      "question": {
+        "beginner": "Why can one request skip RAM entirely?",
+        "engineering": "Which operations disappear on a cache hit versus a DRAM row hit?"
+      },
+      "answer": {
+        "beginner": "The processor can find a nearby copy in its cache.",
+        "engineering": "A cache hit here avoids DRAM access. A matching open row avoids activation but still needs a column read and data return."
+      }
+    },
+    {
+      "id": "learn-startup",
+      "title": "From power button to Windows",
+      "scenario": "startup",
+      "objective": {
+        "beginner": "Identify which stage hands control to Windows.",
+        "engineering": "Separate POST, firmware boot selection, Boot Manager, OS loader and kernel initialization."
+      },
+      "question": {
+        "beginner": "Does a missing startup option prove the drive is broken?",
+        "engineering": "What can a failed boot selection establish about disk health?"
+      },
+      "answer": {
+        "beginner": "No. The startup choice itself could be missing.",
+        "engineering": "Selection failure alone cannot distinguish firmware configuration, missing boot files or storage faults. Compare firmware detection and boot entries before attribution."
+      }
+    },
+    {
+      "id": "learn-thermal-fault",
+      "title": "Why can a spinning fan leave a laptop hot?",
+      "scenario": "thermal-fault",
+      "objective": {
+        "beginner": "Compare poor heat transfer with blocked airflow.",
+        "engineering": "Locate a change in thermal resistance under constant workload and ambient conditions."
+      },
+      "question": {
+        "beginner": "What can you learn from hearing the fan spin?",
+        "engineering": "Can fan rotation isolate the cause of reduced cooling?"
+      },
+      "answer": {
+        "beginner": "It tells you the fan moves. Heat must also reach the fins and air must pass through them.",
+        "engineering": "Rotation establishes neither adequate airflow nor low interface resistance. Compare load, temperature trend and fan behavior under equivalent conditions."
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "memory-read",
+      "start": "load",
+      "steps": [
+        {
+          "id": "load",
+          "focus": [
+            "cpu"
+          ],
+          "evidence": [
+            "X05",
+            "D16"
+          ],
+          "transcript": {
+            "beginner": "The processor needs a value. Think of its cache as a small desk holding recent work.",
+            "engineering": "A load looks for a usable copy in cache. Assume address translation succeeds. Compare local service with a miss that reaches DRAM."
+          },
+          "choices": [
+            {
+              "action": "hit",
+              "target": "local",
+              "label": {
+                "beginner": "Find it on the desk",
+                "engineering": "Cache hit"
+              }
+            },
+            {
+              "action": "miss",
+              "target": "select",
+              "label": {
+                "beginner": "Fetch from RAM",
+                "engineering": "Miss through all caches"
+              }
+            }
+          ]
+        },
+        {
+          "id": "local",
+          "focus": [
+            "cpu"
+          ],
+          "evidence": [
+            "X05"
+          ],
+          "transcript": {
+            "beginner": "The copy is already on the desk. The processor can use it immediately.",
+            "engineering": "The cache supplies the load without a DRAM transaction in this example."
+          },
+          "choices": []
+        },
+        {
+          "id": "select",
+          "focus": [
+            "memory-controller",
+            "memory"
+          ],
+          "evidence": [
+            "D10",
+            "M08",
+            "M07"
+          ],
+          "transcript": {
+            "beginner": "The memory controller finds the right group of cells. Is its row already open?",
+            "engineering": "The controller selects a channel, rank and bank. Two active channels do not mean every request uses both. Compare a matching open row with an idle bank."
+          },
+          "choices": [
+            {
+              "action": "open",
+              "target": "read",
+              "label": {
+                "beginner": "Use the open row",
+                "engineering": "Row hit"
+              }
+            },
+            {
+              "action": "closed",
+              "target": "activate",
+              "label": {
+                "beginner": "Open a row first",
+                "engineering": "Precharged bank"
+              }
+            }
+          ]
+        },
+        {
+          "id": "activate",
+          "focus": [
+            "memory-controller",
+            "memory"
+          ],
+          "evidence": [
+            "M03–M04",
+            "M07"
+          ],
+          "transcript": {
+            "beginner": "Opening a row lets tiny circuits sense and restore its stored values.",
+            "engineering": "ACTIVATE connects cells to bitlines. Sense amplifiers resolve the signal and restore charge. Observe tRCD before READ."
+          },
+          "choices": [
+            {
+              "action": "next",
+              "target": "read",
+              "label": {
+                "beginner": "Continue",
+                "engineering": "Next step"
+              }
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "focus": [
+            "memory",
+            "memory-controller"
+          ],
+          "evidence": [
+            "M05–M06",
+            "M09"
+          ],
+          "transcript": {
+            "beginner": "The controller selects a column. RAM sends back a group of values.",
+            "engineering": "READ selects the column. After read latency, a BL8 example across 64 data bits returns 8 × 8 bytes. CAS timing alone excludes the rest of the request."
+          },
+          "choices": [
+            {
+              "action": "next",
+              "target": "return",
+              "label": {
+                "beginner": "Continue",
+                "engineering": "Next step"
+              }
+            }
+          ]
+        },
+        {
+          "id": "return",
+          "focus": [
+            "memory-controller",
+            "cpu"
+          ],
+          "evidence": [
+            "M09",
+            "X05"
+          ],
+          "transcript": {
+            "beginner": "The processor receives the requested value and can use it.",
+            "engineering": "The returned data satisfies the load. A dependent operation can proceed once its other inputs are ready."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "startup",
+      "start": "post",
+      "steps": [
+        {
+          "id": "post",
+          "focus": [
+            "system",
+            "uefi",
+            "memory"
+          ],
+          "evidence": [
+            "B05"
+          ],
+          "transcript": {
+            "beginner": "After power becomes available, startup software prepares the laptop and checks its hardware.",
+            "engineering": "Assume stable supplies. Firmware initializes hardware and runs POST. This walkthrough assumes POST completes and omits board-specific sequencing."
+          },
+          "choices": [
+            {
+              "action": "next",
+              "target": "choose",
+              "label": {
+                "beginner": "Continue",
+                "engineering": "Next step"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choose",
+          "focus": [
+            "uefi",
+            "hdd"
+          ],
+          "evidence": [
+            "B05",
+            "B06",
+            "K01–K04"
+          ],
+          "transcript": {
+            "beginner": "Startup software looks for a way to start Windows. Choose what it finds.",
+            "engineering": "Model a UEFI Windows installation on the hard drive. The actual boot entries and partition layout remain unverified."
+          },
+          "choices": [
+            {
+              "action": "available",
+              "target": "manager",
+              "label": {
+                "beginner": "Find Windows startup files",
+                "engineering": "Boot option resolves"
+              }
+            },
+            {
+              "action": "missing",
+              "target": "halt",
+              "label": {
+                "beginner": "Find no usable option",
+                "engineering": "No usable boot entry"
+              }
+            }
+          ]
+        },
+        {
+          "id": "halt",
+          "focus": [
+            "uefi",
+            "hdd"
+          ],
+          "evidence": [
+            "K01–K04"
+          ],
+          "transcript": {
+            "beginner": "Startup stops here. The drive might still work. Check whether the laptop lists the drive and a startup choice.",
+            "engineering": "No OS handoff occurs in this branch. Compare device enumeration with boot-entry availability. Neither a disk failure nor a repair follows from this symptom alone."
+          },
+          "choices": []
+        },
+        {
+          "id": "manager",
+          "focus": [
+            "uefi",
+            "hdd"
+          ],
+          "evidence": [
+            "B01–B04",
+            "B06"
+          ],
+          "transcript": {
+            "beginner": "The laptop starts Windows Boot Manager. It chooses which Windows loader to run.",
+            "engineering": "UEFI starts Windows Boot Manager. The manager consults boot configuration data to select the OS loader."
+          },
+          "choices": [
+            {
+              "action": "next",
+              "target": "loader",
+              "label": {
+                "beginner": "Continue",
+                "engineering": "Next step"
+              }
+            }
+          ]
+        },
+        {
+          "id": "loader",
+          "focus": [
+            "hdd",
+            "memory"
+          ],
+          "evidence": [
+            "B01–B04",
+            "B06"
+          ],
+          "transcript": {
+            "beginner": "The loader brings the core of Windows and its early drivers into memory.",
+            "engineering": "The OS loader prepares the kernel and boot-start drivers in RAM. The boot-services handoff precedes normal kernel operation."
+          },
+          "choices": [
+            {
+              "action": "next",
+              "target": "kernel",
+              "label": {
+                "beginner": "Continue",
+                "engineering": "Next step"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kernel",
+          "focus": [
+            "cpu",
+            "memory",
+            "system"
+          ],
+          "evidence": [
+            "B01–B04"
+          ],
+          "transcript": {
+            "beginner": "Windows now takes charge and starts bringing devices and services online.",
+            "engineering": "The kernel initializes subsystems and drivers. The walkthrough ends before sign-in and makes no boot-duration claim."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "thermal-fault",
+      "start": "heat",
+      "steps": [
+        {
+          "id": "heat",
+          "focus": [
+            "cpu",
+            "thermal-interface"
+          ],
+          "evidence": [
+            "J01",
+            "K05–K08"
+          ],
+          "transcript": {
+            "beginner": "The processor produces heat. Keep its workload the same while you change the cooling path.",
+            "engineering": "Hold dissipated power and ambient conditions constant. Compare qualitative changes in thermal resistance. No sensor readings are simulated."
+          },
+          "choices": [
+            {
+              "action": "normal",
+              "target": "conduct",
+              "label": {
+                "beginner": "Use normal contact",
+                "engineering": "Baseline contact"
+              }
+            },
+            {
+              "action": "contact",
+              "target": "poor",
+              "label": {
+                "beginner": "Simulate poor contact",
+                "engineering": "Increase interface resistance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "poor",
+          "focus": [
+            "thermal-interface",
+            "heatsink"
+          ],
+          "evidence": [
+            "J01",
+            "K05–K08"
+          ],
+          "transcript": {
+            "beginner": "Heat has trouble crossing from the processor to the cooler. Even a working fan may struggle to help.",
+            "engineering": "Higher contact resistance requires a larger temperature difference at the same heat flow. This branch varies contact alone."
+          },
+          "choices": [
+            {
+              "action": "next",
+              "target": "compare",
+              "label": {
+                "beginner": "Continue",
+                "engineering": "Next step"
+              }
+            }
+          ]
+        },
+        {
+          "id": "conduct",
+          "focus": [
+            "heatsink",
+            "heatpipe"
+          ],
+          "evidence": [
+            "J01",
+            "J02"
+          ],
+          "transcript": {
+            "beginner": "Heat crosses the contact layer and travels through the cooler toward its fins.",
+            "engineering": "Assume effective conduction through the interface and heat transport along the heatpipe to the fin region. Vary only air movement."
+          },
+          "choices": [
+            {
+              "action": "clear",
+              "target": "reject",
+              "label": {
+                "beginner": "Let air pass",
+                "engineering": "Baseline airflow"
+              }
+            },
+            {
+              "action": "blocked",
+              "target": "restrict",
+              "label": {
+                "beginner": "Simulate blocked airflow",
+                "engineering": "Reduce airflow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "reject",
+          "focus": [
+            "heatsink",
+            "fan"
+          ],
+          "evidence": [
+            "J02",
+            "J03"
+          ],
+          "transcript": {
+            "beginner": "Moving air carries heat away from the fins. Keep this example for comparison.",
+            "engineering": "Forced convection transfers heat from fins to air. This is the reference case at the chosen load."
+          },
+          "choices": [
+            {
+              "action": "next",
+              "target": "compare",
+              "label": {
+                "beginner": "Continue",
+                "engineering": "Next step"
+              }
+            }
+          ]
+        },
+        {
+          "id": "restrict",
+          "focus": [
+            "fan",
+            "heatsink"
+          ],
+          "evidence": [
+            "J03",
+            "K05–K08"
+          ],
+          "transcript": {
+            "beginner": "The fan spins, but less air passes through the fins. Heat leaves more slowly at the same temperature.",
+            "engineering": "Reduced flow weakens convective cooling. At the original temperature difference, heat rejection drops and stored heat increases."
+          },
+          "choices": [
+            {
+              "action": "next",
+              "target": "compare",
+              "label": {
+                "beginner": "Continue",
+                "engineering": "Next step"
+              }
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "focus": [
+            "cpu",
+            "heatsink",
+            "fan"
+          ],
+          "evidence": [
+            "K05–K08",
+            "J01",
+            "J03"
+          ],
+          "transcript": {
+            "beginner": "Compare the paths. Heat can get stuck before it reaches the cooler or as it leaves the fins. Replay with a different choice.",
+            "engineering": "Both faults can raise processor temperature at equal load. Compare the selected path with baseline. A clock sample alone cannot establish throttling or identify a failed component."
+          },
+          "choices": []
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "component": "cpu",
+      "kind": "isolated-study",
+      "node": "study_cpu",
+      "placement": "unverified",
+      "label": {
+        "beginner": "Processor",
+        "engineering": "CPU core activity"
+      },
+      "evidence": "D16"
+    },
+    {
+      "component": "memory",
+      "kind": "isolated-study",
+      "node": "study_memory",
+      "placement": "unverified",
+      "label": {
+        "beginner": "Working memory",
+        "engineering": "DDR4 memory subsystem"
+      },
+      "evidence": "D10"
+    },
+    {
+      "component": "memory-controller",
+      "kind": "diagram",
+      "node": null,
+      "placement": "unverified",
+      "label": {
+        "beginner": "Memory organizer",
+        "engineering": "Memory controller function"
+      },
+      "evidence": "M08"
+    },
+    {
+      "component": "system",
+      "kind": "diagram",
+      "node": null,
+      "placement": "unverified",
+      "label": {
+        "beginner": "Laptop",
+        "engineering": "System state"
+      },
+      "evidence": "D01"
+    },
+    {
+      "component": "uefi",
+      "kind": "diagram",
+      "node": null,
+      "placement": "unverified",
+      "label": {
+        "beginner": "Startup software",
+        "engineering": "UEFI firmware"
+      },
+      "evidence": "D06"
+    },
+    {
+      "component": "hdd",
+      "kind": "isolated-study",
+      "node": "study_hdd",
+      "placement": "unverified",
+      "label": {
+        "beginner": "Hard drive",
+        "engineering": "SATA hard drive"
+      },
+      "evidence": "D05"
+    },
+    {
+      "component": "thermal-interface",
+      "kind": "diagram",
+      "node": null,
+      "placement": "unverified",
+      "label": {
+        "beginner": "Contact layer",
+        "engineering": "Thermal interface"
+      },
+      "evidence": "J01"
+    },
+    {
+      "component": "heatsink",
+      "kind": "isolated-study",
+      "node": "study_heatsink",
+      "placement": "unverified",
+      "label": {
+        "beginner": "Cooler",
+        "engineering": "Heatsink and fins"
+      },
+      "evidence": "J02"
+    },
+    {
+      "component": "heatpipe",
+      "kind": "isolated-study",
+      "node": "study_heatpipe",
+      "placement": "unverified",
+      "label": {
+        "beginner": "Heat carrier",
+        "engineering": "Heatpipe"
+      },
+      "evidence": "J02"
+    },
+    {
+      "component": "fan",
+      "kind": "isolated-study",
+      "node": "study_fan",
+      "placement": "unverified",
+      "label": {
+        "beginner": "Cooling fan",
+        "engineering": "Forced airflow fan"
+      },
+      "evidence": "J03"
+    }
+  ]
+}

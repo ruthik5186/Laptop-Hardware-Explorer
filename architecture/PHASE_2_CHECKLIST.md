@@ -1,6 +1,6 @@
 # Phase 2 checklist and development roadmap
 
-**In progress · checkpoint 024** · [Phase 1 accepted](../research/PHASE_1_CHECKLIST.md#review-decision)
+**Ready for owner review · checkpoint 025** · [Phase 1 accepted](../research/PHASE_1_CHECKLIST.md#review-decision)
 
 ## Architecture and component database
 
@@ -10,7 +10,10 @@
 - [x] Check eight records, four directed relationships, source IDs and invalid example mutations against the draft constraints.
 - [x] Complete the [inventory coverage matrix](ASSEMBLY_COVERAGE.md) for 55 records. Every Phase 1 assembly must have a record or documented deferral. Separate optional upgrades and installed hardware.
 - [x] Define 59 properties and units, owner-text evidence handling and conflict history in [v2](COMPONENT_DATABASE.md). Validate 127 claims, 14 relationships and [13 test cases](catalog.cases.json).
-- [ ] Specify and walk through lesson, asset binding and scenario records for a memory read, startup and thermal fault. Every ID must resolve and every path must have a text alternative.
+- [x] Define paired Beginner and Engineering objectives, transcripts, choices and self-checks in [three learning modules](learning.json).
+- [x] Walk through all eight [scenario paths](LEARNING_AND_SIMULATION.md) for memory reads, startup and thermal faults in both modes.
+- [x] Map ten focus components to six isolated-study reservations and four diagram-only bindings. Require text fallback and block unverified placement.
+- [x] Validate the [schema](learning.schema.json), references, reachable steps and 16 mode/path combinations with [offline checks](check_learning.py). Reject 12 invalid mutations.
 - [ ] Review the proposed budgets and contracts with the owner. Record architecture approval before application implementation.
 
 ## Development roadmap

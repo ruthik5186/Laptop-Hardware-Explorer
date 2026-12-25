@@ -45,6 +45,8 @@ Zustand owns only transient state such as explosion fraction, active scenario st
 
 Open memory in engineering mode. The panel joins the two slot records and U09 channel evidence. Selecting the CPU read step highlights CPU and memory in SVG. The same IDs may highlight approved 3D nodes. A step advances only through a declared transition. A missing target stops playback and presents the transcript. Reset clears highlights and restores the original view. Sales memory stays in its comparison section throughout.
 
+The [learning and simulation contract](LEARNING_AND_SIMULATION.md) specifies the two modes, branch history, reset behavior and binding eligibility. [Learning records](learning.json) reference catalog v2 by component ID.
+
 ## Proposed source tree and dependencies
 
 | Future path | Tools and purpose |

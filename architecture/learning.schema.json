@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "modes": {
+      "type": "object",
+      "properties": {
+        "beginner": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "engineering": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "beginner",
+        "engineering"
+      ],
+      "additionalProperties": false
+    },
+    "lesson": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "scenario": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "objective": {
+          "$ref": "#/$defs/modes"
+        },
+        "question": {
+          "$ref": "#/$defs/modes"
+        },
+        "answer": {
+          "$ref": "#/$defs/modes"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "scenario",
+        "objective",
+        "question",
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "choice": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "label": {
+          "$ref": "#/$defs/modes"
+        }
+      },
+      "required": [
+        "action",
+        "target",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "focus": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{2}(–[A-Z][0-9]{2})?$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "transcript": {
+          "$ref": "#/$defs/modes"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "focus",
+        "evidence",
+        "transcript",
+        "choices"
+      ],
+      "additionalProperties": false
+    },
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "kind": {
+          "enum": [
+            "diagram",
+            "isolated-study"
+          ]
+        },
+        "node": {},
+        "placement": {
+          "const": "unverified"
+        },
+        "label": {
+          "$ref": "#/$defs/modes"
+        },
+        "evidence": {
+          "type": "string",
+          "pattern": "^[A-Z][0-9]{2}(–[A-Z][0-9]{2})?$"
+        }
+      },
+      "required": [
+        "component",
+        "kind",
+        "node",
+        "placement",
+        "label",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "diagram"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "node": {
+            "const": null
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "node": {
+            "type": "string",
+            "pattern": "^study_[a-z][a-z0-9-]*$"
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "catalogVersion": {
+      "const": 2
+    },
+    "mtm": {
+      "const": "82FJ00A0IH"
+    },
+    "classification": {
+      "const": "Engineering inference"
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lesson"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scenario"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/binding"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "catalogVersion",
+    "mtm",
+    "classification",
+    "lessons",
+    "scenarios",
+    "bindings"
+  ],
+  "additionalProperties": false
+}

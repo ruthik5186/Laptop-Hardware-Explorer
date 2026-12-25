@@ -9,7 +9,8 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 - [Checklist and measurable roadmap](architecture/PHASE_2_CHECKLIST.md)
 - [Technical architecture, dependencies and proposed folders](architecture/TECHNICAL_ARCHITECTURE.md)
 - [Component database design](architecture/COMPONENT_DATABASE.md) · [Schema](architecture/catalog.schema.json) · [Current catalog](architecture/catalog.json)
-- [Assembly coverage and units](architecture/ASSEMBLY_COVERAGE.md) · [Checkpoint 024](checkpoints/CHECKPOINT_024.md)
+- [Assembly coverage and units](architecture/ASSEMBLY_COVERAGE.md) · [Learning and simulation design](architecture/LEARNING_AND_SIMULATION.md)
+- [Beginner and Engineering records](architecture/learning.json) · [Checkpoint 025](checkpoints/CHECKPOINT_025.md)
 
 ## Current research
 
