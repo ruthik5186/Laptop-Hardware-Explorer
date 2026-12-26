@@ -77,6 +77,13 @@ it('fits the exported fan intake and copper tube to rectified service landmarks'
   const ring = vertices('study_fan', 'Bezel').filter(([x,y,z]) =>
     Math.abs(z-11.6) < .01 && Math.abs(Math.hypot(x-57.85,y-57.49)-23) < .05);
   expect(new Set(ring.map(([x,y]) => [x,y].join())).size).toBeGreaterThanOrEqual(96);
+  const lip = vertices('study_fan', 'Keys').filter(([, , z]) => Math.abs(z-11.9) < .01);
+  expect(lip.length).toBeGreaterThanOrEqual(192);
+  for (const [x,y] of lip) {
+    const radius = Math.hypot(x-57.85,y-57.49);
+    expect(radius).toBeGreaterThan(23);
+    expect(radius).toBeLessThan(24);
+  }
   // The two vertices straddling the crown are symmetric about the tube axis.
   const crown = vertices('study_heatpipe', 'Copper').filter(([, ,z]) => z > 14.35);
   for (const [x, y] of [[78.3,-3.1], [124.8,.4], [138.9,60], [128.9,89.8], [58.8,98.1], [25,99]] as const) {

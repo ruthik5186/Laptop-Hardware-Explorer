@@ -278,6 +278,15 @@ test('portrait preset extracts seven local surfaces and runs a cancellable orbit
     if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) errors.push(message.text());
   });
   await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype;
+    const draw = gl.drawElements;
+    gl.drawElements = function (...args) {
+      if (!document.body.dataset.prepared && this.isEnabled(this.SCISSOR_TEST) &&
+          this.getParameter(this.SCISSOR_BOX)[2] <= 2) {
+        document.body.dataset.prepared = 'true';
+      }
+      return draw.apply(this, args);
+    };
     const prototype = CanvasRenderingContext2D.prototype;
     prototype.drawImage = new Proxy(prototype.drawImage, {
       apply(draw, context, args) {
@@ -301,8 +310,15 @@ test('portrait preset extracts seven local surfaces and runs a cancellable orbit
   await expect(page.locator('body')).toHaveAttribute('data-local-crops', '7');
   const canvas = page.locator('canvas');
   const width = await canvas.evaluate(el => (el as HTMLCanvasElement).width);
+  await expect(page.locator('body')).toHaveAttribute('data-prepared', 'true');
+  const scissored = () => canvas.evaluate(el => {
+    const gl = (el as HTMLCanvasElement).getContext('webgl2')!;
+    return gl.isEnabled(gl.SCISSOR_TEST);
+  });
+  expect(await scissored()).toBe(false);
   await click('Test 30 FPS');
   await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).width), { timeout: 15000 }).toBeLessThan(width);
+  expect(await scissored()).toBe(false);
   await click('Stop orbit test');
   await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).width), { timeout: 15000 }).toEqual(width);
   await click('Remove photo');

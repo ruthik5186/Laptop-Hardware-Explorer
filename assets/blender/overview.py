@@ -601,4 +601,40 @@ box(drive, (-60, -74, 8.36), (2, 56, .3), film)
 teeth = material("Cover contacts", (.72, .47, .19), .68)
 for i in range(5):
     box(drive, (-59.22, -92+i*1.8, 7.15), (.42, .8, .6), teeth)
+# Revolve a section from the inside edge outward. Hidden backs sit
+# inside the existing solid, leaving a continuous top and bevel.
+def turned(part, x, y, profile, mat, segments=64):
+    vertices, faces = [], []
+    for radius, z in profile:
+        for i in range(segments):
+            a = math.tau*i/segments
+            vertices.append(((x+radius*math.cos(a))/1000, (y+radius*math.sin(a))/1000, z/1000))
+    for j in range(0, len(vertices)-segments, segments):
+        for i in range(segments):
+            a, b = j+i, j+(i+1)%segments
+            faces.append((a, a+segments, b+segments, b))
+    mesh = bpy.data.meshes.new("Rolled edge")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new("Rolled edge", mesh)
+    bpy.context.collection.objects.link(obj)
+    parts[part].append(obj)
+
+# Moulded intake lip, hub tooling ridge and stamped bearing cap.
+turned(fan, cx, cy, [(23,11.59), (23.24,11.9), (23.65,11.9), (24.1,11.58)], key, 96)
+turned(fan, cx, cy, [(10.45,13.04), (10.65,13.27), (10.95,13.27), (11.2,13.04)], shell)
+disc(fan, cx, cy, 13.34, 1.35, .13, rim)
+disc(fan, cx, cy, 13.42, .58, .08, dark)
+# Recessed latch seams on the duct stops.
+for y in (56, 61):
+    for x in (87, 99):
+        box(fan, (x,y,12.67), (1.8,1.35,.11), dark)
+
+# Rolled nickel cell rim and folded contact fingers on the retaining clip.
+nickel = material("Nickel crimp", (.58,.56,.52), .88, .29)
+turned(rtc, -24, -94, [(8.25,9.05), (8.48,9.21), (8.76,9.26), (9.27,9.11), (9.58,8.76)], nickel)
+for y in (-95.25, -92.75):
+    strips(rtc, "Spring", [[((x,y+.38), (x,y-.38), z, z+.18)
+        for x,z in [(-18,9.03), (-16.6,9.44), (-14.5,9.49), (-12.5,8.88)]]], nickel)
+box(rtc, (-12.5,-94,8.98), (1.4,3.25,.21), nickel)
 export("studies.glb")

@@ -115,3 +115,7 @@ The [platter finish](../../src/features/viewer/platter.ts) uses circumferential 
 ## Board inspection details — checkpoint 039
 
 The two larger USB openings and the adjacent compact opening use separate metal walls, a recessed backing, an insulating tongue and raised contacts. Stamped retention tabs distinguish the larger shells. Board close-ups add terminal ends and switching-package leads around the example inductors, plus end stops and solder pads on the flex connector. Existing portrait, service manual and PSREF references inform the layout. These features illustrate construction. The pin counts, shape of the interior, solder pads and electrical routing have not been verified against the owner’s board.
+
+## Fan and cell finishes — checkpoint 040
+
+The intake lip follows the existing 23 mm radius opening and its fitted centre. The raised hub ridge, bearing cap and two pairs of latch seams suggest moulded construction. The rolled metal rim and twin spring fingers illustrate how a cell can be retained. The service portrait informs the relative locations and overall appearance. These profiles, materials and small dimensions are estimates. They do not establish the cell chemistry, model or service procedure. No owner image or identifying mark is embedded in the GLB.

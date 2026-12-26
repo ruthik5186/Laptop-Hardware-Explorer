@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 039**
+**In progress · checkpoint 040**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -36,7 +36,9 @@
 - [x] Add recessed port shells, contacts, power component leads and ribbon connector details. Inspect the three board close-ups.
 - [x] Prepare motion shaders and reuse conservative face lists. Test closed-drive occlusion and reveal cases.
 - [x] Report frame gap percentiles and stalls over 100 ms alongside six interval rates.
-- [ ] Investigate remaining gaps over 100 ms, especially the early model-only stall.
+- [x] Prepare motion geometry during the initial draw and measure early and later gaps separately.
+- [x] Add the fan intake lip, bearing cap, hub ridge and RTC cell retainer. Check the intake radius against the exported mesh.
+- [ ] Reduce remaining gaps over 100 ms and confirm the impact on the physical laptop.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
 
@@ -48,20 +50,35 @@ Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/view
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 039
+## Asset manifest · revision 040
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
 | [Exterior](../public/models/overview.glb) | display, keyboard, case, touchpad | 1,270,224 | 7,404 |
-| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 3,031,124 | 40,628 |
+| [Internal studies](../public/models/studies.glb) | study_cpu, study_memory, study_hdd, study_fan, study_heatsink, study_heatpipe, study_board, study_battery, study_wifi, study_rtc | 3,138,064 | 42,288 |
 
-The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034) and three [original circuit and module textures](../assets/blender/CREDITS.md#internal-surface-reconstruction--checkpoint-035). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 4.33 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
+The exterior embeds one 2048 × 1356 keyboard photo. The internal model embeds two [original labels](../assets/blender/CREDITS.md#battery-and-storage-reconstruction--checkpoint-034) and three [original circuit and module textures](../assets/blender/CREDITS.md#internal-surface-reconstruction--checkpoint-035). A shared [studio environment](../public/models/studio.hdr) adds 1,508,872 bytes on opening 3D. Each GLB stays below 3 MiB. Including the HDR, the first exterior load takes 2.65 MiB and the first internal load takes 4.43 MiB before transport compression. The [viewer manifest](../src/features/viewer/parts.ts) maps node names to catalog IDs. The loader verifies a unique match for each expected root.
 
 Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or isolate it at the center. Switch selections while isolated to compare parts. Reset restores the whole study. The spacing, dimensions, chip counts and HDD cutaway are teaching illustrations. D16, D10 and D05 identify the processor, RAM and drive. D08 and J02–J03 describe the cooling assembly. [Study bindings](../architecture/LEARNING_AND_SIMULATION.md#binding-and-accessibility-rules)
 
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 040 verification
+
+Run `npm run build` followed by `npm run benchmark -- --software --sustained --require-30 --photo="/path/to/laptop.jpeg"`. Repeat without the photo argument. For the physical laptop, use the [offline viewer](README.md#offline-laptop-test) in the foreground at 1366 × 768 and choose **Test 30 FPS**. Record the six rates and gap statistics.
+
+Cloud Chromium 156.0.8078.79 used SwiftShader and the default compositor. The software benchmark measures WebGL clears. The initial preparation draw runs with automatic clearing disabled and finishes before sampling. Each 10-second window requires at least 300 clears. The first-second maximum includes time to first clear and gaps beginning before 1,000 ms. Later counts include gaps starting at or after that boundary.
+
+| Orbit | FPS by 10-second interval | Mean FPS | First second max | p95 / p99 gap | Longest gap | Over 100 ms, total / later |
+|---|---|---:|---:|---:|---:|---:|
+| Original portrait | 38.1, 54.8, 56.9, 49.5, 47.4, 54.8 | 50.3 | 139.7 ms | 45.8 / 82.5 ms | 150.4 ms | 11 / 10 |
+| Model only | 46.2, 44.2, 58.0, 51.6, 50.3, 47.9 | 49.7 | 52.4 ms | 45.7 / 80.1 ms | 204.2 ms | 16 / 16 |
+
+Both runs met the interval target and recorded zero clears before and after motion in the idle samples. The buffer returned to 635 px from the same motion widths as 039, 228 px with the seven portrait crops and 285 px without.
+
+The early model-only stall in 039 reached 250.6 ms. The worst gap this time began 15.4 seconds into motion. Compared with the archived runs, the portrait peak fell from 159.8 to 150.4 ms. The portrait count over 100 ms held at 11 and the model-only count rose from 7 to 16. Cloud scheduling and machine load vary between runs. These samples do not isolate the effect of the code change or verify the Lenovo display.
 
 ## Checkpoint 039 verification
 

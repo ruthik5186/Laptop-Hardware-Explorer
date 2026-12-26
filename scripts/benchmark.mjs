@@ -84,6 +84,8 @@ try {
       tenSecondFps: windows, slowestGapMs: deltas.at(-1), clears: times.length, meanFps: times.length * 1000 / elapsed,
       medianFps: 1000 / deltas[Math.floor(deltas.length/2)],
       firstFrameMs: times[0] - start,
+      firstSecondMaxGapMs: Math.max(times[0] - start, ...gaps.filter((_, i) => times[i] - start < 1000)),
+      laterGapsOver100Ms: gaps.filter((gap, i) => times[i] - start >= 1000 && gap > 100).length,
       worstGapStartMs: times[gaps.indexOf(deltas.at(-1))] - start,
       p95GapMs: percentile(.95), p99GapMs: percentile(.99),
       gapsOver100Ms: gaps.filter(gap => gap > 100).length,

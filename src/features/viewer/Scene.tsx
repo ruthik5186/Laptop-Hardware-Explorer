@@ -5,7 +5,7 @@ import { frameCounters } from './OrbitTest';
 import { crops, extractCrop } from './serviceTextures';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { WebGLRenderer, FrontSide, Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3 } from 'three';
+import { WebGLRenderer, FrontSide, Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3, Vector4 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -192,6 +192,7 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
       };
       material.needsUpdate = true;
     }
+    scene.userData.prepareMotion = true;
     invalidate();
     return () => {
       for (const [material, [original]] of materials) {
@@ -240,13 +241,14 @@ const hiddenByLid = ['Polished platter', 'Graphite', 'Copper', 'Contacts', 'Beze
 function Model({ scene, view, selected, isolate, spread, select, photo, cutaway }: Props & { scene: Group }) {
   const invalidate = useThree(state => state.invalidate);
   const moving = useThree(state => state.performance.current < 1);
-  const get = useThree(state => state.get);
-  useEffect(() => {
-    // Wait for photo hooks and the initial full-detail pass. Compile on
-    // detached meshes so no preview frame is presented and no GL clear runs.
-    const timer = window.setTimeout(() => {
-      const state = get();
-      if (state.performance.current < 1) return;
+  useLayoutEffect(() => {
+    scene.userData.prepareMotion = true;
+  }, [scene, photo]);
+  useFrame(({ camera, gl }) => {
+    if (scene.userData.prepareMotion && !moving) {
+      scene.userData.prepareMotion = false;
+      // Exercise the actual drawing buffer and upload batch attributes once.
+      // Fiber clears this scissored pixel in the normal pass of this same frame.
       const previews = new Group();
       scene.traverse(child => {
         if (!(child instanceof Mesh) || child.userData.batched) return;
@@ -256,11 +258,20 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         material.side = finish.transparent ? finish.side : FrontSide;
         previews.add(new Mesh(child.geometry, material));
       });
-      void state.gl.compileAsync(previews, state.camera, state.scene);
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [scene, photo, get]);
-  useFrame(({ camera }) => {
+      const scissor = gl.getScissor(new Vector4());
+      const enabled = gl.getScissorTest();
+      const clear = gl.autoClear;
+      try {
+        gl.autoClear = false;
+        gl.setScissor(0, 0, 1, 1);
+        gl.setScissorTest(true);
+        gl.render(previews, camera);
+      } finally {
+        gl.setScissorTest(enabled);
+        gl.setScissor(scissor);
+        gl.autoClear = clear;
+      }
+    }
     if (!moving || isolate || view !== 'studies') return;
     // Assembly groups translate vertically for lift. Their mesh vertices
     // already share the chassis frame, so only that offset needs undoing.
