@@ -69,7 +69,9 @@ try {
     const elapsed = performance.now() - start;
     const times = window.clears.slice();
     if (times.length < 2) throw Error('Orbit produced too few frames');
-    const deltas = times.slice(1).map((value, i) => value - times[i]).sort((a,b) => a-b);
+    const gaps = times.slice(1).map((value, i) => value - times[i]);
+    const deltas = gaps.slice().sort((a,b) => a-b);
+    const percentile = p => deltas[Math.ceil(p * deltas.length) - 1];
     const windows = Array.from({ length: duration / 10000 }, (_, index) => {
       const from = start + index * 10000;
       return times.filter(t => t >= from && t < from + 10000).length / 10;
@@ -81,6 +83,10 @@ try {
     return { renderer, desynchronized: gl.getContextAttributes()?.desynchronized ?? false, idle, postOrbitIdle: window.clears.length - afterMotion,
       tenSecondFps: windows, slowestGapMs: deltas.at(-1), clears: times.length, meanFps: times.length * 1000 / elapsed,
       medianFps: 1000 / deltas[Math.floor(deltas.length/2)],
+      firstFrameMs: times[0] - start,
+      worstGapStartMs: times[gaps.indexOf(deltas.at(-1))] - start,
+      p95GapMs: percentile(.95), p99GapMs: percentile(.99),
+      gapsOver100Ms: gaps.filter(gap => gap > 100).length,
       fullWidth, movingWidth, restoredWidth: surface.width };
   }, seconds * 1000);
   if (errors.length) throw Error(errors.join('\n'));

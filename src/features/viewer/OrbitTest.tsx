@@ -20,6 +20,8 @@ export function OrbitTest({ stage, mode }: { stage: RefObject<HTMLDivElement | n
     const viewport = window.innerWidth + ' × ' + window.innerHeight;
     const rates = Array<number>(6).fill(0);
     const start = performance.now() + 2000;
+    const gaps: number[] = [];
+    let previous: number | undefined;
     let last = frames();
     let request = 0;
     function interrupt() {
@@ -33,11 +35,21 @@ export function OrbitTest({ stage, mode }: { stage: RefObject<HTMLDivElement | n
       if (index >= rates.length) {
         output.current?.scrollIntoView({ block: 'nearest' });
         const pass = rates.every(count => count >= 300);
+        gaps.sort((a, b) => a - b);
+        const timing = gaps.length
+          ? [`99% of frame gaps ≤ ${Math.ceil(gaps[Math.ceil(.99*gaps.length)-1]!)} ms`,
+              `Longest gap ${Math.round(gaps.at(-1)!)} ms`,
+              `${gaps.filter(gap => gap > 100).length} over 100 ms`]
+          : ['Too few frames to measure gaps'];
         return finish([pass ? '30 FPS sustained' : 'Below 30 FPS', mode, viewport,
-          rates.map(count => (count / 10).toFixed(1)).join(' / ') + ' FPS'].join(' · '));
+          rates.map(count => (count / 10).toFixed(1)).join(' / ') + ' FPS', ...timing].join(' · '));
       }
       // Count at most one new render per animation frame, including after stalls.
-      if (index >= 0 && current > last) rates[index] = rates[index]! + 1;
+      if (index >= 0 && current > last) {
+        rates[index] = rates[index]! + 1;
+        if (previous !== undefined) gaps.push(elapsed - previous);
+        previous = elapsed;
+      }
       last = current;
       canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
       request = requestAnimationFrame(tick);

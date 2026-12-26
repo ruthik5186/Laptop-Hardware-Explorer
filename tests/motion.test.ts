@@ -1,7 +1,7 @@
 import { finishPlatter } from '../src/features/viewer/platter';
 import { expect, it } from 'vitest';
-import { BoxGeometry, CylinderGeometry, MeshPhysicalMaterial, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
-import { batchSolids, faceFilter } from '../src/features/viewer/motion';
+import { Box3, Vector3, BoxGeometry, CylinderGeometry, MeshPhysicalMaterial, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
+import { batchSolids, behindDriveLid, faceFilter } from '../src/features/viewer/motion';
 
 it('batches the same faces with linear colours and keeps maps and fine details separate', () => {
   const group = new Group();
@@ -72,4 +72,33 @@ it('keeps platter tangents perpendicular and the cutaway material identifiable',
     expect(Math.hypot(tangent.getX(i), tangent.getZ(i))).toBeCloseTo(1, 5);
     expect(tangent.getX(i)*normal.getX(i) + tangent.getZ(i)*normal.getZ(i)).toBeCloseTo(0, 5);
   }
+});
+
+it('reuses a conservative set near the pole and refreshes it outside the camera region', () => {
+  const box = new BoxGeometry(.01, .01, .01);
+  const filter = faceFilter(box);
+  const index = box.index!;
+  filter(.006, .5, 0, false);
+  const version = index.version;
+  const faces = Array.from(index.array.slice(0, box.drawRange.count));
+  // At the opposite azimuth the previously hidden left face becomes visible.
+  filter(-.006, .5, 0, false);
+  expect(index.version).toBe(version);
+  expect(faces).toContain(4);
+  filter(-.4, .5, 0, false);
+  expect(index.version).toBeGreaterThan(version);
+  expect(box.drawRange.count).toBeLessThan(faces.length);
+  filter(-.4, .5, 0, true);
+  expect(box.drawRange.count).toBe(index.count);
+});
+
+it('only skips drive geometry fully behind the closed lid', () => {
+  const bounds = new Box3(new Vector3(-.15, .001, .04), new Vector3(-.065, .005, .10));
+  const above = new Vector3(0, .5, 0);
+  expect(behindDriveLid(bounds, above, 0)).toBe(true);
+  expect(behindDriveLid(bounds, above, .495)).toBe(false);
+  expect(behindDriveLid(bounds, new Vector3(0, -.5, 0), 0)).toBe(false);
+  expect(behindDriveLid(bounds, new Vector3(2, .05, 0), 0)).toBe(false);
+  bounds.max.y = .006;
+  expect(behindDriveLid(bounds, above, 0)).toBe(false);
 });

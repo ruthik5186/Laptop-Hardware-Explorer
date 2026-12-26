@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { finishPlatter } from './platter';
-import { batchSolids } from './motion';
+import { batchSolids, behindDriveLid } from './motion';
 import { frameCounters } from './OrbitTest';
 import { crops, extractCrop } from './serviceTextures';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -240,12 +240,35 @@ const hiddenByLid = ['Polished platter', 'Graphite', 'Copper', 'Contacts', 'Beze
 function Model({ scene, view, selected, isolate, spread, select, photo, cutaway }: Props & { scene: Group }) {
   const invalidate = useThree(state => state.invalidate);
   const moving = useThree(state => state.performance.current < 1);
+  const get = useThree(state => state.get);
+  useEffect(() => {
+    // Wait for photo hooks and the initial full-detail pass. Compile on
+    // detached meshes so no preview frame is presented and no GL clear runs.
+    const timer = window.setTimeout(() => {
+      const state = get();
+      if (state.performance.current < 1) return;
+      const previews = new Group();
+      scene.traverse(child => {
+        if (!(child instanceof Mesh) || child.userData.batched) return;
+        const finish: MeshStandardMaterial = child.userData.finish ?? child.material;
+        const material = child.userData.preview ??= previewMaterial(finish);
+        material.transparent = finish.transparent;
+        material.side = finish.transparent ? finish.side : FrontSide;
+        previews.add(new Mesh(child.geometry, material));
+      });
+      void state.gl.compileAsync(previews, state.camera, state.scene);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [scene, photo, get]);
   useFrame(({ camera }) => {
     if (!moving || isolate || view !== 'studies') return;
     // Assembly groups translate vertically for lift. Their mesh vertices
     // already share the chassis frame, so only that offset needs undoing.
     for (const part of scene.children) {
       for (const mesh of part.children) {
+        if (!cutaway && mesh.userData.underLid) {
+          mesh.visible = !behindDriveLid(mesh.userData.underLid, camera.position, part.position.y);
+        }
         if (!mesh.visible || !mesh.userData.filterFaces) continue;
         const { x, y, z } = camera.position;
         const reveal = selected === 'cpu' && part.name === 'study_heatpipe';
@@ -333,7 +356,10 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
   const detail = angle === 'power' || angle === 'ribbon' || angle === 'ports';
   const target = detail ? targets[angle] : targets[view];
   const controls = useRef<Controls>(null);
-  const { camera, size, gl, invalidate } = useThree();
+  const camera = useThree(state => state.camera);
+  const size = useThree(state => state.size);
+  const gl = useThree(state => state.gl);
+  const invalidate = useThree(state => state.invalidate);
   useLayoutEffect(() => {
     const distance = (detail ? .082 : view === 'overview' ? .59 : .49) * Math.max(1, size.height / size.width);
     if (view === 'overview') camera.position.set(.42, .42, .8);
@@ -352,9 +378,11 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
     const canvas = gl.domElement;
     canvas.tabIndex = 0;
     canvas.setAttribute('aria-label', 'Orbit laptop with arrow keys and zoom with plus or minus');
+    const angle = new Spherical();
+    const offset = new Vector3();
     function move(e: KeyboardEvent) {
       const pivot = controls.current?.target ?? target;
-      const angle = new Spherical().setFromVector3(camera.position.clone().sub(pivot));
+      angle.setFromVector3(offset.copy(camera.position).sub(pivot));
       switch (e.key) {
         case 'ArrowLeft': angle.theta -= .15; break;
         case 'ArrowRight': angle.theta += .15; break;
@@ -419,6 +447,11 @@ export default function Scene(props: Props) {
       }
       scene.traverse(child => {
         if (!(child instanceof Mesh)) return;
+        if (child.parent?.name === 'study_hdd' &&
+            ['Aluminium', 'Illustrative controller', 'PCB'].includes(child.material.name)) {
+          child.geometry.computeBoundingBox();
+          child.userData.underLid = child.geometry.boundingBox;
+        }
         if (child.material.name === 'Polished platter') finishPlatter(child);
         else child.material = child.material.clone();
       });

@@ -111,3 +111,7 @@ The impeller now uses curved blades that taper from the hub to the intake perime
 The drive cutaway adds a spindle cap, screw slots, pivot recess, arm markings and curved conductors. These are educational shapes beneath the cover. The service portrait shows only the covered bay. None of these internal details establish the actual mechanism inside the owner's drive. The photo and the five embedded image assets are unchanged.
 
 The [platter finish](../../src/features/viewer/platter.ts) uses circumferential tangents and a physically based anisotropic material for the full-detail pass. Its directional reflection comes from the studio environment and lights. No photograph of an opened drive was used.
+
+## Board inspection details — checkpoint 039
+
+The two larger USB openings and the adjacent compact opening use separate metal walls, a recessed backing, an insulating tongue and raised contacts. Stamped retention tabs distinguish the larger shells. Board close-ups add terminal ends and switching-package leads around the example inductors, plus end stops and solder pads on the flex connector. Existing portrait, service manual and PSREF references inform the layout. These features illustrate construction. The pin counts, shape of the interior, solder pads and electrical routing have not been verified against the owner’s board.

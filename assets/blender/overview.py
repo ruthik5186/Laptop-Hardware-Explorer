@@ -491,13 +491,50 @@ box(board, (19, -44, 4), (23, 6, 2), rim, .4)
 box(board, (19, -42, 5), (21, 2, 1), dark)
 for x in range(10, 29):
     box(board, (x, -46, 5), (.45, 4, .4), gold)
+# Metal returns, recessed inserts and stamped retention slots at the edge.
+# The visible contact pitch is illustrative, not a connector pinout.
 for y, width in ports:
-    box(board, (154, y, 6), (19, width, 6), silver, .7)
-    box(board, (163.6, y, 6), (.4, width-1, 4.5), dark)
-    if y in (-31, -55, -73):
-        box(board, (163.9, y, 6), (.4, width-3, 1.1), key)
-        for pin in (-3, -1, 1, 3):
-            box(board, (164.2, y+pin, 6.45), (.25, .6, .22), gold)
+    if y not in (-31, -55, -73):
+        box(board, (154, y, 6), (19, width, 6), silver, .7)
+        box(board, (163.6, y, 6), (.4, width-1, 4.5), dark)
+        continue
+    compact = y == -73
+    h = 3.5 if compact else 6
+    box(board, (150, y, 6), (11, width, h), silver, .45)
+    box(board, (155.7, y, 6), (.5, width-.7, h-.6), dark)
+    for sign in (-1, 1):
+        box(board, (159.5, y, 6+sign*(h/2-.18)), (8.6, width, .36), silver, .12)
+        box(board, (159.5, y+sign*(width/2-.2), 6), (8.6, .4, h-.72), silver, .12)
+        box(board, (151, y+sign*(width/2+.5), 3.35), (3.8, 1.2, .4), rim)
+        if not compact:
+            box(board, (160, y+sign*3.2, 9.02), (2.2, 2.6, .08), dark)
+            box(board, (159.55, y+sign*3.2, 9.09), (1.25, 2.2, .08), rim)
+        else:
+            # Rounded shoulders flank the smaller reversible insert.
+            for side in (-1, 1):
+                corner = box(board, (159.5, y+sign*4.3, 6+side*1.04), (8.6, .44, 1.23), silver)
+                corner.rotation_euler.x = -side*sign*math.pi/4
+    level = 6 if compact else 5.25
+    thickness = .64 if compact else 1.25
+    box(board, (159.6, y, level), (7.5, width-2.5, thickness), key, .2)
+    count, pitch = (10, .62) if compact else (4, 2.6)
+    for i in range(count):
+        offset = (i-(count-1)/2)*pitch
+        for side in ((-1, 1) if compact else (1,)):
+            box(board, (160.25, y+offset, level+side*thickness/2),
+                (5.5, .3 if compact else .82, .1), gold)
+# Exposed leads and end stops in the magnified power and flex views.
+for y in (30, 42, 54, 66):
+    for sign in (-1, 1):
+        box(board, (121, y+sign*4.15, 3.45), (5.7, .85, .7), rim)
+        for i in range(4):
+            box(board, (129+sign*2.72, y-2.4+i*1.6, 3.46), (.9, .77, .65), rim)
+    disc(board, 130.4, y+2, 5.04, .46, .12, rim)
+for x in (8.4, 29.6):
+    box(board, (x, -43.4, 5.4), (1.5, 4.6, 1.4), ceramic, .22)
+    box(board, (x, -46.2, 3.32), (2.15, 2.15, .48), silver)
+for i in range(10, 29):
+    box(board, (i, -47.65, 3.38), (.57, 1.55, .36), rim)
 for x in (-101, -32):
     box(board, (x, 97, 5), (47, 19, 8), dark, 3)
     disc(board, x, 99, 9, 8, 1, rim)
