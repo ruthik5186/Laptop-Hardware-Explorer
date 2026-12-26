@@ -1,16 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { finishMetal, machiningMap } from './finishes';
 import { finishSubstrate, solderJoints } from './processor';
+import { antennaLead, radioLabel } from './radio';
 import { finishPlatter } from './platter';
-import { batchSolids, behindDriveLid, prepareOrbit } from './motion';
+import { batchSolids, behindDriveLid, onMotionEnd, prepareOrbit } from './motion';
 import { frameCounters } from './OrbitTest';
 import { crops, extractCrop } from './serviceTextures';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { OrbitControls as Controls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { WebGLRenderer, FrontSide, Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3, Vector4 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { OrbitControls as Controls } from 'three-stdlib';
 import { closeups, assets, type Alignment, type Angle, type Selection, type View } from './parts';
 
 type Props = {
@@ -292,7 +292,7 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
       // Fiber clears this scissored pixel in the normal pass of this same frame.
       const previews = new Group();
       scene.traverse(child => {
-        if (!(child instanceof Mesh) || child.userData.batched) return;
+        if (!(child instanceof Mesh) || child.userData.batched || child.userData.inspectionOnly) return;
         const finish: MeshStandardMaterial = child.userData.finish ?? child.material;
         if (child.userData.filterFaces && !child.userData.prepared && !isolate) {
           prepareOrbit(child.userData.filterFaces, camera.position, child.parent!.position.y);
@@ -353,12 +353,13 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
       node.traverse(child => {
         if (!(child instanceof Mesh)) return;
         const finish: MeshStandardMaterial = child.userData.finish ??= child.material;
-        child.visible = !(moving && !isolate && fineDetails[part.id]?.includes(finish.name));
+        child.visible = !(moving && !isolate && child.userData.inspectionOnly);
         if (child.userData.motionBatch) child.visible = moving && !isolate;
         if (child.userData.batched && moving && !isolate) child.visible = false;
         if (part.id === 'hdd') {
           if (finish.name === 'Bay sheet') child.visible = !cutaway && !isolate;
-          else child.visible = cutaway ? !finish.name.startsWith('Cover') : !hiddenByLid.includes(finish.name);
+          else if (finish.name.startsWith('Cover')) child.visible &&= !cutaway;
+          else child.visible = cutaway || !hiddenByLid.includes(finish.name);
         }
         // Draw the opaque bay sheet ahead of the lid and the chassis last
         // so the depth test can reject covered fragments during motion.
@@ -370,7 +371,7 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         finish.opacity = reveal ? .48 : 1;
         finish.depthWrite = !reveal;
         finish.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
-        if (moving) {
+        if (moving && child.visible) {
           const preview: MeshBasicMaterial = child.userData.preview ??= previewMaterial(finish);
           if (!finish.vertexColors) preview.color.copy(finish.color).add(finish.emissive);
           preview.transparent = reveal;
@@ -391,9 +392,11 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
 
   return <>
     {moving && !isolate && <MotionQueue prepare={prepare} />}
-    <primitive object={scene} onClick={(event: import('@react-three/fiber').ThreeEvent<MouseEvent>) => {
+    <primitive object={scene} onClick={isolate ? undefined : (event: import('@react-three/fiber').ThreeEvent<MouseEvent>) => {
+      // Three raycasts hidden meshes too. Only the visible motion batches
+      // or inspection meshes can claim a click. Isolation has no other target.
+      if (event.delta > 4 || !event.object.visible) return;
       event.stopPropagation();
-      if (event.delta > 4) return;
       const part = assets[view].nodes.find(item => {
         const node = scene.getObjectByName(item.node)!;
         return node.getObjectById(event.object.id);
@@ -425,6 +428,36 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
   const size = useThree(state => state.size);
   const gl = useThree(state => state.gl);
   const invalidate = useThree(state => state.invalidate);
+  const get = useThree(state => state.get);
+  // Without damping or autorotation, the native controls update directly
+  // on pointer and wheel input. Keyboard and presets update explicitly.
+  useLayoutEffect(() => {
+    const orbit = new Controls(camera, gl.domElement);
+    controls.current = orbit;
+    orbit.enablePan = isolate;
+    orbit.minDistance = isolate ? .045 : .21;
+    orbit.maxDistance = 2;
+    function quality(bound: 'min' | 'max') {
+      const { performance, set } = get();
+      if (performance.current !== performance[bound]) {
+        set({ performance: { ...performance, current: performance[bound] } });
+      }
+    }
+    const end = onMotionEnd(() => quality('max'));
+    const change = () => {
+      quality('min');
+      end.restart(get().performance.debounce);
+      invalidate();
+    };
+    orbit.addEventListener('change', change);
+    return () => {
+      end.cancel();
+      quality('max');
+      orbit.removeEventListener('change', change);
+      orbit.dispose();
+      controls.current = null;
+    };
+  }, [camera, gl, isolate, invalidate, get]);
   useLayoutEffect(() => {
     const distance = (detail ? .082 : view === 'overview' ? .59 : .49) * Math.max(1, size.height / size.width);
     if (view === 'overview') camera.position.set(.42, .42, .8);
@@ -437,7 +470,7 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
     controls.current?.target.copy(target);
     controls.current?.update();
     invalidate();
-  }, [reset, angle, view, target, size.width, size.height, camera, invalidate]);
+  }, [reset, angle, view, target, size.width, size.height, camera, gl, isolate, invalidate, get]);
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -461,14 +494,12 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
       angle.phi = Math.max(.05, Math.min(Math.PI - .05, angle.phi));
       camera.position.setFromSpherical(angle).add(pivot);
       controls.current?.update();
-      invalidate();
     }
     canvas.addEventListener('keydown', move);
     return () => canvas.removeEventListener('keydown', move);
-  }, [camera, gl, invalidate, target]);
+  }, [camera, gl, target]);
 
-  return <OrbitControls regress ref={controls} enableDamping={false} enablePan={isolate}
-    target={target} minDistance={isolate ? .045 : .21} maxDistance={2} />;
+  return null;
 }
 
 export default function Scene(props: Props) {
@@ -522,6 +553,18 @@ export default function Scene(props: Props) {
         else child.material = child.material.clone();
         const part = child.parent?.name;
         const metal = child.material.name;
+        if (part === 'study_wifi') {
+          if (metal === 'Matte label') radioLabel(child);
+          if (metal === 'Keys' || metal === 'Brushed edge') {
+            const dark = metal === 'Keys';
+            child.geometry.dispose();
+            child.geometry = antennaLead(dark ? -.038 : -.033);
+            child.material.color.set(dark ? 0x29292c : 0xc2bdb5);
+            child.material.metalness = .02;
+            child.material.roughness = .53;
+          }
+          if (metal === 'Aluminium') finishMetal(child, grain ??= machiningMap());
+        }
         if (part === 'study_cpu' && metal === 'PCB') finishSubstrate(child);
         if (part === 'study_cpu' && metal === 'Brushed edge') {
           const original = child.geometry;
@@ -536,7 +579,18 @@ export default function Scene(props: Props) {
       });
       if (props.view === 'studies') {
         for (const part of assets.studies.nodes) {
-          if (part.id !== 'hdd') batchSolids(scene.getObjectByName(part.node)! as Group, fineDetails[part.id]);
+          const node = scene.getObjectByName(part.node)! as Group;
+          if (part.id === 'hdd') {
+            batchSolids(node, [], true);
+            continue;
+          }
+          const details = fineDetails[part.id];
+          for (const child of node.children) {
+            if (child instanceof Mesh && details?.includes(child.material.name)) {
+              child.userData.inspectionOnly = true;
+            }
+          }
+          batchSolids(node, details);
         }
       }
       scene.traverse(child => {

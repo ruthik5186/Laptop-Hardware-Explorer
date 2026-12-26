@@ -4,9 +4,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // The GLB stores each material as a separate mesh in chassis coordinates.
 // Combine solid colours within one selectable part, keeping UV maps, masks
 // and the removable drive cover on their original meshes.
-export function batchSolids(node: Group, details: readonly string[] = []) {
+export function batchSolids(node: Group, details: readonly string[] = [], coverOnly = false) {
   const sources = node.children.filter((child): child is Mesh<BufferGeometry, MeshStandardMaterial> =>
     child instanceof Mesh && child.material instanceof MeshStandardMaterial &&
+    (!coverOnly || child.material.name.startsWith('Cover')) &&
     !child.material.map && !details.includes(child.material.name));
   if (sources.length < 2) return;
   const pieces = sources.map(({ geometry, material }) => {
@@ -37,12 +38,12 @@ export function batchSolids(node: Group, details: readonly string[] = []) {
   }
   geometry.setAttribute('lit', new BufferAttribute(lit, 4));
   const material = new MeshStandardMaterial({ vertexColors: true, side: sources[0]!.material.side });
+  // Keep the same projection and cutaway rules as the original cover.
+  if (coverOnly) material.name = 'Cover assembly';
   const batch = new Mesh(geometry, material);
   batch.visible = false;
   batch.userData.motionBatch = true;
   if (geometry.index && geometry.index.count > 768) batch.userData.filterFaces = faceFilter(geometry);
-  // Original primitives retain selection and hit testing.
-  batch.raycast = () => {};
   for (const mesh of sources) mesh.userData.batched = true;
   node.add(batch);
 }
@@ -156,4 +157,34 @@ export function behindDriveLid(bounds: import('three').Box3, eye: Vector3, lift:
         bounds.max.z*(1-t) + eye.z*t >= .1039) return false;
   }
   return true;
+}
+
+// A timer can expire while the browser is blocked between two orbit inputs.
+// Allow queued input a repaint opportunity before restoring full inspection.
+export function onMotionEnd(restore: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let frame: number | undefined;
+  function cancel() {
+    clearTimeout(timer);
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    frame = undefined;
+  }
+  function finish() {
+    cancel();
+    restore();
+  }
+  return {
+    cancel,
+    restart(delay: number) {
+      cancel();
+      timer = setTimeout(() => {
+        // A suspended or saturated compositor may deliver no callbacks.
+        // Bound the extra wait to one more debounce period.
+        timer = setTimeout(finish, delay);
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(finish);
+        });
+      }, delay);
+    },
+  };
 }

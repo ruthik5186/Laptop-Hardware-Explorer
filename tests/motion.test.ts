@@ -1,8 +1,9 @@
+import { antennaLead } from '../src/features/viewer/radio';
 import { finishMetal, machiningMap } from '../src/features/viewer/finishes';
 import { finishPlatter } from '../src/features/viewer/platter';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { Box3, Vector3, BoxGeometry, CylinderGeometry, MeshPhysicalMaterial, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
-import { batchSolids, behindDriveLid, faceFilter, prepareOrbit } from '../src/features/viewer/motion';
+import { batchSolids, behindDriveLid, onMotionEnd, faceFilter, prepareOrbit } from '../src/features/viewer/motion';
 
 it('batches the same faces with linear colours and keeps maps and fine details separate', () => {
   const group = new Group();
@@ -191,4 +192,58 @@ it('prepares a lifted assembly for the first tilted orbit without further upload
     filter(.21*Math.sin(.15*i), .44, .21*Math.cos(.15*i), false);
   }
   expect(mesh.index!.version).toBe(uploads);
+});
+
+it('keeps drive electronics, bay sheet and the decal out of the cover batch', () => {
+  const group = new Group();
+  const meshes = ['Cover steel', 'Cover gasket', 'Cover label', 'Bay sheet', 'PCB'].map(name => {
+    const material = new MeshStandardMaterial();
+    material.name = name;
+    if (name === 'Cover label') material.map = new Texture();
+    return new Mesh(new BoxGeometry(), material);
+  });
+  group.add(...meshes);
+  batchSolids(group, [], true);
+  expect(meshes.map(mesh => !!mesh.userData.batched)).toEqual([true, true, false, false, false]);
+  expect((group.children[5] as Mesh<BoxGeometry, MeshStandardMaterial>).material.name).toBe('Cover assembly');
+});
+
+it('keeps both round antenna jackets anchored at their sockets and exits', () => {
+  for (const x of [-.038, -.033]) {
+    const lead = antennaLead(x);
+    const path = lead.parameters.path;
+    expect(path.getPoint(0).distanceTo(new Vector3(x, .00642, .054))).toBeLessThan(1e-7);
+    expect(path.getPoint(1).distanceTo(new Vector3(x, .006, .08))).toBeLessThan(1e-7);
+    expect(lead.index!.count/3).toBe(320);
+    expect(lead.getAttribute('position').array.every(Number.isFinite)).toBe(true);
+  }
+});
+
+it('keeps motion active when another input arrives after a blocked frame', () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('requestAnimationFrame', (fn: () => void) => setTimeout(fn, 16));
+  vi.stubGlobal('cancelAnimationFrame', clearTimeout);
+  try {
+    const restore = vi.fn();
+    const end = onMotionEnd(restore);
+    end.restart(650);
+    vi.advanceTimersByTime(666);
+    end.restart(650);
+    vi.advanceTimersByTime(650);
+    expect(restore).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(32);
+    expect(restore).toHaveBeenCalledOnce();
+    end.restart(650);
+    vi.advanceTimersByTime(650);
+    end.cancel();
+    vi.runAllTimers();
+    expect(restore).toHaveBeenCalledOnce();
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    end.restart(650);
+    vi.advanceTimersByTime(1300);
+    expect(restore).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
 });

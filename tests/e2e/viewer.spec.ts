@@ -340,3 +340,40 @@ test('portrait preset extracts seven local surfaces and runs a cancellable orbit
   await click('Remove photo');
   expect(errors).toEqual([]);
 });
+
+test('system board clicks ignore the hidden main battery', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('./#/viewer');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Internal parts').click();
+  await page.locator('svg').getByText('Main battery').click();
+  const laminate = page.locator('.stage svg path');
+  const shape = (await laminate.boundingBox())!;
+  // Exposed laminate between the Wi-Fi card and the memory slots.
+  await laminate.click({ position: { x: shape.width*.37, y: shape.height*.82 } });
+  await expect(button('System board')).toHaveAttribute('aria-pressed', 'true');
+  await button('Open 3D').click();
+  await expect(page.locator('canvas')).toHaveAccessibleName(/Orbit laptop/, { timeout: 30000 });
+  await expect(page.getByRole('status')).toHaveCount(0, { timeout: 30000 });
+  await button('Top view').click();
+  const canvas = page.locator('canvas');
+  async function pick(xMm: number, zMm: number) {
+    await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width >= c.clientWidth - 1), { timeout: 15000 }).toBe(true);
+    const box = (await canvas.boundingBox())!;
+    // Camera framing uses the shorter edge. A percentage of width can
+    // land on the battery lip at narrow widths. Aim in chassis millimetres.
+    const scale = Math.min(box.width, box.height) / (2 * 490 * Math.tan(22 * Math.PI / 180));
+    await canvas.click({ position: { x: box.width/2 + xMm*scale, y: box.height/2 + zMm*scale } });
+  }
+  await pick(-50, -30);
+  await expect(button('Main battery')).toHaveAttribute('aria-pressed', 'true');
+  await pick(25, 60); // Exposed controller between the radio and memory.
+  await expect(button('System board')).toHaveAttribute('aria-pressed', 'true');
+  await button('Isolate selection').click();
+  await button('Top view').click();
+  await pick(-50, -30);
+  await expect(button('System board')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Power stages')).toBeVisible();
+  await page.getByRole('link', { name: 'Explore system board' }).click();
+  await expect(page.getByRole('heading', { name: 'Motherboard' })).toBeVisible();
+});

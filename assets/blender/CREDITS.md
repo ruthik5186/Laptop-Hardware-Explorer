@@ -129,3 +129,7 @@ The [viewer finish](../../src/features/viewer/finishes.ts) generates a repeatabl
 The [processor finish](../../src/features/viewer/processor.ts) reads the underside contacts of the exported Brushed edge primitive. It replaces the 144 cylindrical placeholders with rounded solder profiles on the same grid while keeping the upper terminals and package height. The original shapes stay in the GLB for compatibility. The runtime mesh adds 27,072 triangles, bringing the internal source geometry after replacement to 69,360 triangles before motion-only copies.
 
 The green substrate, corner marker, trace patterns and plated vias are original procedural illustrations. The processor was under the cooler in the E41-55 portrait. The teaching model does not establish the actual package routing, solder count, pin assignment or material composition. The source photo is unchanged.
+
+## Wireless module · checkpoint 043
+
+The viewer uses the two antenna socket positions and cable exits from `overview.py`. The curved jackets, shield grain and educational 8822CE label are original illustrations. The cable bends and label typography are estimates. No device address, barcode or serial number is reproduced. The optional service photograph stays local.

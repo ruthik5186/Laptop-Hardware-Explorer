@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 042**
+**In progress · checkpoint 043**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -44,6 +44,10 @@
 - [x] Check start and end gaps in the 60-second test. Add a strict benchmark combining the six rate windows with a 100 ms gap limit.
 - [x] Precompute solid motion shading and skip camera visibility work for deferred draws.
 - [x] Replace processor contact placeholders at runtime and check contact count, package height, upper terminals and the 100k triangle limit.
+- [x] Make the exposed stepped board clickable in the diagram and exclude hidden components from 3D picking.
+- [x] Move camera updates to input events, skip warm-up for inspection-only meshes and combine solid drive cover draws.
+- [x] Add curved antenna jackets, shield grain and an illustrated Wi-Fi label. Check both cable ends.
+- [ ] Reproduce sustained 30 FPS in both modes with no gap above 100 ms on the current build.
 - [ ] Reduce remaining gaps over 100 ms and confirm the impact on the physical laptop.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
@@ -52,11 +56,11 @@
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,013 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,020 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 042
+## Asset manifest · revision 043
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -70,6 +74,26 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 043 verification
+
+**Selection.** Choose **Internal parts**. Click the stepped blue area between Wi-Fi and memory, then check **System board**. In the 3D top view, the pack and the exposed controller to its right have separate targets. After isolating the board, clicking where the pack used to be keeps the board selected. **Explore system board** opens Motherboard. The Playwright regression checks passed at desktop and 360 px widths. The test uses chassis millimetres to avoid accidentally targeting the battery lip on a narrow canvas.
+
+**Inspection.** Both GLBs are unchanged. The [wireless module](../assets/blender/CREDITS.md#wireless-module--checkpoint-043) replaces two 12-triangle bars with two 320-triangle tubes. Source geometry now totals 69,976 triangles before motion copies. Inspection includes an illustrated wireless label and brushed shield. The private viewer extracted all seven crops locally. No portrait or private bundle belongs in Git.
+
+**Timing.** Run `npm run build`, then `npm run benchmark -- --software --require-smooth`. Add `--photo="/path/to/laptop.jpeg"` for the portrait. The [offline procedure](README.md#offline-laptop-test) covers the Lenovo. The target remains 30 FPS in every consecutive 10-second window, no gap above 100 ms including the boundaries, zero idle clears and full resolution after motion.
+
+An intermediate model run ended at full width during sustained orbit. The 650 ms debounce could expire between delayed animation callbacks. The viewer now allows queued input to cancel restoration and limits this grace period to another 650 ms if callbacks stop. Unit tests exercise interrupted motion, cancellation and missing callbacks. An earlier version without the limit left the portrait at 228 px after the recovery period.
+
+Cloud Chromium 156.0.8078.79 used SwiftShader at 1366 × 768 with the default compositor. After one loading timeout, the final runs allowed 120 seconds for setup. The measurement duration and thresholds were unchanged.
+
+| Run | Six 10-second windows in FPS | Mean FPS | Gaps above 100 ms | Longest gap | Longest callback gap |
+|---|---|---:|---:|---:|---:|
+| 042 model rerun | 13.6, 1.3, 0.6, 1.5, 2.4, 5.3 | 4.1 | 92 | 6,115 ms | 6,100.8 ms |
+| 043 model | 25.8, 26.1, 5.1, 0.7, 0.2, 3.5 | 10.2 | 57 | 9,697.6 ms | 8,755 ms |
+| 043 portrait | 6.0, 6.4, 7.2, 0.3, 0.6, 5.1 | 4.3 | 153 | 9,984.2 ms | 9,375.1 ms |
+
+Both final runs returned to 635 px from 285 px and 228 px respectively, with zero idle clears before and after orbit. Both failed the rate and gap checks. The model rerun improved mean FPS and hitch count relative to the fresh 042 run, but its worst gap grew. The host reported 48% and 61% CPU steal time respectively from aggregate `/proc/stat` counters across each benchmark process, including setup. The callback pauses and large variation from archived results make it difficult to attribute the difference to code alone. The regression and physical E41-55 verification remain open.
 
 ## Checkpoint 042 verification
 

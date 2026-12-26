@@ -83,6 +83,10 @@ export function Viewer() {
             ) : internal ? (
               <svg role="img" aria-label={current.label + ' highlighted in study'} viewBox="-5 -5 340 240">
                 <rect width="330" height="230" rx="8" fill="#131619" stroke="#526570" />
+                {/* Stepped laminate underneath the removable assemblies. */}
+                <path d="M175 20H321V220H110V144H175Z" cursor="pointer"
+                  onClick={() => select('board')} fill={selected === 'board' ? '#19616b' : '#144364'}
+                  stroke={selected === 'board' ? '#62dce5' : '#526570'} />
                 {studies.map(part => {
                   const [x, y, w, h] = layout[part.id];
                   return <g key={part.id} transform={`translate(${x} ${y})`}
