@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { finishMetal, machiningMap } from './finishes';
 import { finishPlatter } from './platter';
-import { batchSolids, behindDriveLid } from './motion';
+import { batchSolids, behindDriveLid, prepareOrbit } from './motion';
 import { frameCounters } from './OrbitTest';
 import { crops, extractCrop } from './serviceTextures';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -64,6 +65,38 @@ function MotionResolution() {
   useLayoutEffect(() => {
     if (initial && current !== initial * factor) setDpr(initial * factor);
   }, [current, initial, factor, setDpr]);
+  return null;
+}
+
+// During motion, avoid queuing another stale camera position if the GPU
+// still has two outstanding draws. Poll once and retry on the next animation
+// frame, keeping the most recent input and the existing rendering settings.
+function MotionQueue() {
+  const renderer = useThree(state => state.gl);
+  const context = renderer.getContext() as WebGL2RenderingContext;
+  const pending = useRef<WebGLSync[]>([]);
+  useLayoutEffect(() => {
+    const queue = pending.current;
+    return () => {
+      for (const fence of queue) context.deleteSync(fence);
+      queue.length = 0;
+    };
+  }, [context]);
+  useFrame(({ scene, camera, invalidate }) => {
+    const queue = pending.current;
+    if (queue.length === 2) {
+      const oldest = queue[0]!;
+      if (context.clientWaitSync(oldest, 0, 0) === context.TIMEOUT_EXPIRED) {
+        invalidate();
+        return;
+      }
+      context.deleteSync(oldest);
+      queue.shift();
+    }
+    renderer.render(scene, camera);
+    const fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (fence) queue.push(fence);
+  }, 1);
   return null;
 }
 
@@ -253,6 +286,11 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
       scene.traverse(child => {
         if (!(child instanceof Mesh) || child.userData.batched) return;
         const finish: MeshStandardMaterial = child.userData.finish ?? child.material;
+        if (child.userData.filterFaces && !child.userData.prepared && !isolate) {
+          prepareOrbit(child.userData.filterFaces, camera.position, child.parent!.position.y);
+          child.geometry.index!.clearUpdateRanges();
+          child.userData.prepared = true;
+        }
         const material = child.userData.preview ??= previewMaterial(finish);
         material.transparent = finish.transparent;
         material.side = finish.transparent ? finish.side : FrontSide;
@@ -338,15 +376,18 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
     invalidate();
   }, [scene, view, selected, isolate, spread, moving, photo, cutaway, invalidate]);
 
-  return <primitive object={scene} onClick={(event: import('@react-three/fiber').ThreeEvent<MouseEvent>) => {
-    event.stopPropagation();
-    if (event.delta > 4) return;
-    const part = assets[view].nodes.find(item => {
-      const node = scene.getObjectByName(item.node)!;
-      return node.getObjectById(event.object.id);
-    });
-    if (part) select(part.id);
-  }} />;
+  return <>
+    {moving && !isolate && <MotionQueue />}
+    <primitive object={scene} onClick={(event: import('@react-three/fiber').ThreeEvent<MouseEvent>) => {
+      event.stopPropagation();
+      if (event.delta > 4) return;
+      const part = assets[view].nodes.find(item => {
+        const node = scene.getObjectByName(item.node)!;
+        return node.getObjectById(event.object.id);
+      });
+      if (part) select(part.id);
+    }} />
+  </>;
 }
 
 // Isolated board width is 234 mm. Convert chassis XY into Three.js XZ.
@@ -456,6 +497,7 @@ export default function Scene(props: Props) {
         const size = bounds.getSize(new Vector3());
         node.userData.fit = .234 / Math.max(size.x, size.y, size.z);
       }
+      let grain: ReturnType<typeof machiningMap> | undefined;
       scene.traverse(child => {
         if (!(child instanceof Mesh)) return;
         if (child.parent?.name === 'study_hdd' &&
@@ -465,6 +507,13 @@ export default function Scene(props: Props) {
         }
         if (child.material.name === 'Polished platter') finishPlatter(child);
         else child.material = child.material.clone();
+        const part = child.parent?.name;
+        const metal = child.material.name;
+        if ((part === 'study_heatpipe' && metal === 'Copper') ||
+            (part === 'study_heatsink' && (metal === 'Copper' || metal === 'Aluminium')) ||
+            (part === 'study_hdd' && metal === 'Cover steel')) {
+          finishMetal(child, grain ??= machiningMap());
+        }
       });
       if (props.view === 'studies') {
         for (const part of assets.studies.nodes) {

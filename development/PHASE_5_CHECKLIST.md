@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 040**
+**In progress · checkpoint 041**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -38,6 +38,9 @@
 - [x] Report frame gap percentiles and stalls over 100 ms alongside six interval rates.
 - [x] Prepare motion geometry during the initial draw and measure early and later gaps separately.
 - [x] Add the fan intake lip, bearing cap, hub ridge and RTC cell retainer. Check the intake radius against the exported mesh.
+- [x] Reuse recent view-dependent index lists, test replacement and transparency, and bound uploads over repeated orbits.
+- [x] Limit outstanding GPU work during assembly motion and keep the latest camera input.
+- [x] Apply directional roughness and relief to the copper cooler, aluminium fins and steel drive lid while preserving the colour UVs.
 - [ ] Reduce remaining gaps over 100 ms and confirm the impact on the physical laptop.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
@@ -46,11 +49,11 @@
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,008 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,010 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 040
+## Asset manifest · revision 041
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -64,6 +67,27 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 041 verification
+
+Run `npm run build` and `npm run benchmark -- --software --sustained --require-30 --photo="/path/to/laptop.jpeg"`, then omit the photo argument for the assembly alone. Cloud Chromium 156.0.8078.79 ran serially at 1366 × 768 with SwiftShader and the default compositor. The rerun used the 040 production code from `46228e6`. The photo test used all seven crops at full strength.
+
+Each interval needs 300 WebGL clears to pass. Later stalls are clear-to-clear gaps over 100 ms starting at least one second into the orbit. The peak includes the first second. System load varies, so a single pair of runs cannot isolate a cause. See the [offline test](README.md#offline-laptop-test) for physical verification.
+
+| Run | Six consecutive 10-second windows in FPS | Mean FPS | Later stalls | p99 gap | Peak gap |
+|---|---|---:|---:|---:|---:|
+| 040 portrait rerun | 16.8, 26.1, 39.2, 27.5, 34.7, 49.2 | 32.3 | 94 | 158.3 ms | 240.9 ms |
+| 040 model rerun | 53.9, 48.2, 40.1, 23.1, 18.6, 42.9 | 37.8 | 66 | 142.0 ms | 342.8 ms |
+| Angular cache, portrait | 42.2, 27.8, 31.9, 45.1, 52.6, 33.7 | 38.9 | 59 | 129.0 ms | 341.0 ms |
+| Angular cache, model | 35.4, 39.2, 47.3, 37.5, 29.5, 42.6 | 38.6 | 54 | 128.0 ms | 218.9 ms |
+| Queue limit, portrait | 40.2, 35.9, 49.6, 49.1, 44.6, 51.2 | 45.1 | 3 | 66.9 ms | 131.7 ms |
+| Queue limit, model | 24.1, 35.8, 47.2, 43.2, 43.1, 39.9 | 38.9 | 29 | 113.3 ms | 343.5 ms |
+| 041 portrait, prepared cache | 44.9, 44.8, 46.8, 40.7, 52.2, 48.7 | 46.4 | 0 | 52.6 ms | 93.9 ms |
+| 041 model, prepared cache | 46.8, 49.4, 56.2, 55.7, 51.5, 38.3 | 49.7 | 3 | 61.2 ms | 157.7 ms |
+
+Both final runs passed all six windows with no idle clears before or after the orbit. Motion widths remained 228 px with the portrait and 285 px without it, returning to 635 px. The first-second peaks were 88.6 ms and 94.4 ms respectively. Three model-only pauses still exceeded 100 ms. The archived 040 runs below were smoother than the fresh baseline, with 10 and 16 later stalls respectively. Physical laptop checks remain open.
+
+The cache reserves about 3.26 MiB of additional 16-bit index storage on each of the CPU and GPU for this model. The unit test checks 1,800 camera positions per orbit type, verifying that visible box faces are retained with at most 32 index updates. The [metal finish](../assets/blender/CREDITS.md#machined-surfaces--checkpoint-041) shares one 256 × 256 texture with mipmaps. The original GLB remains unchanged.
 
 ## Checkpoint 040 verification
 

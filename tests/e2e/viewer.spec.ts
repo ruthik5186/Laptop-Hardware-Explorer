@@ -279,6 +279,20 @@ test('portrait preset extracts seven local surfaces and runs a cancellable orbit
   });
   await page.addInitScript(() => {
     const gl = WebGL2RenderingContext.prototype;
+    const live = new Set<WebGLSync>();
+    const createFence = gl.fenceSync, deleteFence = gl.deleteSync;
+    let peak = 0;
+    gl.fenceSync = function (...args) {
+      const fence = createFence.apply(this, args);
+      if (fence) live.add(fence);
+      peak = Math.max(peak, live.size);
+      return fence;
+    };
+    gl.deleteSync = function (fence) {
+      if (fence) live.delete(fence);
+      deleteFence.call(this, fence);
+    };
+    Object.assign(window, { readQueue: () => ({ peak, pending: live.size }) });
     const draw = gl.drawElements;
     gl.drawElements = function (...args) {
       if (!document.body.dataset.prepared && this.isEnabled(this.SCISSOR_TEST) &&
@@ -319,8 +333,10 @@ test('portrait preset extracts seven local surfaces and runs a cancellable orbit
   await click('Test 30 FPS');
   await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).width), { timeout: 15000 }).toBeLessThan(width);
   expect(await scissored()).toBe(false);
+  await expect.poll(() => page.evaluate('window.readQueue().peak')).toBe(2);
   await click('Stop orbit test');
   await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).width), { timeout: 15000 }).toEqual(width);
+  await expect.poll(() => page.evaluate('window.readQueue()')).toEqual({ peak: 2, pending: 0 });
   await click('Remove photo');
   expect(errors).toEqual([]);
 });

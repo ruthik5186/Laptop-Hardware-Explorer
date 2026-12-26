@@ -119,3 +119,7 @@ The two larger USB openings and the adjacent compact opening use separate metal 
 ## Fan and cell finishes — checkpoint 040
 
 The intake lip follows the existing 23 mm radius opening and its fitted centre. The raised hub ridge, bearing cap and two pairs of latch seams suggest moulded construction. The rolled metal rim and twin spring fingers illustrate how a cell can be retained. The service portrait informs the relative locations and overall appearance. These profiles, materials and small dimensions are estimates. They do not establish the cell chemistry, model or service procedure. No owner image or identifying mark is embedded in the GLB.
+
+## Machined surfaces — checkpoint 041
+
+The [viewer finish](../../src/features/viewer/finishes.ts) generates a repeatable, linear height and roughness texture in memory. It adds fine machining lines and occasional short scratches to the copper tube and cold plate, fin stack and steel cover in the inspection view. The pattern, relief and orientation illustrate metal fabrication. They are not measurements of wear on the owner's laptop. The original colour texture coordinates, seven private photo crops and exported meshes are unchanged.

@@ -1,7 +1,8 @@
+import { finishMetal, machiningMap } from '../src/features/viewer/finishes';
 import { finishPlatter } from '../src/features/viewer/platter';
 import { expect, it } from 'vitest';
 import { Box3, Vector3, BoxGeometry, CylinderGeometry, MeshPhysicalMaterial, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
-import { batchSolids, behindDriveLid, faceFilter } from '../src/features/viewer/motion';
+import { batchSolids, behindDriveLid, faceFilter, prepareOrbit } from '../src/features/viewer/motion';
 
 it('batches the same faces with linear colours and keeps maps and fine details separate', () => {
   const group = new Group();
@@ -47,7 +48,10 @@ it('filters only back-facing triangles and restores every index for transparency
   const index = geometry.index!;
   const original = Array.from(index.array);
   const filter = faceFilter(geometry);
-  const visible = () => Array.from(index.array.slice(0, geometry.drawRange.count));
+  const visible = () => {
+    const { start, count } = geometry.drawRange;
+    return Array.from(geometry.index!.array.slice(start, start+count));
+  };
   filter(0, 4, 0, false);
   expect(visible()).toEqual(original.slice(12, 18));
   filter(0, -4, 0, false);
@@ -76,11 +80,12 @@ it('keeps platter tangents perpendicular and the cutaway material identifiable',
 
 it('reuses a conservative set near the pole and refreshes it outside the camera region', () => {
   const box = new BoxGeometry(.01, .01, .01);
+  const originalCount = box.index!.count;
   const filter = faceFilter(box);
   const index = box.index!;
   filter(.006, .5, 0, false);
   const version = index.version;
-  const faces = Array.from(index.array.slice(0, box.drawRange.count));
+  const faces = Array.from(index.array.slice(box.drawRange.start, box.drawRange.start + box.drawRange.count));
   // At the opposite azimuth the previously hidden left face becomes visible.
   filter(-.006, .5, 0, false);
   expect(index.version).toBe(version);
@@ -89,7 +94,11 @@ it('reuses a conservative set near the pole and refreshes it outside the camera 
   expect(index.version).toBeGreaterThan(version);
   expect(box.drawRange.count).toBeLessThan(faces.length);
   filter(-.4, .5, 0, true);
-  expect(box.drawRange.count).toBe(index.count);
+  expect(box.drawRange).toEqual({ start: 0, count: originalCount });
+  const afterReveal = index.version;
+  filter(.006, .5, 0, false);
+  expect(index.version).toBe(afterReveal);
+  expect(box.drawRange.count).toBe(faces.length);
 });
 
 it('only skips drive geometry fully behind the closed lid', () => {
@@ -101,4 +110,76 @@ it('only skips drive geometry fully behind the closed lid', () => {
   expect(behindDriveLid(bounds, new Vector3(2, .05, 0), 0)).toBe(false);
   bounds.max.y = .006;
   expect(behindDriveLid(bounds, above, 0)).toBe(false);
+});
+
+it('keeps every visible face after wrapping the orbit cache and reuses previous views', () => {
+  const geometry = new BoxGeometry(2,2,2);
+  const source = Array.from(geometry.index!.array);
+  const filter = faceFilter(geometry);
+  const index = geometry.index!;
+  for (let i = 0; i < 40; i++) {
+    const sign = i%2 ? 1 : -1;
+    filter(sign*(3+i), 4, 0, false);
+    const { start, count } = geometry.drawRange;
+    const side = sign > 0 ? 0 : 6;
+    expect(Array.from(index.array.slice(start, start+count)))
+      .toEqual([...source.slice(side, side+6), ...source.slice(12, 18)]);
+  }
+  const uploads = index.version;
+  filter(-41, 4, 0, false);
+  expect(index.version).toBe(uploads);
+  filter(0,0,0,true);
+  expect(geometry.drawRange).toEqual({start:0,count:source.length});
+  expect(Array.from(index.array.slice(0,source.length))).toEqual(source);
+});
+
+it('keeps machining grain in a separate repeatable texture channel', () => {
+  const map = machiningMap();
+  const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ roughness: .26 }));
+  const uv = mesh.geometry.getAttribute('uv');
+  finishMetal(mesh, map);
+  expect(mesh.geometry.getAttribute('uv')).toBe(uv);
+  expect(mesh.geometry.getAttribute('uv1').count).toBe(uv.count);
+  expect(mesh.material.bumpMap).toBe(mesh.material.roughnessMap);
+  expect(map.channel).toBe(1);
+  expect(map.generateMipmaps).toBe(true);
+  expect(map.image.data!.slice(0,1024)).toEqual(machiningMap().image.data!.slice(0,1024));
+});
+
+it('bounds index uploads during repeated top and tilted orbits', () => {
+  for (const r of [.0245, .21]) {
+    const mesh = new BoxGeometry(.08, .003, .05);
+    const filter = faceFilter(mesh);
+    const complete = mesh.index!.array.slice(0, 36);
+    for (let i = 0; i < 1800; i++) {
+      const x = r*Math.cos(.15*i), z = r*Math.sin(.15*i);
+      filter(x, .46, z, false);
+      const { start, count } = mesh.drawRange;
+      const active = mesh.index!.array.subarray(start, start+count);
+      // Each BoxGeometry face has four distinct vertices. A conservative
+      // selection may include back faces but must retain every visible one.
+      const facing = [x>.04, x<-.04, true, false, z>.025, z<-.025];
+      for (let face = 0; face < 6; face++) {
+        if (!facing[face]) continue;
+        const offset = active.indexOf(complete[face*6]!);
+        if (offset < 0) throw Error('Missing face at orbit step ' + i);
+        for (let j = 0; j < 6; j++) {
+          if (active[offset+j] !== complete[face*6+j]) throw Error('Incomplete face at orbit step ' + i);
+        }
+      }
+    }
+    expect(mesh.index!.version).toBeLessThanOrEqual(32);
+  }
+});
+
+it('prepares a lifted assembly for the first tilted orbit without further uploads', () => {
+  const mesh = new BoxGeometry(.08, .003, .05);
+  const filter = faceFilter(mesh);
+  prepareOrbit(filter, new Vector3(.21, .46, 0), .02);
+  const uploads = mesh.index!.version;
+  expect(uploads).toBeGreaterThan(0);
+  for (let i = 0; i < 1800; i++) {
+    filter(.21*Math.sin(.15*i), .44, .21*Math.cos(.15*i), false);
+  }
+  expect(mesh.index!.version).toBe(uploads);
 });

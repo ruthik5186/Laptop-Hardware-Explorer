@@ -36,9 +36,21 @@ export function batchSolids(node: Group, details: readonly string[] = []) {
 // Skip back-facing triangles before vertex shading on the motion-only copies.
 // A perspective camera sees the positive half-space of each face plane.
 // Keep grazing faces within one micrometre and preserve original index order.
+const slots = 32;
+const step = 2*Math.PI / slots;
+const chord = 2*Math.sin(step/4);
+
 export function faceFilter(geometry: BufferGeometry, radius = .009) {
-  const index = geometry.index!;
-  const source = index.array.slice();
+  const source = geometry.index!.array;
+  // Keep the full mesh in range zero for two-sided rendering. Rotate writes
+  // through disjoint ranges so a return visit only changes the draw offset.
+  const storage = source instanceof Uint32Array
+    ? new Uint32Array(source.length * (slots+1))
+    : new Uint16Array(source.length * (slots+1));
+  storage.set(source);
+  const index = new BufferAttribute(storage, 1);
+  geometry.setIndex(index);
+  geometry.setDrawRange(0, source.length);
   const positions = geometry.getAttribute('position');
   const planes = new Float32Array(source.length / 3 * 4);
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
@@ -55,41 +67,64 @@ export function faceFilter(geometry: BufferGeometry, radius = .009) {
   // displacement. Keep every face potentially visible inside this sphere.
   // Hardware still culls the exact back faces. Reuse the index buffer until
   // the eye leaves the sphere, including across azimuth changes near a pole.
-  const center = new Vector3();
-  let complete = true;
+  const regions = Array.from({ length: slots }, (_, i) => ({
+    center: new Vector3(), limit: 0, start: (i+1)*source.length, count: -1,
+  }));
+
+  let next = 0;
   return (x: number, y: number, z: number, twoSided: boolean) => {
-    if (twoSided && complete) return;
-    if (!twoSided) {
-      const dx = x-center.x, dy = y-center.y, dz = z-center.z;
-      if (!complete && dx*dx + dy*dy + dz*dz <= radius*radius) return;
-      if (x*x + z*z <= radius*radius) center.set(0, y, 0);
-      else center.set(x, y, z);
-      x = center.x;
-      z = center.z;
-    }
-    let count = 0;
-    let changed = twoSided;
     if (twoSided) {
-      index.array.set(source);
-      count = source.length;
-    } else {
-      for (let i = 0, j = 0; i < source.length; i += 3, j += 4) {
-        if (x*planes[j]! + y*planes[j+1]! + z*planes[j+2]! < planes[j+3]! - radius) continue;
-        if (!changed && (index.array[count] !== source[i] || index.array[count+1] !== source[i+1] ||
-            index.array[count+2] !== source[i+2])) changed = true;
-        index.array[count++] = source[i]!;
-        index.array[count++] = source[i+1]!;
-        index.array[count++] = source[i+2]!;
+      geometry.setDrawRange(0, source.length);
+      return;
+    }
+    for (const region of regions) {
+      if (region.count < 0) break;
+      const dx = x-region.center.x, dy = y-region.center.y, dz = z-region.center.z;
+      if (dx*dx + dy*dy + dz*dz <= region.limit) {
+        geometry.setDrawRange(region.start, region.count);
+        return;
       }
     }
-    complete = count === source.length;
-    geometry.setDrawRange(0, count);
-    if (changed && count) {
-      index.clearUpdateRanges();
-      index.addUpdateRange(0, count);
+    const region = regions[next]!;
+    next = (next+1) % slots;
+    // Snap ordinary orbits to equal azimuth sectors. The largest distance
+    // from the sector centre is its half-angle chord. Cap the allowance
+    // when zoomed far out to avoid submitting too many extra faces.
+    const orbit = Math.hypot(x, z);
+    let allowance = radius;
+    if (orbit <= radius) x = z = 0;
+    else if (orbit*chord <= .025) {
+      const angle = Math.round(Math.atan2(z, x)/step)*step;
+      x = orbit*Math.cos(angle);
+      z = orbit*Math.sin(angle);
+      allowance = Math.max(radius, orbit*chord + 1e-7);
+    }
+    region.limit = allowance*allowance;
+    region.center.set(x, y, z);
+    let end = region.start;
+    for (let i = 0, j = 0; i < source.length; i += 3, j += 4) {
+      if (x*planes[j]! + y*planes[j+1]! + z*planes[j+2]! < planes[j+3]! - allowance) continue;
+      storage[end++] = source[i]!;
+      storage[end++] = source[i+1]!;
+      storage[end++] = source[i+2]!;
+    }
+    region.count = end-region.start;
+    geometry.setDrawRange(region.start, region.count);
+    if (region.count) {
+      index.addUpdateRange(region.start, region.count);
       index.needsUpdate = true;
     }
   };
+}
+
+// Fill the initial ring before Three uploads the index array. This is
+// only useful for orbits whose sectors fit in the bounded cache.
+export function prepareOrbit(filter: ReturnType<typeof faceFilter>, eye: Vector3, lift: number) {
+  const orbit = Math.hypot(eye.x, eye.z);
+  if (orbit*chord > .025) return;
+  for (let i = 0; i < slots; i++) {
+    filter(orbit*Math.cos(i*step), eye.y-lift, orbit*Math.sin(i*step), false);
+  }
 }
 
 // The opaque drive gasket spans 100 × 69.85 mm. At 6 mm above the
