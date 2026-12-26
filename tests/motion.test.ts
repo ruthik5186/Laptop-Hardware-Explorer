@@ -1,5 +1,6 @@
+import { coverLimits, covers } from "../src/features/viewer/occlusion";
 import { antennaLead } from '../src/features/viewer/radio';
-import { finishMetal, machiningMap } from '../src/features/viewer/finishes';
+import { cellFinish, finishCell, finishMetal, machiningMap } from '../src/features/viewer/finishes';
 import { finishPlatter } from '../src/features/viewer/platter';
 import { expect, it, vi } from 'vitest';
 import { Box3, Vector3, BoxGeometry, CylinderGeometry, MeshPhysicalMaterial, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
@@ -157,7 +158,7 @@ it('keeps machining grain in a separate repeatable texture channel', () => {
 });
 
 it('bounds index uploads during repeated top and tilted orbits', () => {
-  for (const r of [.0245, .21]) {
+  for (const r of [.0245, .21, .32, .49, 1.5, 2]) {
     const mesh = new BoxGeometry(.08, .003, .05);
     const filter = faceFilter(mesh);
     const complete = mesh.index!.array.slice(0, 36);
@@ -246,4 +247,45 @@ it('keeps motion active when another input arrives after a blocked frame', () =>
     vi.unstubAllGlobals();
     vi.useRealTimers();
   }
+});
+
+it('culls roofed triangles only for a fully hidden view region', () => {
+  const box = new BoxGeometry(.004, .002, .004);
+  const cover = coverLimits(box, [[-5, 5, -5, 5, 3]]);
+  const filter = faceFilter(box, .009, cover);
+  filter(0, .49, 0, false);
+  expect(box.drawRange.count).toBe(0);
+  filter(.49, .05, 0, false);
+  expect(box.drawRange.count).toBeGreaterThan(0);
+  filter(0, -.49, 0, false);
+  expect(box.drawRange.count).toBeGreaterThan(0);
+  filter(0, .49, 0, true);
+  expect(box.drawRange.count).toBe(36);
+});
+
+it('retains the drive rim and any triangle spanning two separate port roofs', () => {
+  const rim = new BoxGeometry(.1, .002, .06985).translate(-.109, .006, .07);
+  const lid = coverLimits(rim, covers.study_hdd!);
+  expect(lid.limits.every(value => !value)).toBe(true);
+  const bridge = new BoxGeometry(.002, .001, .024).translate(.159, .005, .043);
+  const ports = coverLimits(bridge, covers.study_board!);
+  // The eight side triangles cross the gap. Only the four end faces fit.
+  expect(ports.limits.filter(value => value > 0)).toHaveLength(4);
+});
+
+it('centres the circular metal finish on the RTC face without changing colour UVs', () => {
+  const map = cellFinish();
+  const mesh = new Mesh(new CylinderGeometry(.00865, .00865, .00014, 48).translate(-.024,.00901,.094),
+    new MeshStandardMaterial());
+  const uv = mesh.geometry.getAttribute('uv');
+  finishCell(mesh, map);
+  expect(mesh.geometry.getAttribute('uv')).toBe(uv);
+  expect(mesh.material.bumpMap).toBe(mesh.material.roughnessMap);
+  expect(map.channel).toBe(1);
+  const detail = mesh.geometry.getAttribute('uv1');
+  expect(Math.hypot(detail.getX(0)-.5, detail.getY(0)-.5)).toBeCloseTo(.00865/.024, 5);
+  const data = map.image.data!;
+  const pixel = (x: number, y: number) => data[(y*512+x)*4]!;
+  expect(pixel(421, 255)).toBeLessThan(pixel(400, 255)-40);
+  expect(pixel(255, 421)).toBeLessThan(pixel(255, 400)-40);
 });

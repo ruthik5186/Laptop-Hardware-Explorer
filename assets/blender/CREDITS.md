@@ -133,3 +133,7 @@ The green substrate, corner marker, trace patterns and plated vias are original 
 ## Wireless module · checkpoint 043
 
 The viewer uses the two antenna socket positions and cable exits from `overview.py`. The curved jackets, shield grain and educational 8822CE label are original illustrations. The cable bends and label typography are estimates. No device address, barcode or serial number is reproduced. The optional service photograph stays local.
+
+## RTC metal finish · checkpoint 044
+
+The local RTC study uses a generated 512 × 512 relief and roughness texture centred on the cell at Blender coordinates (−24, −94) mm. The circular tooling marks and shallow annular groove are illustrative. The second UV set keeps the original photo alignment. No cell type, voltage or manufacturer is inferred.

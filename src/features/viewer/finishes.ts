@@ -46,3 +46,46 @@ export function finishMetal(mesh: Mesh, map: DataTexture) {
   material.roughness *= 1.45;
   material.bumpScale = .000018;
 }
+
+// Pressed coin-cell face. The roughness follows a circular tool path, with
+// a shallow annular groove inside the crimp. Red drives relief, green gloss
+// variation. Use a second UV set so the service photo stays registered.
+export function cellFinish() {
+  const size = 512;
+  const data = new Uint8Array(size*size*4);
+  let seed = 55;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x+.5-size/2)*24/size, dz = (y+.5-size/2)*24/size;
+      const radius = Math.sqrt(dx*dx + dz*dz);
+      const cut = Math.exp(-(((radius-7.78)/.085)**2));
+      const line = Math.sin(48*radius + .24*Math.sin(9*radius));
+      const noise = ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0)/4294967296 - .5;
+      const i = (y*size+x)*4;
+      data[i] = 145 + 7*line + 16*noise - 86*cut;
+      data[i+1] = 174 + 20*line + 36*noise + 34*cut;
+      data[i+3] = 255;
+    }
+  }
+  const map = new DataTexture(data, size, size);
+  map.channel = 1;
+  map.generateMipmaps = true;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.magFilter = LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
+export function finishCell(mesh: Mesh, map: DataTexture) {
+  const p = mesh.geometry.getAttribute('position');
+  const uv = new Float32Array(2*p.count);
+  for (let i = 0; i < p.count; i++) {
+    uv[2*i] = .5 + (p.getX(i)+.024)/.024;
+    uv[2*i+1] = .5 + (p.getZ(i)-.094)/.024;
+  }
+  mesh.geometry.setAttribute('uv1', new Float32BufferAttribute(uv, 2));
+  const material = mesh.material as MeshStandardMaterial;
+  material.bumpMap = material.roughnessMap = map;
+  material.bumpScale = .000055;
+  material.roughness = material.name === 'Nickel crimp' ? .39 : .5;
+}

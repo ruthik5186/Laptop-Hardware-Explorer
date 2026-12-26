@@ -1,3 +1,4 @@
+import { covers, coverLimits } from './occlusion';
 import { DynamicDrawUsage, Vector3, BufferAttribute, BufferGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -43,7 +44,10 @@ export function batchSolids(node: Group, details: readonly string[] = [], coverO
   const batch = new Mesh(geometry, material);
   batch.visible = false;
   batch.userData.motionBatch = true;
-  if (geometry.index && geometry.index.count > 768) batch.userData.filterFaces = faceFilter(geometry);
+  if (geometry.index && geometry.index.count > 768) {
+    const roofs = covers[node.name];
+    batch.userData.filterFaces = faceFilter(geometry, .009, roofs && coverLimits(geometry, roofs));
+  }
   for (const mesh of sources) mesh.userData.batched = true;
   node.add(batch);
 }
@@ -51,11 +55,13 @@ export function batchSolids(node: Group, details: readonly string[] = [], coverO
 // Skip back-facing triangles before vertex shading on the motion-only copies.
 // A perspective camera sees the positive half-space of each face plane.
 // Keep grazing faces within one micrometre and preserve original index order.
+export const maxOrbit = 2;
 const slots = 32;
 const step = 2*Math.PI / slots;
 const chord = 2*Math.sin(step/4);
 
-export function faceFilter(geometry: BufferGeometry, radius = .009) {
+export function faceFilter(geometry: BufferGeometry, radius = .009, cover?: ReturnType<typeof coverLimits>) {
+  const verticalSq = radius * radius;
   const source = geometry.index!.array;
   // Keep the full mesh in range zero for two-sided rendering. Rotate writes
   // through disjoint ranges so a return visit only changes the draw offset.
@@ -68,6 +74,7 @@ export function faceFilter(geometry: BufferGeometry, radius = .009) {
   geometry.setDrawRange(0, source.length);
   const positions = geometry.getAttribute('position');
   const planes = new Float32Array(source.length / 3 * 4);
+  const horizontalSq = new Float32Array(source.length / 3);
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   for (let i = 0, j = 0; i < source.length; i += 3, j += 4) {
     a.fromBufferAttribute(positions, source[i]!);
@@ -75,15 +82,14 @@ export function faceFilter(geometry: BufferGeometry, radius = .009) {
     c.fromBufferAttribute(positions, source[i+2]!);
     const normal = b.sub(a).cross(c.sub(a)).normalize();
     normal.toArray(planes, j);
+    horizontalSq[i/3] = normal.x*normal.x + normal.z*normal.z;
     planes[j+3] = normal.dot(a) - 1e-6;
   }
   index.setUsage(DynamicDrawUsage);
-  // A unit normal can change its signed distance by at most the camera
-  // displacement. Keep every face potentially visible inside this sphere.
-  // Hardware still culls the exact back faces. Reuse the index buffer until
-  // the eye leaves the sphere, including across azimuth changes near a pole.
+  // Keep the vertical tolerance small even when the horizontal chord
+  // grows. A wider orbit must not bring the entire underside into the draw.
   const regions = Array.from({ length: slots }, (_, i) => ({
-    center: new Vector3(), limit: 0, start: (i+1)*source.length, count: -1,
+    center: new Vector3(), limit: 0, verticalScale: 1, start: (i+1)*source.length, count: -1,
   }));
 
   let next = 0;
@@ -95,30 +101,36 @@ export function faceFilter(geometry: BufferGeometry, radius = .009) {
     for (const region of regions) {
       if (region.count < 0) break;
       const dx = x-region.center.x, dy = y-region.center.y, dz = z-region.center.z;
-      if (dx*dx + dy*dy + dz*dz <= region.limit) {
+      if (dx*dx + dz*dz + dy*dy*region.verticalScale <= region.limit) {
         geometry.setDrawRange(region.start, region.count);
         return;
       }
     }
     const region = regions[next]!;
     next = (next+1) % slots;
-    // Snap ordinary orbits to equal azimuth sectors. The largest distance
-    // from the sector centre is its half-angle chord. Cap the allowance
-    // when zoomed far out to avoid submitting too many extra faces.
+    // Snap across the entire camera range. Beyond the controls' maximum
+    // distance use the unsnapped local cache for arbitrary external eyes.
     const orbit = Math.hypot(x, z);
     let allowance = radius;
     if (orbit <= radius) x = z = 0;
-    else if (orbit*chord <= .025) {
+    else if (orbit <= maxOrbit + 1e-7) {
       const angle = Math.round(Math.atan2(z, x)/step)*step;
       x = orbit*Math.cos(angle);
       z = orbit*Math.sin(angle);
       allowance = Math.max(radius, orbit*chord + 1e-7);
     }
     region.limit = allowance*allowance;
+    region.verticalScale = region.limit / verticalSq;
     region.center.set(x, y, z);
+    const slope = cover?.slope(x, y, z, allowance) ?? Infinity;
     let end = region.start;
     for (let i = 0, j = 0; i < source.length; i += 3, j += 4) {
-      if (x*planes[j]! + y*planes[j+1]! + z*planes[j+2]! < planes[j+3]! - allowance) continue;
+      // The ellipsoid scales only the two horizontal axes. Squared support
+      // avoids square roots and tightens the bound on nearly level faces.
+      const distance = x*planes[j]! + y*planes[j+1]! + z*planes[j+2]! - planes[j+3]!;
+      if (distance < 0 && distance*distance > horizontalSq[i/3]! * region.limit +
+          planes[j+1]! * planes[j+1]! * verticalSq) continue;
+      if (cover && cover.limits[i/3]! > slope) continue;
       storage[end++] = source[i]!;
       storage[end++] = source[i+1]!;
       storage[end++] = source[i+2]!;
@@ -136,7 +148,7 @@ export function faceFilter(geometry: BufferGeometry, radius = .009) {
 // only useful for orbits whose sectors fit in the bounded cache.
 export function prepareOrbit(filter: ReturnType<typeof faceFilter>, eye: Vector3, lift: number) {
   const orbit = Math.hypot(eye.x, eye.z);
-  if (orbit*chord > .025) return;
+  if (orbit > maxOrbit + 1e-7) return;
   for (let i = 0; i < slots; i++) {
     filter(orbit*Math.cos(i*step), eye.y-lift, orbit*Math.sin(i*step), false);
   }

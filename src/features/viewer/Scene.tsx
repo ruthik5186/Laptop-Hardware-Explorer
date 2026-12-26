@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { finishMetal, machiningMap } from './finishes';
+import { cellFinish, finishCell, finishMetal, machiningMap } from './finishes';
 import { finishSubstrate, solderJoints } from './processor';
 import { antennaLead, radioLabel } from './radio';
 import { finishPlatter } from './platter';
-import { batchSolids, behindDriveLid, onMotionEnd, prepareOrbit } from './motion';
+import { batchSolids, behindDriveLid, maxOrbit, onMotionEnd, prepareOrbit } from './motion';
 import { frameCounters } from './OrbitTest';
 import { crops, extractCrop } from './serviceTextures';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -248,13 +248,17 @@ function previewMaterial(finish: MeshStandardMaterial) {
   preview.onBeforeCompile = shader => {
     if (finish.vertexColors) {
       shader.uniforms.highlight = { value: finish.emissive };
-      if (!shader.uniforms.referencePhoto) {
-        shader.vertexShader = 'attribute vec4 lit; uniform vec3 highlight;\n' + shader.vertexShader.replace(
-          '#include <color_vertex>', 'vColor = vec4(lit.rgb + highlight * lit.a, 1.0);');
-        return;
+      // Each face has constant colour. Interpolating lit RGB therefore
+      // yields the same result as shading the tinted face per fragment.
+      shader.vertexShader = 'attribute vec4 lit; uniform vec3 highlight;\n' + shader.vertexShader.replace(
+        '#include <color_vertex>', shader.uniforms.referencePhoto
+          ? 'vColor = lit;'
+          : 'vColor = vec4(lit.rgb + highlight * lit.a, 1.0);');
+      if (shader.uniforms.referencePhoto) {
+        shader.fragmentShader = 'uniform vec3 highlight;\n' + shader.fragmentShader.replace(
+          '#include <color_fragment>', 'diffuseColor.rgb = diffuseColor.rgb * vColor.rgb + highlight * vColor.a;');
       }
-      shader.fragmentShader = 'uniform vec3 highlight;\n' + shader.fragmentShader.replace(
-        '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb += highlight;');
+      return;
     }
     shader.vertexShader = 'varying float shade;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', `#include <begin_vertex>
@@ -436,7 +440,7 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
     controls.current = orbit;
     orbit.enablePan = isolate;
     orbit.minDistance = isolate ? .045 : .21;
-    orbit.maxDistance = 2;
+    orbit.maxDistance = maxOrbit;
     function quality(bound: 'min' | 'max') {
       const { performance, set } = get();
       if (performance.current !== performance[bound]) {
@@ -541,6 +545,7 @@ export default function Scene(props: Props) {
         const size = bounds.getSize(new Vector3());
         node.userData.fit = .234 / Math.max(size.x, size.y, size.z);
       }
+      let cell: ReturnType<typeof cellFinish> | undefined;
       let grain: ReturnType<typeof machiningMap> | undefined;
       scene.traverse(child => {
         if (!(child instanceof Mesh)) return;
@@ -553,6 +558,9 @@ export default function Scene(props: Props) {
         else child.material = child.material.clone();
         const part = child.parent?.name;
         const metal = child.material.name;
+        if (part === 'study_rtc' && (metal === 'Aluminium' || metal === 'Nickel crimp')) {
+          finishCell(child, cell ??= cellFinish());
+        }
         if (part === 'study_wifi') {
           if (metal === 'Matte label') radioLabel(child);
           if (metal === 'Keys' || metal === 'Brushed edge') {
