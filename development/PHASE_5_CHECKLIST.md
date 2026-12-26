@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 048**
+**In progress · checkpoint 049**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -61,6 +61,7 @@
 - [x] Add moulded grain around the fan intake and show the active renderer and browser delays in the offline report.
 - [x] Confirm zero model frame and callback gaps over 100 ms on the physical E41-55.
 - [x] Follow the fan wire route from the portrait and fit a plug, guides and illustrative printed strip.
+- [x] Register the heatpipe tip and four clamp marks to the service photograph. Add the short strap and copper surface variation.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait and no gaps over 100 ms.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
 
@@ -72,7 +73,7 @@ Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/view
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 048
+## Asset manifest · revision 049
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -86,6 +87,14 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 049 verification
+
+Choose **Internal parts → Heatpipe → Open 3D → Isolate selection → Top view**. Zoom in on the processor end. The two retaining bars now have raised rims around the four visible marks. The pipe narrows where it ends over the plate. The copper surface has mottled colour and retains the brushed relief.
+
+The [geometry tests](../tests/cooler.test.ts) project the model through the same four-corner transform as the private viewer. All four marks fall within one pixel of their [reference locations](../assets/blender/CREDITS.md#heatpipe-and-cold-plate--checkpoint-049). The tip falls within two pixels. These are alignment checks against the source used to fit the model. Depth remains an estimate.
+
+The [physical model pass](#checkpoint-048-verification) applies to 047. The private photograph benchmark remains open.
 
 ## Checkpoint 048 verification
 

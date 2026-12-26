@@ -1,3 +1,4 @@
+import { addClampDetails, copperPatina } from './cooler';
 import { addFanHarness, fanLabel } from './fan';
 import { softwareRasterizer } from './samples';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -624,6 +625,13 @@ export default function Scene(props: Props) {
             }
           }
           batchSolids(node, details, false, software.current);
+          if (part.id === 'heatpipe') {
+            // Detail the inspection mesh after the solid motion copy is complete.
+            for (const child of node.children) {
+              if (child instanceof Mesh && child.material.name === 'Copper') copperPatina(child);
+            }
+            addClampDetails(node);
+          }
         }
       }
       scene.traverse(child => {

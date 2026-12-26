@@ -155,3 +155,17 @@ The procedural grain and smoothed band on the moulded plastic follow the reconst
 The owner's 697 × 942 portrait shows a bundle along the fan edge, light retaining strips and a pale connector near (289, 432). The harness follows that visible route in the 330 × 230 mm plan. Each tube ends inside the modelled plug. The four conductors, colours, heights, hidden route and clip construction are estimates. They do not establish an electrical pinout or a service procedure.
 
 The original 21 × 10 mm raised strip now uses a matte paper material. Its impeller icon and type are original illustrative artwork. The strip does not reproduce any serial number, code or verified fan specification. The private viewer can still overlay the owner's image.
+
+## Heatpipe and cold plate — checkpoint 049
+
+The 697 × 942 E41-55 portrait shows a short transverse strap, four round marks and a narrowed copper end near the processor. The fitted [service corners](../../src/features/viewer/projection.ts) put these landmarks on the 330 × 230 mm chassis plan. Coordinates use the unrotated portrait, measured from its top left. Three.js uses positive Z towards the front of the chassis.
+
+| Visible feature | Portrait pixels (x, y) | Chassis millimetres (X, Z) |
+|---|---|---|
+| Long rail, lower mark | 358, 257 | 84.34, 12.69 |
+| Long rail, upper mark | 357, 166 | 117.20, 12.67 |
+| Short strap, lower mark | 305, 222 | 98.03, −6.64 |
+| Short strap, upper mark | 305, 205 | 104.19, −6.56 |
+| Narrowed end | 331, 290 | 72.40, 2.64 |
+
+These values describe the image fit. The photograph cannot establish the exact dimensions, attachment method or internal construction. The raised rims, tip profile and mottled copper colour are illustrative. The colour variation is generated procedurally and does not contain photograph pixels. The private seven-crop preset retains the original photo overlay.
