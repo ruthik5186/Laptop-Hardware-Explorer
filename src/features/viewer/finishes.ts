@@ -47,6 +47,16 @@ export function finishMetal(mesh: Mesh, map: DataTexture) {
   material.bumpScale = .000018;
 }
 
+function reliefMap(data: Uint8Array, width: number, height: number) {
+  const map = new DataTexture(data, width, height);
+  map.channel = 1;
+  map.generateMipmaps = true;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.magFilter = LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
 // Pressed coin-cell face. The roughness follows a circular tool path, with
 // a shallow annular groove inside the crimp. Red drives relief, green gloss
 // variation. Use a second UV set so the service photo stays registered.
@@ -67,13 +77,7 @@ export function cellFinish() {
       data[i+3] = 255;
     }
   }
-  const map = new DataTexture(data, size, size);
-  map.channel = 1;
-  map.generateMipmaps = true;
-  map.minFilter = LinearMipmapLinearFilter;
-  map.magFilter = LinearFilter;
-  map.needsUpdate = true;
-  return map;
+  return reliefMap(data, size, size);
 }
 
 export function finishCell(mesh: Mesh, map: DataTexture) {
@@ -88,4 +92,42 @@ export function finishCell(mesh: Mesh, map: DataTexture) {
   material.bumpMap = material.roughnessMap = map;
   material.bumpScale = .000055;
   material.roughness = material.name === 'Nickel crimp' ? .39 : .5;
+}
+
+// The plated tips slide into the socket along chassis Z. Give each lane
+// a slightly different contact track, with a smoother burnished centre.
+export function finishMemoryContacts(mesh: Mesh) {
+  const width = 1024, height = 64;
+  const data = new Uint8Array(width*height*4);
+  let seed = 3250;
+  const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let x = 0; x < width; x++) {
+    const grain = random() - .5;
+    const scratch = random() < .065;
+    for (let y = 0; y < height; y++) {
+      const i = (width*y+x)*4;
+      const contact = Math.exp(-(((y-35)/14)**2));
+      const wear = scratch ? contact*38 : 0;
+      data[i] = 125 + grain*33 + random()*15 - wear;
+      data[i+1] = 180 + grain*38 + random()*16 - 82*contact + wear;
+      data[i+3] = 255;
+    }
+  }
+  const map = reliefMap(data, width, height);
+  const p = mesh.geometry.getAttribute('position');
+  const uv = new Float32Array(2*p.count);
+  for (let i = 0; i < p.count; i++) {
+    // Undo the 0.73 scale and the two row offsets in overview.py.
+    const z = p.getZ(i)*1000;
+    const row = z > 75 ? 28 : 79;
+    uv[2*i] = .5 + (p.getX(i)*1000-94)/(96*.73);
+    uv[2*i+1] = ((z-62)/.73 + row-53-16.65)/3.9;
+  }
+  mesh.geometry.setAttribute('uv1', new Float32BufferAttribute(uv, 2));
+  const material = mesh.material as MeshStandardMaterial;
+  material.bumpMap = material.roughnessMap = map;
+  material.metalness = .84;
+  material.roughness = .52;
+  material.bumpScale = .000012;
+  return map;
 }

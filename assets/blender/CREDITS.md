@@ -137,3 +137,7 @@ The viewer uses the two antenna socket positions and cable exits from `overview.
 ## RTC metal finish · checkpoint 044
 
 The local RTC study uses a generated 512 × 512 relief and roughness texture centred on the cell at Blender coordinates (−24, −94) mm. The circular tooling marks and shallow annular groove are illustrative. The second UV set keeps the original photo alignment. No cell type, voltage or manufacturer is inferred.
+
+## Memory contact finish · checkpoint 045
+
+The contact relief and roughness texture is generated locally. It follows the insertion direction on both rows of plated fingers in `overview.py`. Grain, scratches and the smoother contact band illustrate socket wear. They do not establish the condition of the owner's modules. The original artwork, labels and service photo mapping are unchanged.

@@ -1,6 +1,6 @@
 import { coverLimits, covers } from "../src/features/viewer/occlusion";
 import { antennaLead } from '../src/features/viewer/radio';
-import { cellFinish, finishCell, finishMetal, machiningMap } from '../src/features/viewer/finishes';
+import { cellFinish, finishCell, finishMemoryContacts, finishMetal, machiningMap } from '../src/features/viewer/finishes';
 import { finishPlatter } from '../src/features/viewer/platter';
 import { expect, it, vi } from 'vitest';
 import { Box3, Vector3, BoxGeometry, CylinderGeometry, MeshPhysicalMaterial, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
@@ -239,9 +239,18 @@ it('keeps motion active when another input arrives after a blocked frame', () =>
     end.cancel();
     vi.runAllTimers();
     expect(restore).toHaveBeenCalledOnce();
-    vi.stubGlobal('requestAnimationFrame', () => 0);
+    let repaint!: () => void;
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => { repaint = fn; return 1; });
     end.restart(650);
-    vi.advanceTimersByTime(1300);
+    vi.advanceTimersByTime(3500);
+    expect(restore).toHaveBeenCalledOnce();
+    repaint();
+    // The orbit input callback runs later in the same frame.
+    end.restart(650);
+    vi.advanceTimersByTime(650);
+    expect(restore).toHaveBeenCalledOnce();
+    repaint();
+    vi.runAllTimers();
     expect(restore).toHaveBeenCalledTimes(2);
   } finally {
     vi.unstubAllGlobals();
@@ -288,4 +297,27 @@ it('centres the circular metal finish on the RTC face without changing colour UV
   const pixel = (x: number, y: number) => data[(y*512+x)*4]!;
   expect(pixel(421, 255)).toBeLessThan(pixel(400, 255)-40);
   expect(pixel(255, 421)).toBeLessThan(pixel(255, 400)-40);
+});
+
+it('registers contact wear along the insertion direction on both memory rows', () => {
+  const mesh = new Mesh(new BoxGeometry(.065, .0001, .003), new MeshStandardMaterial());
+  const position = mesh.geometry.getAttribute('position');
+  for (let i = 0; i < 4; i++) {
+    const row = i < 2 ? 28 : 79;
+    position.setXYZ(i, .094, .0071, (62+.73*(53-row+(i%2 ? 20.55 : 16.65)))/1000);
+  }
+  const uv = mesh.geometry.getAttribute('uv');
+  const map = finishMemoryContacts(mesh);
+  expect(mesh.geometry.getAttribute('uv')).toBe(uv);
+  const detail = mesh.geometry.getAttribute('uv1');
+  for (let i = 0; i < 4; i++) {
+    expect(detail.getX(i)).toBeCloseTo(.5, 5);
+    expect(detail.getY(i)).toBeCloseTo(i%2, 5);
+  }
+  expect(map).toBe(mesh.material.roughnessMap);
+  expect(map.channel).toBe(1);
+  const pixels = map.image.data!;
+  for (let x = 0; x < 1024; x++) {
+    if (pixels[(35*1024+x)*4+1]! >= pixels[4*x+1]!) throw Error('Missing contact track');
+  }
 });

@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 044**
+**In progress · checkpoint 045**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -50,6 +50,9 @@
 - [x] Bound motion index updates across the full camera range and check visibility at six orbit radii.
 - [x] Verify the opaque regions used for motion culling against the drive sheet, port shells and radio shield in the shipped GLB.
 - [x] Reuse precomputed lighting in the photo preview and add circular relief and roughness to the RTC cell.
+- [x] Keep one motion deadline, wait for queued camera input and test recovery after a blocked frame.
+- [x] Prepare camera-dependent visibility updates when the assembly changes.
+- [x] Register contact wear on both memory modules without changing their label UVs.
 - [ ] Reproduce sustained 30 FPS in both modes with no gap above 100 ms on the current build.
 - [ ] Reduce remaining gaps over 100 ms and confirm the impact on the physical laptop.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
@@ -59,11 +62,11 @@
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,022 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,023 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 044
+## Asset manifest · revision 045
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -77,6 +80,22 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 045 verification
+
+**Motion.** The viewer checks for further input after the first animation frame following the 650 ms deadline. This avoids using an elapsed timer alone to restore full inspection during a browser stall. A unit test covers a 3.5-second delay, renewed input in the same frame and cancellation. The per-frame pass checks the prepared list of camera-dependent meshes. The geometry, lighting, camera steps and drawing resolutions are unchanged.
+
+**Detail.** The [memory contact finish](../assets/blender/CREDITS.md#memory-contact-finish--checkpoint-045) uses one 1,024 × 64 texture for relief and roughness on the plated fingers. The original colour UVs and both GLBs are unchanged. The source geometry remains at 69,976 triangles before motion copies.
+
+**Timing.** Run `npm run build`, then `npm run benchmark -- --software --require-smooth`. Add `--photo="/path/to/laptop.jpeg"` to measure the portrait. The [offline test](README.md#offline-laptop-test) runs on the target computer. Chromium 156 used SwiftShader and the default compositor at 1366 × 768. The local harness allowed 120 seconds for loading. The strict test still requires at least 30 FPS in every 10-second window, no gap over 100 ms including boundaries, zero idle clears and full width after motion.
+
+| Run | Six 10-second windows in FPS | Mean FPS | Gaps above 100 ms | Longest gap | Longest callback gap |
+|---|---|---:|---:|---:|---:|
+| 044 model rerun | 16.6, 10.9, 9.7, 10.1, 7.8, 16.9 | 12.0 | 220 | 384.4 ms | 345.5 ms |
+| 045 model | 16.2, 8.7, 13.2, 10.2, 6.6, 8.1 | 10.5 | 231 | 750.2 ms | 684.0 ms |
+| 045 portrait | 6.6, 6.6, 4.5, 4.1, 6.4, 13.9 | 7.0 | 233 | 933.0 ms | 1,083.7 ms |
+
+**Both 045 runs failed the rate and gap requirements.** Both recorded zero idle clears and returned to 635 px from 285 px and 228 px respectively. The fresh model baseline was faster and had fewer hitches. Aggregate CPU steal time measured with `/proc/stat` over each process including setup was 48% for the baseline, 49% for the new model and 58% for the new portrait. No hardware GPU was available in Cloud. Physical Lenovo performance remains unverified.
 
 ## Checkpoint 044 verification
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { cellFinish, finishCell, finishMetal, machiningMap } from './finishes';
+import { cellFinish, finishCell, finishMemoryContacts, finishMetal, machiningMap } from './finishes';
 import { finishSubstrate, solderJoints } from './processor';
 import { antennaLead, radioLabel } from './radio';
 import { finishPlatter } from './platter';
@@ -323,23 +323,14 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
       }
     }
   });
+  // Only a handful of batches and drive meshes depend on the eye.
+  // Build this list when assembly state changes, outside the orbit loop.
+  const updates = useRef<Array<(eye: Vector3) => void>>([]);
   function prepare(eye: Vector3) {
-    if (view !== 'studies') return;
-    // Assembly groups translate vertically for lift. Their mesh vertices
-    // already share the chassis frame, so only that offset needs undoing.
-    for (const part of scene.children) {
-      for (const mesh of part.children) {
-        if (!cutaway && mesh.userData.underLid) {
-          mesh.visible = !behindDriveLid(mesh.userData.underLid, eye, part.position.y);
-        }
-        if (!mesh.visible || !mesh.userData.filterFaces) continue;
-        const { x, y, z } = eye;
-        const reveal = selected === 'cpu' && part.name === 'study_heatpipe';
-        mesh.userData.filterFaces(x, y - part.position.y, z, reveal);
-      }
-    }
+    for (const update of updates.current) update(eye);
   }
   useLayoutEffect(() => {
+    updates.current.length = 0;
     for (const part of assets[view].nodes) {
       const node = scene.getObjectByName(part.node)!;
       node.visible = !isolate || part.id === selected;
@@ -376,6 +367,18 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         finish.depthWrite = !reveal;
         finish.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
         if (moving && child.visible) {
+          if (!isolate) {
+            const { underLid, filterFaces } = child.userData;
+            const offset = node.position.y;
+            if (underLid && !cutaway) {
+              updates.current.push(eye => { child.visible = !behindDriveLid(underLid, eye, offset); });
+            }
+            if (filterFaces) {
+              updates.current.push(eye => {
+                if (child.visible) filterFaces(eye.x, eye.y-offset, eye.z, reveal);
+              });
+            }
+          }
           const preview: MeshBasicMaterial = child.userData.preview ??= previewMaterial(finish);
           if (!finish.vertexColors) preview.color.copy(finish.color).add(finish.emissive);
           preview.transparent = reveal;
@@ -558,6 +561,7 @@ export default function Scene(props: Props) {
         else child.material = child.material.clone();
         const part = child.parent?.name;
         const metal = child.material.name;
+        if (part === 'study_memory' && metal === 'Contacts') finishMemoryContacts(child);
         if (part === 'study_rtc' && (metal === 'Aluminium' || metal === 'Nickel crimp')) {
           finishCell(child, cell ??= cellFinish());
         }

@@ -171,32 +171,46 @@ export function behindDriveLid(bounds: import('three').Box3, eye: Vector3, lift:
   return true;
 }
 
-// A timer can expire while the browser is blocked between two orbit inputs.
-// Allow queued input a repaint opportunity before restoring full inspection.
+// A wall-clock deadline alone cannot tell a blocked compositor from an
+// idle camera. Wait for the first repaint opportunity after the deadline,
+// then let every input handler in that frame run before changing resolution.
 export function onMotionEnd(restore: () => void) {
+  let deadline = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let frame: number | undefined;
+
   function cancel() {
     clearTimeout(timer);
+    timer = undefined;
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
   }
+
   function finish() {
-    cancel();
-    restore();
+    timer = undefined;
+    if (performance.now() >= deadline) restore();
+    else check();
   }
+
+  function check() {
+    const remaining = deadline - performance.now();
+    if (remaining > 0) {
+      timer = setTimeout(check, Math.ceil(remaining));
+      return;
+    }
+    timer = undefined;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      timer = setTimeout(finish, 0);
+    });
+  }
+
   return {
     cancel,
     restart(delay: number) {
-      cancel();
-      timer = setTimeout(() => {
-        // A suspended or saturated compositor may deliver no callbacks.
-        // Bound the extra wait to one more debounce period.
-        timer = setTimeout(finish, delay);
-        frame = requestAnimationFrame(() => {
-          frame = requestAnimationFrame(finish);
-        });
-      }, delay);
+      deadline = performance.now() + delay;
+      // Continuous input just moves the deadline. Keep one pending wakeup.
+      if (timer === undefined && frame === undefined) timer = setTimeout(check, delay);
     },
   };
 }
