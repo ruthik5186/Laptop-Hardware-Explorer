@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 041**
+**In progress · checkpoint 042**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -41,6 +41,9 @@
 - [x] Reuse recent view-dependent index lists, test replacement and transparency, and bound uploads over repeated orbits.
 - [x] Limit outstanding GPU work during assembly motion and keep the latest camera input.
 - [x] Apply directional roughness and relief to the copper cooler, aluminium fins and steel drive lid while preserving the colour UVs.
+- [x] Check start and end gaps in the 60-second test. Add a strict benchmark combining the six rate windows with a 100 ms gap limit.
+- [x] Precompute solid motion shading and skip camera visibility work for deferred draws.
+- [x] Replace processor contact placeholders at runtime and check contact count, package height, upper terminals and the 100k triangle limit.
 - [ ] Reduce remaining gaps over 100 ms and confirm the impact on the physical laptop.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
@@ -49,11 +52,11 @@
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,010 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,013 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 041
+## Asset manifest · revision 042
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -67,6 +70,27 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 042 verification
+
+Run `npm run build`, then `npm run benchmark -- --software --require-smooth`. Append `--photo="/path/to/laptop.jpeg"` for the seven-crop portrait. The strict check requires at least 300 WebGL clears in each of six 10-second windows, no gap over 100 ms including both boundaries, zero idle clears and restoration of the original width. The [offline viewer](README.md#offline-laptop-test) reports its six rates and gap statistics from the browser's animation callbacks. Physical panel smoothness still needs verification.
+
+The model-only shader precomputes the local light factor for solid batches. The projection shader retains the original normals and colour attributes. The [processor finish](../assets/blender/CREDITS.md#processor-surfaces--checkpoint-042) adds a generated substrate map and rounded solder joints during load. The GLB on disk is unchanged. Runtime source geometry totals 69,360 triangles before motion copies.
+
+Chromium 156.0.8078.79 ran at 1366 × 768 with SwiftShader. Results below use the default compositor except for the explicit CPU compositor comparison. The 041 archive and fresh rerun used identical application assets. Their wide variation limits what can be attributed to the rendering changes. An intermediate version explicitly flushed the GPU after every fence and still missed the targets. That change was removed.
+
+| Run | FPS by 10-second interval | Mean FPS | Draw gaps over 100 ms | Maximum draw gap |
+|---|---|---:|---:|---:|
+| 041 model, archived | 46.8, 49.4, 56.2, 55.7, 51.5, 38.3 | 49.7 | 3 | 157.7 ms |
+| 041 model, fresh | 3.1, 0.6, 15.8, 30.9, 28.2, 30.4 | 18.2 | 82 | 4,962.6 ms |
+| 042 model, first run | 28.9, 28.9, 20.5, 18.4, 15.9, 16.0 | 21.4 | 99 | 283.3 ms |
+| 042 portrait | 18.1, 13.6, 14.0, 16.0, 32.3, 38.3 | 22.1 | 132 | 504.7 ms |
+| 042 model, CPU compositor diagnostic | 15.4, 16.9, 11.3, 14.8, 47.3, 9.7 | 19.2 | 128 | 510.5 ms |
+| 042 model, default repeat | 42.5, 18.0, 31.7, 29.1, 15.0, 31.5 | 28.0 | 87 | 363.7 ms |
+
+**The strict target remains open.** All 042 runs restored 635 px after motion and had zero idle clears. Motion remained at 285 px for the model and 228 px with the portrait. The CPU compositor diagnostic and default repeat also tracked animation callbacks. The diagnostic recorded 131 callback gaps over 100 ms, peaking at 462.8 ms. The default repeat had 60, peaking at 352.1 ms. These timings show delays in delivery of camera input as well as in drawing. They cannot separate browser, GPU and host scheduling costs.
+
+In a separate network-disabled Cloud browser check, **Test 30 FPS** in the standalone model-only HTML reported 33.2, 25.6, 12.4, 21.0, 23.4 and 28.5 FPS. It measured 78 gaps over 100 ms with a 2,992 ms maximum. This control samples renderer counters on animation callbacks after a two-second warm-up. It cannot guarantee the same results on the physical laptop.
 
 ## Checkpoint 041 verification
 

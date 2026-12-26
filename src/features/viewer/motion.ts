@@ -22,6 +22,20 @@ export function batchSolids(node: Group, details: readonly string[] = []) {
   });
   const geometry = mergeGeometries(pieces);
   if (!geometry) return;
+  // Motion uses a fixed local light and each triangle has a single solid
+  // colour. Fold the light into RGB once. W scales the selection highlight.
+  // Keep the original attributes for the projected-photo shader.
+  const normals = geometry.getAttribute('normal');
+  const colors = geometry.getAttribute('color');
+  const lit = new Float32Array(normals.count * 4);
+  for (let i = 0; i < normals.count; i++) {
+    const shade = .60 + .38*(.3*normals.getX(i) + .9*normals.getY(i) + .3*normals.getZ(i));
+    lit[i*4] = colors.getX(i)*shade;
+    lit[i*4+1] = colors.getY(i)*shade;
+    lit[i*4+2] = colors.getZ(i)*shade;
+    lit[i*4+3] = shade;
+  }
+  geometry.setAttribute('lit', new BufferAttribute(lit, 4));
   const material = new MeshStandardMaterial({ vertexColors: true, side: sources[0]!.material.side });
   const batch = new Mesh(geometry, material);
   batch.visible = false;

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { finishMetal, machiningMap } from './finishes';
+import { finishSubstrate, solderJoints } from './processor';
 import { finishPlatter } from './platter';
 import { batchSolids, behindDriveLid, prepareOrbit } from './motion';
 import { frameCounters } from './OrbitTest';
@@ -71,7 +72,7 @@ function MotionResolution() {
 // During motion, avoid queuing another stale camera position if the GPU
 // still has two outstanding draws. Poll once and retry on the next animation
 // frame, keeping the most recent input and the existing rendering settings.
-function MotionQueue() {
+function MotionQueue({ prepare }: { prepare: (eye: Vector3) => void }) {
   const renderer = useThree(state => state.gl);
   const context = renderer.getContext() as WebGL2RenderingContext;
   const pending = useRef<WebGLSync[]>([]);
@@ -93,6 +94,8 @@ function MotionQueue() {
       context.deleteSync(oldest);
       queue.shift();
     }
+    // Only touch the per-camera visibility lists for a submitted frame.
+    prepare(camera.position);
     renderer.render(scene, camera);
     const fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
     if (fence) queue.push(fence);
@@ -196,8 +199,8 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
     });
     for (const [material, [original, patch]] of materials) {
       material.onBeforeCompile = (shader, renderer) => {
-        original.call(material, shader, renderer);
         shader.uniforms.referencePhoto = { value: patch.texture };
+        original.call(material, shader, renderer);
         shader.uniforms.photoProjection = { value: patch.projection };
         shader.uniforms.useAlbedo = { value: maps.has('full') ? 0 : 1 };
         shader.uniforms.photoStrength = strength.current;
@@ -245,6 +248,11 @@ function previewMaterial(finish: MeshStandardMaterial) {
   preview.onBeforeCompile = shader => {
     if (finish.vertexColors) {
       shader.uniforms.highlight = { value: finish.emissive };
+      if (!shader.uniforms.referencePhoto) {
+        shader.vertexShader = 'attribute vec4 lit; uniform vec3 highlight;\n' + shader.vertexShader.replace(
+          '#include <color_vertex>', 'vColor = vec4(lit.rgb + highlight * lit.a, 1.0);');
+        return;
+      }
       shader.fragmentShader = 'uniform vec3 highlight;\n' + shader.fragmentShader.replace(
         '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb += highlight;');
     }
@@ -310,21 +318,23 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         gl.autoClear = clear;
       }
     }
-    if (!moving || isolate || view !== 'studies') return;
+  });
+  function prepare(eye: Vector3) {
+    if (view !== 'studies') return;
     // Assembly groups translate vertically for lift. Their mesh vertices
     // already share the chassis frame, so only that offset needs undoing.
     for (const part of scene.children) {
       for (const mesh of part.children) {
         if (!cutaway && mesh.userData.underLid) {
-          mesh.visible = !behindDriveLid(mesh.userData.underLid, camera.position, part.position.y);
+          mesh.visible = !behindDriveLid(mesh.userData.underLid, eye, part.position.y);
         }
         if (!mesh.visible || !mesh.userData.filterFaces) continue;
-        const { x, y, z } = camera.position;
+        const { x, y, z } = eye;
         const reveal = selected === 'cpu' && part.name === 'study_heatpipe';
         mesh.userData.filterFaces(x, y - part.position.y, z, reveal);
       }
     }
-  });
+  }
   useLayoutEffect(() => {
     for (const part of assets[view].nodes) {
       const node = scene.getObjectByName(part.node)!;
@@ -373,11 +383,14 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         }
       });
     }
+    // All model transforms are settled here. Camera motion never changes
+    // the local matrices of the static GLB primitives.
+    scene.updateMatrixWorld(true);
     invalidate();
   }, [scene, view, selected, isolate, spread, moving, photo, cutaway, invalidate]);
 
   return <>
-    {moving && !isolate && <MotionQueue />}
+    {moving && !isolate && <MotionQueue prepare={prepare} />}
     <primitive object={scene} onClick={(event: import('@react-three/fiber').ThreeEvent<MouseEvent>) => {
       event.stopPropagation();
       if (event.delta > 4) return;
@@ -509,6 +522,12 @@ export default function Scene(props: Props) {
         else child.material = child.material.clone();
         const part = child.parent?.name;
         const metal = child.material.name;
+        if (part === 'study_cpu' && metal === 'PCB') finishSubstrate(child);
+        if (part === 'study_cpu' && metal === 'Brushed edge') {
+          const original = child.geometry;
+          child.geometry = solderJoints(original);
+          if (child.geometry !== original) original.dispose();
+        }
         if ((part === 'study_heatpipe' && metal === 'Copper') ||
             (part === 'study_heatsink' && (metal === 'Copper' || metal === 'Aluminium')) ||
             (part === 'study_hdd' && metal === 'Cover steel')) {
@@ -520,6 +539,12 @@ export default function Scene(props: Props) {
           if (part.id !== 'hdd') batchSolids(scene.getObjectByName(part.node)! as Group, fineDetails[part.id]);
         }
       }
+      scene.traverse(child => {
+        if (child instanceof Mesh) {
+          child.updateMatrix();
+          child.matrixAutoUpdate = false;
+        }
+      });
       setModel({ scene, view: props.view });
     }
     load().catch(() => { if (active) fail.current(); });

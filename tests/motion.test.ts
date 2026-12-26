@@ -36,6 +36,15 @@ it('batches the same faces with linear colours and keeps maps and fine details s
         expect([b.getX(to), b.getY(to), b.getZ(to)]).toEqual([a.getX(from), a.getY(from), a.getZ(from)]);
       }
       const color = combined.getAttribute('color');
+      const lit = combined.getAttribute('lit');
+      const n = geometry.getAttribute('normal');
+      const shade = .6+.38*(.3*n.getX(from)+.9*n.getY(from)+.3*n.getZ(from));
+      expect(lit.getW(to)).toBeCloseTo(shade, 6);
+      for (let c = 0; c < 3; c++) {
+        const highlight = .015;
+        expect(lit.getComponent(to,c) + highlight*lit.getW(to))
+          .toBeCloseTo((color.getComponent(to,c) + highlight)*shade, 6);
+      }
       expect([color.getX(to), color.getY(to), color.getZ(to)])
         .toEqual(source.material.color.toArray().map(Math.fround));
     }

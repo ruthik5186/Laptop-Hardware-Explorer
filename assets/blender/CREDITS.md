@@ -123,3 +123,9 @@ The intake lip follows the existing 23 mm radius opening and its fitted centre. 
 ## Machined surfaces — checkpoint 041
 
 The [viewer finish](../../src/features/viewer/finishes.ts) generates a repeatable, linear height and roughness texture in memory. It adds fine machining lines and occasional short scratches to the copper tube and cold plate, fin stack and steel cover in the inspection view. The pattern, relief and orientation illustrate metal fabrication. They are not measurements of wear on the owner's laptop. The original colour texture coordinates, seven private photo crops and exported meshes are unchanged.
+
+## Processor surfaces — checkpoint 042
+
+The [processor finish](../../src/features/viewer/processor.ts) reads the underside contacts of the exported Brushed edge primitive. It replaces the 144 cylindrical placeholders with rounded solder profiles on the same grid while keeping the upper terminals and package height. The original shapes stay in the GLB for compatibility. The runtime mesh adds 27,072 triangles, bringing the internal source geometry after replacement to 69,360 triangles before motion-only copies.
+
+The green substrate, corner marker, trace patterns and plated vias are original procedural illustrations. The processor was under the cooler in the E41-55 portrait. The teaching model does not establish the actual package routing, solder count, pin assignment or material composition. The source photo is unchanged.

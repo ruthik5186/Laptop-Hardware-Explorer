@@ -6,7 +6,8 @@ import { preview } from 'vite';
 const software = process.argv.includes('--software');
 const cpuCompositor = process.argv.includes('--cpu-compositor');
 if (cpuCompositor && !software) throw Error('Use --cpu-compositor only with --software');
-const seconds = process.argv.includes('--sustained') ? 60 : 10;
+const smooth = process.argv.includes('--require-smooth');
+const seconds = smooth || process.argv.includes('--sustained') ? 60 : 10;
 const photoPath = process.argv.find(arg => arg.startsWith('--photo='))?.slice('--photo='.length)
   || (process.argv.includes('--photo') ? 'assets/blender/textures/mainboard.jpg' : undefined);
 const server = await preview({ preview: { host: '127.0.0.1', port: 4193, strictPort: true } });
@@ -62,8 +63,16 @@ try {
     const idle = window.clears.length;
     window.clears = [];
     const start = performance.now();
+    // Track the browser's opportunities to deliver input separately from
+    // WebGL submissions. A late callback can span multiple display refreshes.
+    let lastCallback = start, longestCallbackGapMs = 0, callbackGapsOver100Ms = 0;
     while (performance.now() - start < duration) {
       await new Promise(requestAnimationFrame);
+      const now = performance.now();
+      const interval = now - lastCallback;
+      longestCallbackGapMs = Math.max(longestCallbackGapMs, interval);
+      if (interval > 100) callbackGapsOver100Ms++;
+      lastCallback = now;
       surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     }
     const elapsed = performance.now() - start;
@@ -83,7 +92,9 @@ try {
     return { renderer, desynchronized: gl.getContextAttributes()?.desynchronized ?? false, idle, postOrbitIdle: window.clears.length - afterMotion,
       tenSecondFps: windows, slowestGapMs: deltas.at(-1), clears: times.length, meanFps: times.length * 1000 / elapsed,
       medianFps: 1000 / deltas[Math.floor(deltas.length/2)],
+      longestCallbackGapMs, callbackGapsOver100Ms,
       firstFrameMs: times[0] - start,
+      trailingGapMs: elapsed - (times.at(-1) - start),
       firstSecondMaxGapMs: Math.max(times[0] - start, ...gaps.filter((_, i) => times[i] - start < 1000)),
       laterGapsOver100Ms: gaps.filter((gap, i) => times[i] - start >= 1000 && gap > 100).length,
       worstGapStartMs: times[gaps.indexOf(deltas.at(-1))] - start,
@@ -94,8 +105,9 @@ try {
   if (errors.length) throw Error(errors.join('\n'));
   if (await page.getByRole('alert').count()) throw Error('Viewer or photo load failed');
   const sustained30 = seconds === 60 && result.tenSecondFps.every(rate => rate >= 30);
-  console.log({ sustained30, cpuCompositor, photo: Boolean(photoPath), chromium: browser.version(), ...result });
-  if ((process.argv.includes('--require-30') && !sustained30) || result.idle || result.postOrbitIdle || result.tenSecondFps.includes(0) || result.fullWidth !== result.restoredWidth) process.exitCode = 1;
+  const noHitches = Math.max(result.firstFrameMs, result.slowestGapMs, result.trailingGapMs) <= 100;
+  console.log({ sustained30, noHitches, cpuCompositor, photo: Boolean(photoPath), chromium: browser.version(), ...result });
+  if ((smooth && (!sustained30 || !noHitches)) || (process.argv.includes('--require-30') && !sustained30) || result.idle || result.postOrbitIdle || result.tenSecondFps.includes(0) || result.fullWidth !== result.restoredWidth) process.exitCode = 1;
 } finally {
   await browser?.close();
   await server.close();

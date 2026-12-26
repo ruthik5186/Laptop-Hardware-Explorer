@@ -10,7 +10,7 @@ export const parts = [
 export type Part = typeof parts[number]['id'];
 
 export const studies = [
-  { id: 'cpu', label: 'Processor', detail: 'The Ryzen 3 3250U has two cores and four threads. The CPU sits under the copper plate. Isolate it to see the die, then turn it over to inspect the solder balls (D16).' },
+  { id: 'cpu', label: 'Processor', detail: 'The Ryzen 3 3250U has two cores and four threads. The CPU sits under the copper plate. Isolate it to see the die, then turn it over to inspect the solder balls (D16). The trace paths and solder pattern are illustrative.' },
   { id: 'memory', label: 'Memory', detail: 'Your two 8 GiB Samsung modules run in dual-channel mode (D10). The loose module in the service photo records an earlier moment. The model shows the installed pair with reconstructed Samsung labels.' },
   { id: 'hdd', label: 'Hard drive', detail: 'The installed 1 TB Toshiba MQ04ABF100 spins at 5,400 rpm. Its 100 × 69.85 × 7 mm enclosure carries an illustrative label. Use the virtual cutaway to inspect the platter and arm. Keep physical drives sealed. The controller layout is illustrative (D05, T03).' },
   { id: 'fan', label: 'Fan', detail: 'The fan drives air through the cooling fins. The shroud follows the service photo. Blade count is estimated. Restricted airflow can reduce cooling even while the blades turn (J03, K05).' },
