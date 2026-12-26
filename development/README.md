@@ -33,7 +33,7 @@ The lockfile includes Fiber, Drei, Three.js, Motion and Zustand for their planne
 
 After installing dependencies, run `node scripts/offline.mjs` to write a standalone viewer to `dist/E41-55.html`. Open it in a WebGL2 browser. No server is needed. Choose **Internal parts → Open 3D → Test 30 FPS**.
 
-For a private copy that starts with the seven textures, run `node scripts/offline.mjs "/path/to/laptop.jpeg"` with the uncropped service portrait. This writes `E41-55-private.html` in the repository root, outside the deployment directory. It embeds the entire JPEG, including any identifying labels and metadata. Keep it private. Reload to restore the photo after a reset. See the [measurement procedure](PHASE_5_CHECKLIST.md#checkpoint-047-verification).
+For a private copy that starts with the seven textures, run `node scripts/offline.mjs "/path/to/laptop.jpeg"` with the uncropped service portrait. This writes `E41-55-private.html` in the repository root, outside the deployment directory. It embeds the entire JPEG, including any identifying labels and metadata. Keep it private. Reload to restore the photo after a reset. See the [measurement procedure](PHASE_5_CHECKLIST.md#checkpoint-048-verification).
 
 Keep the tab visible throughout the test. The result shows the active renderer when available, six ten-second rates, frame gaps and browser callback gaps. A browser callback gap means the page went that long without a chance to sample the frame counter. It can reflect browser, rendering or host delays. The counts can overlap, so do not subtract them. Report the complete result for each mode before deciding which renderer to optimise. The report stays in the browser.
 

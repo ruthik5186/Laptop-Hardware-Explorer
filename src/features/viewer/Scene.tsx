@@ -1,3 +1,4 @@
+import { addFanHarness, fanLabel } from './fan';
 import { softwareRasterizer } from './samples';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { finishFanDuct, cellFinish, finishCell, finishMemoryContacts, finishMetal, finishPackFilm, machiningMap } from './finishes';
@@ -558,6 +559,7 @@ export default function Scene(props: Props) {
         throw new Error('Invalid overview bindings');
       }
       for (const node of scene.children) {
+        if (node.name === 'study_fan') addFanHarness(node as Group);
         const bounds = new Box3().setFromObject(node);
         node.userData.studyCenter = bounds.getCenter(new Vector3());
         const size = bounds.getSize(new Vector3());
@@ -576,6 +578,7 @@ export default function Scene(props: Props) {
         else child.material = child.material.clone();
         const part = child.parent?.name;
         const metal = child.material.name;
+        if (part === 'study_fan' && metal === 'Aluminium') fanLabel(child);
         if (part === 'study_fan' && metal === 'Bezel') finishFanDuct(child);
         if (part === 'study_battery' && metal === 'Pack film') finishPackFilm(child);
         if (part === 'study_memory' && metal === 'Contacts') finishMemoryContacts(child);

@@ -1,11 +1,12 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 047**
+**In progress · checkpoint 048**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
 - [x] Share selection between the diagram, buttons and 3D study. Exercise recovery from missing assets and context loss on desktop and mobile widths.
-- [ ] Measure the 10-second orbit at 1366 × 768 on the target laptop. Check idle rendering and driver memory on the Lenovo and test touch gestures on physical hardware.
+- [x] Pass the [one-minute model orbit on the physical Lenovo](#checkpoint-048-verification) at the reported 1366 × 641 browser viewport.
+- [ ] Check idle rendering and driver memory on the Lenovo and test touch gestures on physical hardware.
 - [x] Review the internal evidence and build six detached component studies with diagram selection, lift and isolation. Checkpoint 032 integrates them into a service view.
 - [x] Simplify the exterior geometry, verify model budgets, and check on-demand loading and switching between views at desktop and mobile widths.
 - [x] Sample orbit and idle rendering in software Chromium. See the measurement below.
@@ -58,9 +59,9 @@
 - [x] Add a separate surface finish for the main battery wrap and check the label UVs.
 - [x] Share exact position calculations in the software sample filter and preserve split shading indices.
 - [x] Add moulded grain around the fan intake and show the active renderer and browser delays in the offline report.
-- [ ] Reproduce sustained 30 FPS in both modes with no gap above 100 ms on the current build.
-- [ ] Reduce remaining gaps over 100 ms and confirm the impact on the physical laptop.
-- [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
+- [x] Confirm zero model frame and callback gaps over 100 ms on the physical E41-55.
+- [x] Follow the fan wire route from the portrait and fit a plug, guides and illustrative printed strip.
+- [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait and no gaps over 100 ms.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
 
 ## Overview asset
@@ -71,7 +72,7 @@ Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/view
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 047
+## Asset manifest · revision 048
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -85,6 +86,14 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 048 verification
+
+**Model passed on the physical E41-55.** The owner supplied a screenshot of the built-in test from the 047 model viewer. The browser viewport was 1366 × 641. ANGLE reported AMD Radeon Graphics through Direct3D 11. The six consecutive ten-second rates were **60.1, 60.0, 60.0, 60.0, 60.0 and 60.0 FPS**. Each exceeded the 30 FPS requirement. The 99th percentile gap was at most 25 ms. Both the longest frame gap and the longest browser callback gap were 34 ms, with zero gaps above 100 ms in either measure.
+
+This records the owner's model result on 047. A separate [private photograph run](README.md#offline-laptop-test) remains open. The historical SwiftShader measurements below describe the cloud environment. They do not invalidate the hardware result.
+
+**Component inspection.** Choose **Internal parts → Fan → Open 3D → Isolate selection → Top view**. Check the printed strip, the leads under the two guides and the bend over the shroud. The [reconstruction notes](../assets/blender/CREDITS.md#fan-wiring-and-label--checkpoint-048) describe the estimates and the plug landmark.
 
 ## Checkpoint 047 verification
 
@@ -357,7 +366,7 @@ The [GLB layout test](../tests/layout.test.ts) confirms the internal chassis spa
 
 Two ten-second internal orbits in Chromium 156 with SwiftShader at 1366 × 768, using the method below without a local photograph, yielded 77 and 69 clears. Median-interval estimates were 8.7 and 6.6 FPS. Other checks overlapped the first run. Both idle samples recorded zero clears and the drawing buffer returned from 317 to 635 pixels. The new assembly is slower in software. Target-device performance is unknown.
 
-The 30 FPS target applies to the physical Lenovo. Its verification remains open above.
+The [physical Lenovo model result](#checkpoint-048-verification) supersedes the earlier pending status. The portrait check remains open.
 
 ## Historical local measurement · checkpoint 031
 

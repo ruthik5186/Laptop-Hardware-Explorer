@@ -149,3 +149,9 @@ The original procedural wrap finish uses the 166 × 108 mm pack film from `overv
 ## Fan duct finish — checkpoint 047
 
 The procedural grain and smoothed band on the moulded plastic follow the reconstruction's intake centre and 23 mm radius. Their depth, width and roughness are illustrative. The secondary texture coordinates leave the service photograph and identification strip unchanged.
+
+## Fan wiring and label — checkpoint 048
+
+The owner's 697 × 942 portrait shows a bundle along the fan edge, light retaining strips and a pale connector near (289, 432). The harness follows that visible route in the 330 × 230 mm plan. Each tube ends inside the modelled plug. The four conductors, colours, heights, hidden route and clip construction are estimates. They do not establish an electrical pinout or a service procedure.
+
+The original 21 × 10 mm raised strip now uses a matte paper material. Its impeller icon and type are original illustrative artwork. The strip does not reproduce any serial number, code or verified fan specification. The private viewer can still overlay the owner's image.

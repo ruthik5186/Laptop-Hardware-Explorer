@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 export function batchSolids(node: Group, details: readonly string[] = [], coverOnly = false, software = false) {
   const sources = node.children.filter((child): child is Mesh<BufferGeometry, MeshStandardMaterial> =>
     child instanceof Mesh && child.material instanceof MeshStandardMaterial &&
-    (!coverOnly || child.material.name.startsWith('Cover')) &&
+    !child.userData.inspectionOnly && (!coverOnly || child.material.name.startsWith('Cover')) &&
     !child.material.map && !details.includes(child.material.name));
   if (sources.length < 2) return;
   const pieces = sources.map(({ geometry, material }) => {
