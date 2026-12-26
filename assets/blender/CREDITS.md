@@ -145,3 +145,7 @@ The contact relief and roughness texture is generated locally. It follows the in
 ## Battery film · checkpoint 046
 
 The original procedural wrap finish uses the 166 × 108 mm pack film from `overview.py`. Fine grain, shallow folds and a recessed seal vary the roughness and relief along the margins. These are visual estimates. The separate label artwork, service photo coordinates and connector geometry are unchanged.
+
+## Fan duct finish — checkpoint 047
+
+The procedural grain and smoothed band on the moulded plastic follow the reconstruction's intake centre and 23 mm radius. Their depth, width and roughness are illustrative. The secondary texture coordinates leave the service photograph and identification strip unchanged.

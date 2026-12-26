@@ -1,7 +1,7 @@
 import { BoxGeometry, BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, OrthographicCamera, PerspectiveCamera } from 'three';
 import { expect, it } from 'vitest';
-import { sampleFilter, softwareRasterizer, scratchSlots } from '../src/features/viewer/samples';
-import { finishPackFilm } from '../src/features/viewer/finishes';
+import { projectionPoints, sampleFilter, softwareRasterizer, scratchSlots } from '../src/features/viewer/samples';
+import { finishFanDuct, finishPackFilm } from '../src/features/viewer/finishes';
 
 function fixture(points: number[]) {
   const geometry = new BufferGeometry();
@@ -39,7 +39,7 @@ it('preserves near-plane crossings, lifted faces and large drawing buffers', () 
   filter(new OrthographicCamera(), 0, 640, 480);
   expect(geometry.drawRange).toEqual({ start: 0, count: 3 });
   geometry.getAttribute('position').setZ(0, .01);
-  filter(new PerspectiveCamera(), 0, 100, 100);
+  sampleFilter(geometry, 3)(new PerspectiveCamera(), 0, 100, 100);
   expect(geometry.drawRange.count).toBe(3);
 });
 
@@ -85,4 +85,33 @@ it('keeps triangles containing sample centres on odd and rounded viewports', () 
     filter(new OrthographicCamera(0,width,height,0,.01,10),0,width,height);
     expect(geometry.drawRange.count).toBe(input.length);
   }
+});
+
+it('shares exact positions while keeping split vertex indices and nearby surfaces', () => {
+  const { geometry, filter } = fixture([
+    1,1,-1, 2,1,-1, 1.5,2,-1,
+    1,1,-1, 2,1,-1, 1.5,2,-1.000001,
+  ]);
+  expect([...projectionPoints(geometry).ids]).toEqual([0,1,2,0,1,3]);
+  filter(new OrthographicCamera(0,10,10,0,.01,10),0,10,10);
+  const { start, count } = geometry.drawRange;
+  expect([...geometry.index!.array.slice(start,start+count)]).toEqual([0,1,2,3,4,5]);
+});
+
+it('centres the fan finish on the intake and preserves the photo channel', () => {
+  const mesh = new Mesh(new BoxGeometry(.088,.008,.072).translate(.066,.007,-.055), new MeshStandardMaterial());
+  const uv = mesh.geometry.getAttribute('uv');
+  const map = finishFanDuct(mesh);
+  expect(mesh.geometry.getAttribute('uv')).toBe(uv);
+  expect(map.channel).toBe(1);
+  for (const value of mesh.geometry.getAttribute('uv1').array) {
+    expect(Math.abs(value-.5)).toBeCloseTo(.5,5);
+  }
+  const roughness = (radius: number) => {
+    const x = Math.floor((57.85 + radius - 22)*512/88);
+    const y = Math.floor((91 - 57.49)*416/72);
+    return map.image.data![(y*512+x)*4+1]!;
+  };
+  expect(roughness(24.35)).toBeLessThan(roughness(28));
+  expect(roughness(-24.35)).toBeLessThan(roughness(-28));
 });

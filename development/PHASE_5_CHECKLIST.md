@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 046**
+**In progress · checkpoint 047**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -56,6 +56,8 @@
 - [x] Skip motion triangles that cannot reach a pixel centre on supported software renderers. Retain the original hardware path.
 - [x] Compare 48 model frames and 48 portrait frames with 045, including the rounded WebGL viewport.
 - [x] Add a separate surface finish for the main battery wrap and check the label UVs.
+- [x] Share exact position calculations in the software sample filter and preserve split shading indices.
+- [x] Add moulded grain around the fan intake and show the active renderer and browser delays in the offline report.
 - [ ] Reproduce sustained 30 FPS in both modes with no gap above 100 ms on the current build.
 - [ ] Reduce remaining gaps over 100 ms and confirm the impact on the physical laptop.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
@@ -69,7 +71,7 @@ Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/view
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 046
+## Asset manifest · revision 047
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -83,6 +85,22 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 047 verification
+
+**What changed.** Software motion now reuses the projection of each exact position in a batch, keeping split vertices for shading. The [fan duct](../assets/blender/CREDITS.md#fan-duct-finish--checkpoint-047) has a separate roughness and relief map. The offline orbit test distinguishes a rate pass with hitches from a smooth pass and reports browser callback delays and renderer information.
+
+**Strict run.** Chromium 156 at 1366 × 768 used SwiftShader and the default compositor. Run `npm run build` then `npm run benchmark -- --software --require-smooth`. Repeat with `--photo="/path/to/laptop.jpeg"`. The target is 30 FPS in every ten-second window with no gap above 100 ms including the boundaries. WebGL submissions estimate frame rate. The physical laptop remains untested.
+
+| Build | Six ten-second rates (FPS) | Mean FPS | Draw gaps >100 ms | Worst draw gap | Callback gaps >100 ms |
+|---|---|---:|---:|---:|---:|
+| 046 model rerun | 23.6, 22.4, 19.4, 12.4, 12.5, 16.6 | 17.8 | 122 | 1,188.8 ms | 97 |
+| 047 model | 16.0, 27.9, 25.2, 18.2, 22.1, 23.5 | 22.2 | 85 | 439.5 ms | 56 |
+| 047 portrait | 20.2, 18.2, 17.2, 19.5, 17.6, 40.2 | 22.2 | 66 | 883.2 ms | 41 |
+
+**Both modes failed.** The portrait's worst gap increased from 413.8 ms in the earlier 046 run. Both 047 runs returned to 635 px from 285 px and 228 px respectively, with zero idle clears before and after orbit. Aggregate CPU steal time over each process including setup was 43% and 41%. Host scheduling varied enough that the change in mean FPS cannot be attributed to code alone.
+
+**Stationary control.** With the same model loaded, `npm run benchmark -- --software --stationary --sustained` recorded 3,240 callbacks and zero WebGL clears in 60 seconds. Even so, 15 callback gaps exceeded 100 ms and the longest was 2,451.5 ms. The browser can stall here while the viewer is idle. This separate run cannot establish which individual orbit delays came from rendering. Capture the [on-device report](README.md#offline-laptop-test) before selecting another renderer-specific change.
 
 ## Checkpoint 046 verification
 

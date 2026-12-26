@@ -22,6 +22,12 @@ export function OrbitTest({ stage, mode }: { stage: RefObject<HTMLDivElement | n
     const start = performance.now() + 2000;
     const gaps: number[] = [];
     let previous = 0;
+    let lastCallback = 0;
+    let callbackStalls = 0;
+    let longestCallback = 0;
+    const gl = canvas.getContext('webgl2');
+    const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+    const renderer = debug ? gl!.getParameter(debug.UNMASKED_RENDERER_WEBGL) : 'Renderer unavailable';
     let last = frames();
     let request = 0;
     function interrupt() {
@@ -30,6 +36,13 @@ export function OrbitTest({ stage, mode }: { stage: RefObject<HTMLDivElement | n
     const tick = () => {
       if (!canvas.isConnected || document.hidden) return interrupt();
       const elapsed = performance.now() - start;
+      if (elapsed >= 0) {
+        const now = Math.min(elapsed, 60000);
+        const delay = now - lastCallback;
+        if (delay > 100) callbackStalls++;
+        longestCallback = Math.max(longestCallback, delay);
+        lastCallback = now;
+      }
       const index = Math.floor(elapsed / 10000);
       const current = frames();
       if (index >= rates.length) {
@@ -43,8 +56,10 @@ export function OrbitTest({ stage, mode }: { stage: RefObject<HTMLDivElement | n
               `Longest gap ${Math.ceil(gaps.at(-1)!)} ms`,
               `${gaps.filter(gap => gap > 100).length} over 100 ms`]
           : ['Too few frames to measure gaps'];
-        return finish([pass ? '30 FPS sustained' : 'Below 30 FPS', mode, viewport,
-          rates.map(count => (count / 10).toFixed(1)).join(' / ') + ' FPS', ...timing].join(' · '));
+        return finish([pass ? (gaps.at(-1)! <= 100 ? '30 FPS sustained' : '30 FPS with hitches') : 'Below 30 FPS', mode, viewport,
+          rates.map(count => (count / 10).toFixed(1)).join(' / ') + ' FPS', ...timing,
+          `${callbackStalls} browser callback gaps over 100 ms (longest ${Math.ceil(longestCallback)} ms)`,
+          renderer].join(' · '));
       }
       // Count at most one new render per animation frame, including after stalls.
       if (index >= 0 && current > last) {

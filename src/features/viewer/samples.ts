@@ -14,13 +14,35 @@ export function softwareRasterizer(gl: WebGLRenderingContext | WebGL2RenderingCo
   return !!ext && /swiftshader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
 }
 
+// Flat shading splits corners at normal and colour boundaries. Share only
+// exact positions in the CPU projection, never the WebGL vertex attributes.
+export function projectionPoints(geometry: BufferGeometry) {
+  const position = geometry.getAttribute('position');
+  const lookup = new Map<string, number>();
+  const ids = new Uint32Array(position.count);
+  const xyz: number[] = [];
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    const key = `${x},${y},${z}`;
+    let id = lookup.get(key);
+    if (id === undefined) {
+      id = xyz.length / 3;
+      lookup.set(key, id);
+      xyz.push(x, y, z);
+    }
+    ids[i] = id;
+  }
+  return { ids, points: new Float64Array(xyz), count: lookup.size };
+}
+
 // The 32 reusable face lists stay intact. Only the small trailing scratch
 // ranges are streamed to software WebGL. Hardware never allocates these.
 export const scratchSlots = 3;
 export function sampleFilter(geometry: BufferGeometry, capacity: number) {
   const index = geometry.index!;
   const storage = index.array;
-  const p = geometry.getAttribute('position');
+  const p = projectionPoints(geometry);
+  const { points, ids } = p;
   const xs = new Float32Array(p.count), ys = new Float32Array(p.count);
   const sum = new Float32Array(p.count), diff = new Float32Array(p.count);
   const matrix = new Matrix4();
@@ -30,7 +52,7 @@ export function sampleFilter(geometry: BufferGeometry, capacity: number) {
     if (!count || width > 512 || height > 512) return;
     const m = matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i) + lift, z = p.getZ(i);
+      const x = points[3*i]!, y = points[3*i+1]! + lift, z = points[3*i+2]!;
       const w = m[3]*x + m[7]*y + m[11]*z + m[15];
       if (w <= .02) {
         xs[i] = ys[i] = sum[i] = diff[i] = NaN;
@@ -49,14 +71,15 @@ export function sampleFilter(geometry: BufferGeometry, capacity: number) {
     slot = (slot+1) % scratchSlots;
     let end = offset;
     for (let i = start; i < start+count; i+=3) {
-      const a = storage[i]!, b = storage[i+1]!, c = storage[i+2]!;
+      const ia = storage[i]!, ib = storage[i+1]!, ic = storage[i+2]!;
+      const a = ids[ia]!, b = ids[ib]!, c = ids[ic]!;
       if ((xs[a] === xs[b] && xs[a] === xs[c]) ||
           (ys[a] === ys[b] && ys[a] === ys[c]) ||
           (sum[a] === sum[b] && sum[a] === sum[c]) ||
           (diff[a] === diff[b] && diff[a] === diff[c])) continue;
-      storage[end++] = a;
-      storage[end++] = b;
-      storage[end++] = c;
+      storage[end++] = ia;
+      storage[end++] = ib;
+      storage[end++] = ic;
     }
     geometry.setDrawRange(offset, end-offset);
     if (end > offset) {

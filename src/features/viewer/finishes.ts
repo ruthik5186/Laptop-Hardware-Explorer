@@ -169,3 +169,38 @@ export function finishPackFilm(mesh: Mesh) {
   material.roughness = .62;
   return map;
 }
+
+// Moulded fan duct. A narrow burnished band follows the 23 mm intake.
+// The portrait and label keep their original colour coordinates.
+export function finishFanDuct(mesh: Mesh) {
+  const width = 512, height = 416;
+  const data = new Uint8Array(width*height*4);
+  let seed = 5785;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const dx = (x+.5)*88/width + 22 - 57.85;
+      const dz = (y+.5)*72/height - 91 + 57.49;
+      const edge = Math.sqrt(dx*dx+dz*dz) - 23;
+      const band = Math.max(0, 1-Math.abs(edge-1.35)/.85);
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const grain = (seed/4294967296-.5)*(1-.7*band);
+      const i = 4*(y*width+x);
+      data[i] = 128 + 54*grain;
+      data[i+1] = 198 + 41*grain - 54*band;
+      data[i+3] = 255;
+    }
+  }
+  const p = mesh.geometry.getAttribute('position');
+  const uv = new Float32Array(p.count*2);
+  for (let i = 0; i < p.count; i++) {
+    uv[2*i] = (p.getX(i)-.022)/.088;
+    uv[2*i+1] = (p.getZ(i)+.091)/.072;
+  }
+  mesh.geometry.setAttribute('uv1', new Float32BufferAttribute(uv, 2));
+  const material = mesh.material as MeshStandardMaterial;
+  const map = reliefMap(data, width, height);
+  material.bumpMap = material.roughnessMap = map;
+  material.bumpScale = .000048;
+  material.roughness = .84;
+  return map;
+}

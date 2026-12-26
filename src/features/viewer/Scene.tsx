@@ -1,6 +1,6 @@
 import { softwareRasterizer } from './samples';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { cellFinish, finishCell, finishMemoryContacts, finishMetal, finishPackFilm, machiningMap } from './finishes';
+import { finishFanDuct, cellFinish, finishCell, finishMemoryContacts, finishMetal, finishPackFilm, machiningMap } from './finishes';
 import { finishSubstrate, solderJoints } from './processor';
 import { antennaLead, radioLabel } from './radio';
 import { finishPlatter } from './platter';
@@ -576,6 +576,7 @@ export default function Scene(props: Props) {
         else child.material = child.material.clone();
         const part = child.parent?.name;
         const metal = child.material.name;
+        if (part === 'study_fan' && metal === 'Bezel') finishFanDuct(child);
         if (part === 'study_battery' && metal === 'Pack film') finishPackFilm(child);
         if (part === 'study_memory' && metal === 'Contacts') finishMemoryContacts(child);
         if (part === 'study_rtc' && (metal === 'Aluminium' || metal === 'Nickel crimp')) {

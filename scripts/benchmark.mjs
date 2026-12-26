@@ -6,13 +6,17 @@ import { preview } from 'vite';
 const software = process.argv.includes('--software');
 const cpuCompositor = process.argv.includes('--cpu-compositor');
 if (cpuCompositor && !software) throw Error('Use --cpu-compositor only with --software');
+const stationary = process.argv.includes('--stationary');
+if (stationary && (process.argv.includes('--require-smooth') || process.argv.includes('--require-30'))) {
+  throw Error('Stationary callback timing cannot verify orbit FPS');
+}
 const smooth = process.argv.includes('--require-smooth');
 const seconds = smooth || process.argv.includes('--sustained') ? 60 : 10;
 const photoPath = process.argv.find(arg => arg.startsWith('--photo='))?.slice('--photo='.length)
   || (process.argv.includes('--photo') ? 'assets/blender/textures/mainboard.jpg' : undefined);
 const server = await preview({ preview: { host: '127.0.0.1', port: 4193, strictPort: true } });
 let browser;
-try {
+async function benchmark() {
   browser = await chromium.launch({
     executablePath: process.env.LAPTOP_CHROMIUM,
     headless: !process.argv.includes('--headed'),
@@ -50,6 +54,29 @@ try {
     await page.getByLabel('Interior photograph').setInputFiles(photoPath);
     await page.getByText('Align E41-55 service photo').click();
     await canvas.scrollIntoViewIfNeeded();
+  }
+  if (stationary) {
+    // Keep the actual viewer and compositor loaded. Never count callbacks as draws.
+    const control = await canvas.evaluate(async (_, duration) => {
+      await new Promise(resolve => setTimeout(resolve, 4000));
+      window.clears.length = 0;
+      const start = performance.now();
+      let last = start, callbacks = 0, stalls = 0, longest = 0;
+      while (last - start < duration) {
+        await new Promise(requestAnimationFrame);
+        const now = performance.now();
+        longest = Math.max(longest, now - last);
+        if (now - last > 100) stalls++;
+        callbacks++;
+        last = now;
+      }
+      return { elapsedMs: last-start, callbacks, callbackGapsOver100Ms: stalls,
+        longestCallbackGapMs: longest, clears: window.clears.length };
+    }, seconds * 1000);
+    if (errors.length || await page.getByRole('alert').count()) throw Error(errors.join('\n') || 'Viewer failed');
+    console.log({ stationary, chromium: browser.version(), ...control });
+    if (control.clears) process.exitCode = 1;
+    return;
   }
   const result = await canvas.evaluate(async (surface, duration) => {
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -108,6 +135,10 @@ try {
   const noHitches = Math.max(result.firstFrameMs, result.slowestGapMs, result.trailingGapMs) <= 100;
   console.log({ sustained30, noHitches, cpuCompositor, photo: Boolean(photoPath), chromium: browser.version(), ...result });
   if ((smooth && (!sustained30 || !noHitches)) || (process.argv.includes('--require-30') && !sustained30) || result.idle || result.postOrbitIdle || result.tenSecondFps.includes(0) || result.fullWidth !== result.restoredWidth) process.exitCode = 1;
+}
+
+try {
+  await benchmark();
 } finally {
   await browser?.close();
   await server.close();
