@@ -141,3 +141,7 @@ The local RTC study uses a generated 512 × 512 relief and roughness texture cen
 ## Memory contact finish · checkpoint 045
 
 The contact relief and roughness texture is generated locally. It follows the insertion direction on both rows of plated fingers in `overview.py`. Grain, scratches and the smoother contact band illustrate socket wear. They do not establish the condition of the owner's modules. The original artwork, labels and service photo mapping are unchanged.
+
+## Battery film · checkpoint 046
+
+The original procedural wrap finish uses the 166 × 108 mm pack film from `overview.py`. Fine grain, shallow folds and a recessed seal vary the roughness and relief along the margins. These are visual estimates. The separate label artwork, service photo coordinates and connector geometry are unchanged.

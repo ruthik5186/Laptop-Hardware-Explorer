@@ -1,3 +1,4 @@
+import { sampleFilter, scratchSlots } from './samples';
 import { covers, coverLimits } from './occlusion';
 import { DynamicDrawUsage, Vector3, BufferAttribute, BufferGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -5,7 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // The GLB stores each material as a separate mesh in chassis coordinates.
 // Combine solid colours within one selectable part, keeping UV maps, masks
 // and the removable drive cover on their original meshes.
-export function batchSolids(node: Group, details: readonly string[] = [], coverOnly = false) {
+export function batchSolids(node: Group, details: readonly string[] = [], coverOnly = false, software = false) {
   const sources = node.children.filter((child): child is Mesh<BufferGeometry, MeshStandardMaterial> =>
     child instanceof Mesh && child.material instanceof MeshStandardMaterial &&
     (!coverOnly || child.material.name.startsWith('Cover')) &&
@@ -46,7 +47,10 @@ export function batchSolids(node: Group, details: readonly string[] = [], coverO
   batch.userData.motionBatch = true;
   if (geometry.index && geometry.index.count > 768) {
     const roofs = covers[node.name];
-    batch.userData.filterFaces = faceFilter(geometry, .009, roofs && coverLimits(geometry, roofs));
+    const capacity = geometry.index.count;
+    const compact = software && capacity >= 2700;
+    batch.userData.filterFaces = faceFilter(geometry, .009, roofs && coverLimits(geometry, roofs), compact);
+    if (compact) batch.userData.filterSamples = sampleFilter(geometry, capacity);
   }
   for (const mesh of sources) mesh.userData.batched = true;
   node.add(batch);
@@ -60,14 +64,15 @@ const slots = 32;
 const step = 2*Math.PI / slots;
 const chord = 2*Math.sin(step/4);
 
-export function faceFilter(geometry: BufferGeometry, radius = .009, cover?: ReturnType<typeof coverLimits>) {
+export function faceFilter(geometry: BufferGeometry, radius = .009, cover?: ReturnType<typeof coverLimits>, compact = false) {
   const verticalSq = radius * radius;
   const source = geometry.index!.array;
   // Keep the full mesh in range zero for two-sided rendering. Rotate writes
   // through disjoint ranges so a return visit only changes the draw offset.
+  const ranges = slots + 1 + (compact ? scratchSlots : 0);
   const storage = source instanceof Uint32Array
-    ? new Uint32Array(source.length * (slots+1))
-    : new Uint16Array(source.length * (slots+1));
+    ? new Uint32Array(source.length * ranges)
+    : new Uint16Array(source.length * ranges);
   storage.set(source);
   const index = new BufferAttribute(storage, 1);
   geometry.setIndex(index);

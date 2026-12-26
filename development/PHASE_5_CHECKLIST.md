@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 045**
+**In progress · checkpoint 046**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -53,6 +53,9 @@
 - [x] Keep one motion deadline, wait for queued camera input and test recovery after a blocked frame.
 - [x] Prepare camera-dependent visibility updates when the assembly changes.
 - [x] Register contact wear on both memory modules without changing their label UVs.
+- [x] Skip motion triangles that cannot reach a pixel centre on supported software renderers. Retain the original hardware path.
+- [x] Compare 48 model frames and 48 portrait frames with 045, including the rounded WebGL viewport.
+- [x] Add a separate surface finish for the main battery wrap and check the label UVs.
 - [ ] Reproduce sustained 30 FPS in both modes with no gap above 100 ms on the current build.
 - [ ] Reduce remaining gaps over 100 ms and confirm the impact on the physical laptop.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait.
@@ -62,11 +65,11 @@
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,023 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,025 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 045
+## Asset manifest · revision 046
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -80,6 +83,29 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 046 verification
+
+**Motion fidelity.** A separate Chromium SwiftShader comparison loaded the 045 and 046 offline builds at 1366 × 768. From each starting view it sent five ArrowDown inputs followed by 43 ArrowRight inputs. After each draw, the test read RGBA pixels before presentation and counted indexed triangles. The two model runs began in the internal study with the processor selected. The two portrait runs began in the service preset. Readback was disabled for the timing runs.
+
+| Mode | WebGL viewport | Frames | Changed bytes | Mean triangles 045 | Mean triangles 046 |
+|---|---|---:|---:|---:|---:|
+| Model | 286 × 215 | 48 | 0 | 15,535 | 8,444 |
+| Owner portrait | 229 × 172 | 48 | 0 | 12,309 | 6,213 |
+
+The first implementation used the drawing buffer width. Three rounds the viewport and floors the drawing buffer size, causing a one-pixel projection error at both tested widths. The final filter uses the viewport and preserves all tested motion pixels. It applies only to large batches on known single-sample software renderers up to 512 px per axis. Three temporary index ranges rotate independently of the existing 32 cached face lists. Full inspection retains the original geometry and adds the [battery film finish](../assets/blender/CREDITS.md#battery-film--checkpoint-046).
+
+**Timing.** Run `npm run build` and `npm run benchmark -- --software --require-smooth`. Append `--photo="/path/to/laptop.jpeg"` for the portrait. The local harness allowed 120 seconds for setup. The [offline laptop test](README.md#offline-laptop-test) is available for the target device. Each 10-second window must reach 30 FPS, with no gap above 100 ms including boundaries, zero idle clears and full resolution after orbit.
+
+Chromium 156 used SwiftShader and the default compositor at 1366 × 768. The two 046 runs restored the full 635 px width and had no idle clears before or after orbit. The model used 285 px in motion and the portrait used 228 px.
+
+| Run | Six 10-second windows in FPS | Mean FPS | Gaps above 100 ms | Longest gap | Longest callback gap |
+|---|---|---:|---:|---:|---:|
+| 045 model rerun | 7.8, 8.5, 15.1, 22.5, 15.0, 21.2 | 15.0 | 148 | 1,472.3 ms | 1,454.1 ms |
+| 046 model | 12.0, 20.4, 43.2, 22.8, 12.5, 8.5 | 19.9 | 141 | 431.1 ms | 427.4 ms |
+| 046 portrait | 13.0, 15.2, 16.1, 9.5, 14.6, 21.9 | 15.1 | 143 | 413.8 ms | 408.0 ms |
+
+**Both 046 modes missed the strict target.** The model was faster and its worst gap was shorter than in the fresh 045 comparison. Only one model window reached 30 FPS. CPU steal time from aggregate `/proc/stat` counters, including startup, was 47% for the baseline, 43% for the revised model and 47% for the portrait. The measurements include substantial host scheduling delays. The physical Lenovo and its graphics driver were unavailable.
 
 ## Checkpoint 045 verification
 

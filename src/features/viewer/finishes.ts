@@ -131,3 +131,41 @@ export function finishMemoryContacts(mesh: Mesh) {
   material.bumpScale = .000012;
   return map;
 }
+
+// Heat-sealed pouch film has shallow folds close to the seams, while the
+// central printed area remains smooth. Work in the pack's local millimetres.
+export function finishPackFilm(mesh: Mesh) {
+  const width = 512, height = 320;
+  const data = new Uint8Array(width*height*4);
+  let seed = 4510;
+  for (let x = 0; x < width; x++) {
+    const u = (x+.5)/width;
+    const phase = 46*u + 2*Math.sin(65*u);
+    for (let y = 0; y < height; y++) {
+      const v = (y+.5)/height;
+      const edge = Math.min(v, 1-v);
+      const ripples = Math.sin(phase + v*22) + .4*Math.sin(209*u - 27*v);
+      const fold = ripples * Math.exp(-edge*18);
+      const seal = Math.exp(-(((edge-.041)/.007)**2));
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const grain = seed/4294967296 - .5;
+      const i = 4*(y*width+x);
+      data[i] = 132 + 50*fold - 36*seal + 13*grain;
+      data[i+1] = 176 + 23*fold - 39*seal + 30*grain;
+      data[i+3] = 255;
+    }
+  }
+  const p = mesh.geometry.getAttribute('position');
+  const uv = new Float32Array(p.count*2);
+  for (let i = 0; i < p.count; i++) {
+    uv[i*2] = .5 + (p.getX(i)+.072)/.166;
+    uv[i*2+1] = .5 + (p.getZ(i)+.030)/.108;
+  }
+  mesh.geometry.setAttribute('uv1', new Float32BufferAttribute(uv, 2));
+  const material = mesh.material as MeshStandardMaterial;
+  const map = reliefMap(data, width, height);
+  material.bumpMap = material.roughnessMap = map;
+  material.bumpScale = .00032;
+  material.roughness = .62;
+  return map;
+}

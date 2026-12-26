@@ -1,5 +1,6 @@
+import { softwareRasterizer } from './samples';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { cellFinish, finishCell, finishMemoryContacts, finishMetal, machiningMap } from './finishes';
+import { cellFinish, finishCell, finishMemoryContacts, finishMetal, finishPackFilm, machiningMap } from './finishes';
 import { finishSubstrate, solderJoints } from './processor';
 import { antennaLead, radioLabel } from './radio';
 import { finishPlatter } from './platter';
@@ -325,8 +326,17 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
   });
   // Only a handful of batches and drive meshes depend on the eye.
   // Build this list when assembly state changes, outside the orbit loop.
+  const camera = useThree(state => state.camera);
+  const renderer = useThree(state => state.gl);
+  const viewport = useRef(new Vector4()).current;
   const updates = useRef<Array<(eye: Vector3) => void>>([]);
   function prepare(eye: Vector3) {
+    if (scene.userData.software) {
+      camera.updateMatrixWorld();
+      // Three rounds the WebGL viewport but floors the backing buffer.
+      // Even a single pixel of difference changes which samples are hit.
+      renderer.getCurrentViewport(viewport);
+    }
     for (const update of updates.current) update(eye);
   }
   useLayoutEffect(() => {
@@ -368,14 +378,18 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
         finish.emissive.setHex(!isolate && part.id === selected ? 0x011519 : 0);
         if (moving && child.visible) {
           if (!isolate) {
-            const { underLid, filterFaces } = child.userData;
+            const { underLid, filterFaces, filterSamples } = child.userData;
             const offset = node.position.y;
             if (underLid && !cutaway) {
               updates.current.push(eye => { child.visible = !behindDriveLid(underLid, eye, offset); });
             }
             if (filterFaces) {
               updates.current.push(eye => {
-                if (child.visible) filterFaces(eye.x, eye.y-offset, eye.z, reveal);
+                if (!child.visible) return;
+                filterFaces(eye.x, eye.y-offset, eye.z, reveal);
+                if (filterSamples && viewport.x === 0 && viewport.y === 0) {
+                  filterSamples(camera, offset, viewport.z, viewport.w);
+                }
               });
             }
           }
@@ -395,7 +409,7 @@ function Model({ scene, view, selected, isolate, spread, select, photo, cutaway 
     // the local matrices of the static GLB primitives.
     scene.updateMatrixWorld(true);
     invalidate();
-  }, [scene, view, selected, isolate, spread, moving, photo, cutaway, invalidate]);
+  }, [scene, view, selected, isolate, spread, moving, photo, cutaway, invalidate, camera, renderer, viewport]);
 
   return <>
     {moving && !isolate && <MotionQueue prepare={prepare} />}
@@ -510,6 +524,7 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
 }
 
 export default function Scene(props: Props) {
+  const software = useRef(false);
   const [model, setModel] = useState<{ scene: Group; view: View }>();
   const [supported, setSupported] = useState(false);
   const fail = useRef(props.fallback);
@@ -561,6 +576,7 @@ export default function Scene(props: Props) {
         else child.material = child.material.clone();
         const part = child.parent?.name;
         const metal = child.material.name;
+        if (part === 'study_battery' && metal === 'Pack film') finishPackFilm(child);
         if (part === 'study_memory' && metal === 'Contacts') finishMemoryContacts(child);
         if (part === 'study_rtc' && (metal === 'Aluminium' || metal === 'Nickel crimp')) {
           finishCell(child, cell ??= cellFinish());
@@ -590,10 +606,11 @@ export default function Scene(props: Props) {
         }
       });
       if (props.view === 'studies') {
+        scene.userData.software = software.current;
         for (const part of assets.studies.nodes) {
           const node = scene.getObjectByName(part.node)! as Group;
           if (part.id === 'hdd') {
-            batchSolids(node, [], true);
+            batchSolids(node, [], true, software.current);
             continue;
           }
           const details = fineDetails[part.id];
@@ -602,7 +619,7 @@ export default function Scene(props: Props) {
               child.userData.inspectionOnly = true;
             }
           }
-          batchSolids(node, details);
+          batchSolids(node, details, false, software.current);
         }
       }
       scene.traverse(child => {
@@ -633,7 +650,9 @@ export default function Scene(props: Props) {
         alpha: true, antialias: false, depth: true, stencil: false,
         powerPreference: 'high-performance', desynchronized: true,
       });
-      return new WebGLRenderer({ ...defaults, antialias: false, context: context ?? undefined });
+      const renderer = new WebGLRenderer({ ...defaults, antialias: false, context: context ?? undefined });
+      software.current = softwareRasterizer(renderer.getContext());
+      return renderer;
     }} performance={{ debounce: 650, min: props.photo ? .36 : .45 }} frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
       onCreated={({ gl }) => {
         frameCounters.set(gl.domElement, () => gl.info.render.frame);
