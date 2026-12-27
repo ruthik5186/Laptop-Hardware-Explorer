@@ -9,6 +9,18 @@ export function componentLabel(id: string, mode: Mode) {
 }
 
 const diagrams: Partial<Record<string, { title: string; components: string[]; description: string; connector: string }>> = {
+  power: {
+    title: 'Supply and loads',
+    components: ['adapter', 'charging', 'battery', 'regulator', 'cpu', 'memory'],
+    description: 'The adapter or battery supplies the regulators. The processor and RAM are separate loads. The groups below show roles, not wiring.',
+    connector: '',
+  },
+  data: {
+    title: 'Storage read',
+    components: ['cpu', 'memory', 'sata', 'hdd'],
+    description: 'The request goes to the drive. The payload returns through the controller to RAM for the processor to use.',
+    connector: '↔',
+  },
   'memory-read': {
     title: 'Memory request',
     components: ['cpu', 'memory-controller', 'memory'],
@@ -46,7 +58,7 @@ export function ComponentDiagram({ scenario, focus, mode }: {
         const primary = id === focus[0];
         const active = focus.includes(id);
         return <li key={id}>
-          {index > 0 && <span className="lab-diagram-arrow">{diagram.connector}</span>}
+          {index > 0 && diagram.connector && <span className="lab-diagram-arrow">{diagram.connector}</span>}
           <div data-focus={primary ? 'primary' : active ? 'supporting' : 'inactive'} className="lab-diagram-node">
             <strong>{componentLabel(id, mode)}</strong>
             {active && <span>{primary ? 'Primary focus' : 'Also in focus'}</span>}

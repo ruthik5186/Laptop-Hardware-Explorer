@@ -22,10 +22,11 @@ export function ModeLinks() {
 type Scenario = typeof scenarios[number];
 type Choice = Scenario['steps'][number]['choices'][number];
 
-export function Lab({ lesson, scenario }: { lesson: typeof lessons[number]; scenario: Scenario }) {
+export function Lab({ lesson, scenario, simulation = false }: { simulation?: boolean; lesson: typeof lessons[number]; scenario: Scenario }) {
   const [query] = useSearchParams();
   const mode = query.get('mode') === 'engineering' ? 'engineering' : 'beginner';
   const [history, setHistory] = useState<Choice[]>([]);
+  const [playing, setPlaying] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [error, setError] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -39,7 +40,27 @@ export function Lab({ lesson, scenario }: { lesson: typeof lessons[number]; scen
     }
   }, [history]);
 
+  useEffect(() => {
+    if (!playing || step?.choices.length !== 1) return;
+    const choice = step.choices[0]!;
+    const timer = window.setTimeout(() => {
+      const destination = scenario.steps.find(item => item.id === choice.target);
+      if (!destination) {
+        setPlaying(false);
+        setError(true);
+        return;
+      }
+      if (destination.choices.length !== 1) {
+        setPlaying(false);
+        moveFocus.current = true;
+      }
+      setHistory(previous => [...previous, choice]);
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [playing, step, scenario]);
+
   function navigate(next: Choice[]) {
+    setPlaying(false);
     moveFocus.current = true;
     setRevealed(false);
     setError(false);
@@ -47,11 +68,11 @@ export function Lab({ lesson, scenario }: { lesson: typeof lessons[number]; scen
   }
 
   return <article className="lab">
-    <Link to={{ pathname: '/lab', search: query.toString() }}>All lessons</Link>
+    <Link to={{ pathname: simulation ? '/simulate' : '/lab', search: query.toString() }}>{simulation ? 'All simulations' : 'All lessons'}</Link>
     <h1>{lesson.title}</h1>
     <ModeLinks />
     <p>{lesson.objective[mode]}</p>
-    <p className="mt-2 text-sm text-slate-300">Engineering inference · Guided example</p>
+    <p className="mt-2 text-sm text-slate-300">Engineering inference · {simulation ? 'Illustrative simulation. Playback does not show actual timing or measure your laptop.' : 'Guided example'}</p>
 
     <section aria-labelledby="lab-step" className="my-5 rounded-lg border border-slate-600 bg-slate-800/40 p-4 sm:p-6">
       <h2 id="lab-step" ref={heading} tabIndex={-1} className="mb-2 text-lg font-semibold">
@@ -74,6 +95,8 @@ export function Lab({ lesson, scenario }: { lesson: typeof lessons[number]; scen
         </ul>
         <p className="text-sm text-slate-300">Evidence {step.evidence.join(', ')} · <a href={evidenceRegister}>Evidence register</a></p>
         <div className="mt-4 flex flex-wrap gap-2">
+          {simulation && step.choices.length === 1 && <button type="button" disabled={error}
+            onClick={() => setPlaying(value => !value)}>{playing ? 'Pause' : 'Play'}</button>}
           {step.choices.map(choice => <button type="button" key={choice.action} disabled={error}
             onClick={() => {
               if (scenario.steps.some(item => item.id === choice.target)) navigate([...history, choice]);
@@ -93,7 +116,7 @@ export function Lab({ lesson, scenario }: { lesson: typeof lessons[number]; scen
 
     <div className="flex flex-wrap gap-2">
       <button type="button" disabled={!history.length} onClick={() => navigate(history.slice(0, -1))}>Back one step</button>
-      <button type="button" onClick={() => navigate([])}>Restart lesson</button>
+      <button type="button" onClick={() => navigate([])}>{simulation ? 'Reset simulation' : 'Restart lesson'}</button>
     </div>
     <details className="mt-4">
       <summary>Path transcript</summary>

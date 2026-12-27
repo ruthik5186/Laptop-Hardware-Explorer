@@ -5,6 +5,23 @@ import { useEffect, useRef } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { lessons, scenarios } from '../domain/content';
 
+import { flows } from '../domain/flows';
+
+function Simulations() {
+  const { id } = useParams();
+  const [query] = useSearchParams();
+  const flow = flows.find(item => item.scenario.id === id);
+  if (flow) return <Lab key={id} {...flow} simulation />;
+  return <>
+    <h1>{id ? 'Simulation unavailable' : 'Simulations'}</h1>
+    <ModeLinks />
+    <ul>{flows.map(({ lesson }) => <li key={lesson.scenario}>
+      <Link to={{ pathname: '/simulate/' + lesson.scenario, search: query.toString() }}>{lesson.title}</Link>
+      <p>{lesson.objective[query.get('mode') === 'engineering' ? 'engineering' : 'beginner']}</p>
+    </li>)}</ul>
+  </>;
+}
+
 function Lessons() {
   const { id } = useParams();
   const [query] = useSearchParams();
@@ -44,6 +61,7 @@ export function App() {
           <NavLink to={{ pathname: '/explore', search }}>Explore</NavLink>
           <NavLink to="/viewer">Laptop viewer</NavLink>
           <NavLink to={{ pathname: '/lab', search }}>Lessons</NavLink>
+          <NavLink to={{ pathname: '/simulate', search }}>Simulations</NavLink>
         </nav>
       </header>
       <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-5xl px-6 py-8">
@@ -52,6 +70,7 @@ export function App() {
           <Route path="/" element={<Explore />} />
           <Route path="/explore/:id?" element={<Explore />} />
           <Route path="/lab/:id?" element={<Lessons />} />
+          <Route path="/simulate/:id?" element={<Simulations />} />
           <Route path="*" element={<><h1>Page unavailable</h1><Link to="/explore">Explore hardware</Link></>} />
         </Routes>
       </main>

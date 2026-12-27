@@ -2,7 +2,13 @@
 
 Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo lists **1 × 8 GB and FreeDOS** for this model. Screenshots show **16 GB** and the owner reports Windows 10.
 
-**Phases 1–5 are closed. Phase 6 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+**Phases 1–6 are closed. Phase 7 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+
+## Phase 7 simulations
+
+Open **Simulations → Power flow** to compare adapter power, battery operation and loss of both sources. Choose **Data flow** to follow a 4 KiB SATA read and compare success with a read error. Use **Next step** or **Play**. Playback pauses for your decisions. You can switch between Beginner and Engineering while keeping the current path. These examples use illustrative timing and do not access your hardware.
+
+[Phase 7 checklist](development/PHASE_7_CHECKLIST.md) · [Checkpoint 058](checkpoints/CHECKPOINT_058.md)
 
 ## Phase 6 laboratories
 
