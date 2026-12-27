@@ -1,3 +1,4 @@
+import { IdleCheck } from './IdleCheck';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 // Read the renderer's counter without polling WebGL or forcing GPU synchronization.
@@ -87,5 +88,6 @@ export function OrbitTest({ stage, mode }: { stage: RefObject<HTMLDivElement | n
     <p ref={output} className="text-sm text-slate-300" aria-live="polite">{running
       ? 'Testing for 60 seconds after warm-up. Keep this tab visible.'
       : report || 'Measures rendered frames in six 10-second intervals on this device.'}</p>
+    <IdleCheck stage={stage} mode={mode} busy={running} />
   </div>;
 }

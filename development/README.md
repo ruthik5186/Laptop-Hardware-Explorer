@@ -33,8 +33,18 @@ The lockfile includes Fiber, Drei, Three.js, Motion and Zustand for their planne
 
 After installing dependencies, run `node scripts/offline.mjs` to write a standalone viewer to `dist/E41-55.html`. Open it in a WebGL2 browser. No server is needed. Choose **Internal parts → Open 3D → Test 30 FPS**.
 
-For a private copy that starts with the nine textures, run `node scripts/offline.mjs "/path/to/laptop.jpeg"` with the uncropped service portrait. This writes `E41-55-private.html` in the repository root, outside the deployment directory. It embeds the entire JPEG, including any identifying labels and metadata. Keep it private. Reload to restore the photo after a reset. See the [measurement procedure](PHASE_5_CHECKLIST.md#checkpoint-050-verification).
+For a private copy that starts with the nine textures, run `node scripts/offline.mjs "/path/to/laptop.jpeg"` with the uncropped service portrait. This writes `E41-55-private.html` in the repository root, outside the deployment directory. It embeds the entire JPEG, including any identifying labels and metadata. Keep it private. Reload to restore the photo after a reset. See the [measurement procedure](PHASE_5_CHECKLIST.md#checkpoint-051-verification).
 
 Keep the tab visible throughout the test. The result shows the active renderer when available, six ten-second rates, frame gaps and browser callback gaps. A browser callback gap means the page went that long without a chance to sample the frame counter. It can reflect browser, rendering or host delays. The counts can overlap, so do not subtract them. Report the complete result for each mode before deciding which renderer to optimise. The report stays in the browser.
 
 For a stationary control after a production build, run `npm run benchmark -- --stationary --sustained`. Add `--software` to match a SwiftShader run. This measures browser animation callbacks with the viewer loaded and checks that WebGL stays idle. It cannot pass the orbit test.
+
+## Idle and memory checks
+
+Open **Internal parts → Open 3D** and wait for the assembly. Select **Check idle resources** and leave the tab still and visible. After a two-second settling period, the viewer compares Three.js geometry, texture and shader program counts over five seconds. A pass requires no renders and equal counts at both endpoints. Repeat after dragging and zooming. A single sample cannot establish long-term stability.
+
+On Windows, open Task Manager with Ctrl+Shift+Esc. Under **Details**, enable the **Dedicated GPU memory** and **Shared GPU memory** columns. Use the browser task manager to identify its GPU process. Record both values before opening 3D, after loading the portrait, after four identical view switches and after closing 3D and waiting 30 seconds. Keep other tabs and apps unchanged. Repeat the cycle and compare equivalent points. Driver caches can retain allocations. Process totals include other browser work and do not isolate this tab.
+
+For real touch validation on a touch-capable device, drag with one finger to orbit, pinch to zoom and lift both fingers. Verify that movement stops, the next tap selects the expected component and the page still scrolls outside the canvas.
+
+The [automated resource checks](../tests/e2e/resources.spec.ts) use bundled artwork by default. To test the actual portrait set `LAPTOP_PHOTO` to its local path before running `npm run test:e2e -- resources.spec.ts --workers=1`. Keep any private test artifacts local.

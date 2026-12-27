@@ -1,3 +1,4 @@
+import { resourceCounters } from './IdleCheck';
 import { boardDetails, memoryDetails } from './interconnects';
 import { addClampDetails, copperPatina } from './cooler';
 import { addFanHarness, fanLabel } from './fan';
@@ -130,14 +131,17 @@ function Studio() {
 // GLB vertices share a chassis origin. Project before any lift or camera transform.
 function Reference({ scene, extract, file, alignment, opacity, onError }: { extract: boolean; alignment: Alignment; scene: Group; file: File; opacity: number; onError: () => void }) {
   type Patch = { texture: Texture; transform: Matrix3; projection: Matrix3 };
-  const [maps, setMaps] = useState<Map<string, Patch>>();
+  // Unbind the previous map in the layout phase, before passive cleanup
+  // disposes it. Otherwise a pending draw can upload that texture again.
+  const [loaded, setLoaded] = useState<{ file: File; extract: boolean; patches: Map<string, Patch> }>();
+  const maps = loaded?.file === file && loaded.extract === extract ? loaded.patches : undefined;
   const fail = useRef(onError);
   fail.current = onError;
   useEffect(() => {
     const url = URL.createObjectURL(file);
     const image = new Image();
     const patches = new Map<string, Patch>();
-    setMaps(undefined);
+
     image.onload = () => {
       if (image.width > 8192 || image.height > 8192) return fail.current();
       try {
@@ -151,7 +155,7 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
           const transform = new Matrix3().set(1/w, 0, -x/w, 0, 1/h, -y/h, 0, 0, 1);
           patches.set(name, { texture, transform, projection: new Matrix3() });
         }
-        setMaps(patches);
+        setLoaded({ file, extract, patches });
       } catch {
         fail.current();
       }
@@ -251,6 +255,10 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
     invalidate();
     return () => {
       for (const [material, [original]] of materials) {
+        // Three caches the uniforms from onBeforeCompile per material. Drop
+        // those bindings before switching from a full image to cropped maps
+        // or loading another file. The geometry and base maps stay resident.
+        material.dispose();
         material.onBeforeCompile = original;
         material.needsUpdate = true;
       }
@@ -688,6 +696,9 @@ export default function Scene(props: Props) {
     }} performance={{ debounce: 650, min: props.photo ? .36 : .45 }} frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 44, near: .01, far: 5 }}
       onCreated={({ gl }) => {
         frameCounters.set(gl.domElement, () => gl.info.render.frame);
+        resourceCounters.set(gl.domElement, () => ({
+          frame: gl.info.render.frame, ...gl.info.memory, programs: gl.info.programs?.length ?? 0,
+        }));
         gl.domElement.addEventListener('webglcontextlost', () => {
           if (gl.domElement.isConnected) fail.current();
         }, { once: true });

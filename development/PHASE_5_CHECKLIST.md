@@ -1,12 +1,13 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 050**
+**In progress · checkpoint 051**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
 - [x] Share selection between the diagram, buttons and 3D study. Exercise recovery from missing assets and context loss on desktop and mobile widths.
 - [x] Pass the [one-minute model orbit on the physical Lenovo](#checkpoint-048-verification) at the reported 1366 × 641 browser viewport.
-- [ ] Check idle rendering and driver memory on the Lenovo and test touch gestures on physical hardware.
+- [ ] Verify [idle rendering and GPU process memory](README.md#idle-and-memory-checks) on the physical Lenovo.
+- [ ] Verify drag, pinch, release and selection on actual touch hardware.
 - [x] Review the internal evidence and build six detached component studies with diagram selection, lift and isolation. Checkpoint 032 integrates them into a service view.
 - [x] Simplify the exterior geometry, verify model budgets, and check on-demand loading and switching between views at desktop and mobile widths.
 - [x] Sample orbit and idle rendering in software Chromium. See the measurement below.
@@ -65,18 +66,21 @@
 - [x] Fit the loose SO-DIMM separately from the chassis. Add local board and RAM samples to the seven existing photo crops.
 - [x] Model the drive bridge, mounting ears, board pad rows, memory socket clips and module passives. Add two keyboard-accessible board presets.
 - [x] Measure the model and the original portrait in software Chromium for 60 seconds each.
-- [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait and no gaps over 100 ms.
-- [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
+- [x] Verify sustained 30 FPS with the original portrait on the physical E41-55. The [050 run](#checkpoint-051-verification) sustained 60 FPS with no gaps over 100 ms.
+- [x] Compare separate idle resource snapshots in model and nine-texture modes in cloud Chromium.
+- [x] Verify three photo cycles, emulated drag and pinch and return to idle at both widths.
+- [x] Review both offline renders against the original portrait and record visual limitations.
+- [ ] Check hidden geometry against additional views and replace the exterior keyboard reference when suitable imagery is available.
 
 ## Overview asset
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,035 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 120 kB gzip. Vite flags the optional Three.js chunk at approximately 1,035 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 050
+## Asset manifest · revision 051
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -90,6 +94,21 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 051 verification
+
+**Physical benchmark passed.** The owner supplied the 050 private viewer result for the E41-55 at a 1366 × 641 browser viewport. The renderer was ANGLE on AMD Radeon Graphics (0x000015D8) through Direct3D 11. All six consecutive ten-second windows reported **60.0 FPS** in **Nine textures** mode. The 99th percentile frame gap was at most 19 ms. The longest frame and browser callback gaps were each 40 ms. Both counts above 100 ms were zero. This is separate from the [047 model result](#checkpoint-048-verification). The screenshot measures motion only.
+
+**Idle checks.** Both 051 standalone builds ran from memory in cloud Chromium at 1366 × 768 with external requests blocked. [Check idle resources](README.md#idle-and-memory-checks) sampled renderer counts after two seconds to settle. Both endpoints matched in each five-second interval.
+
+| Mode | Idle renders | Geometries | Textures | Programs |
+|---|---:|---:|---:|---:|
+| Model | 0 | 107 | 18 | 18 |
+| Nine textures | 0 | 107 | 27 | 20 |
+
+**Photo lifecycle.** The [Chromium test](../tests/e2e/resources.spec.ts) with the original JPEG recorded 22 live WebGL textures before loading, 23 with the full image, 31 with nine crops and 22 after removal on each of three cycles at desktop and 360 px widths. Raw WebGL counts include renderer allocations outside the Three.js counters above. Emulated one-finger drag and two-finger pinch changed the image. After release, the idle check passed and the next two seconds produced no further clears. This does not measure Windows driver memory or physical touch response.
+
+**Visual review.** The [checkpoint notes](../checkpoints/CHECKPOINT_051.md#visual-review) cover the assembly, fan, pack, covered drive, board, sockets, connector and RAM. Earlier pending physical performance notes below are historical.
 
 ## Checkpoint 050 verification
 
@@ -393,7 +412,7 @@ The [GLB layout test](../tests/layout.test.ts) confirms the internal chassis spa
 
 Two ten-second internal orbits in Chromium 156 with SwiftShader at 1366 × 768, using the method below without a local photograph, yielded 77 and 69 clears. Median-interval estimates were 8.7 and 6.6 FPS. Other checks overlapped the first run. Both idle samples recorded zero clears and the drawing buffer returned from 317 to 635 pixels. The new assembly is slower in software. Target-device performance is unknown.
 
-The [physical Lenovo model result](#checkpoint-048-verification) supersedes the earlier pending status. The portrait check remains open.
+The [physical Lenovo model result](#checkpoint-048-verification) supersedes the earlier pending status. The [physical portrait result](#checkpoint-051-verification) supersedes the earlier pending status for nine textures.
 
 ## Historical local measurement · checkpoint 031
 
