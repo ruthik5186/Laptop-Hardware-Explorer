@@ -61,6 +61,10 @@ The remaining catalog components have no binding in this lesson set. Use catalog
 3. Missing assets, blocked WebGL, ambiguous nodes or context loss leave the transcript and controls usable. Preserve the current step and mode. No GLB is required for any walkthrough.
 4. Reduced motion disables camera tweening and autoplay by default. Keyboard and touch controls must support the same actions. A text list supplies the entire experience if SVG also fails.
 
+## Implemented diagram bindings
+
+Checkpoint 056 uses the approved focus IDs for three functional schematics. Each step’s first focus ID selects the primary component. The remaining IDs mark other active components. Mode changes update the wording and retain the selected IDs. The visuals depict functional relationships. Evidence for physical placement is still governed by the binding rules above. The component list and live announcement convey focus outside the decorative nodes. The labs run without viewer assets. [Checkpoint 056](../checkpoints/CHECKPOINT_056.md)
+
 ## Validation boundary
 
-Run `python3 architecture/check_catalog.py` and `python3 architecture/check_learning.py` with Python 3.10+ and jsonschema 4. The second checker traverses the eight expected routes, validates both modes, resolves evidence and component IDs, and rejects broken references, loops, unsupported placement and missing copy. These are offline design tests. Browser behavior, assistive technology, rendering and real GLB node inventories remain future implementation checks.
+Run `python3 architecture/check_catalog.py` and `python3 architecture/check_learning.py` with Python 3.10+ and jsonschema 4. The second checker traverses the eight expected routes, validates both modes, resolves evidence and component IDs, and rejects broken references, loops, unsupported placement and missing copy. These are offline design tests. The checkpoint records browser checks for the functional diagrams. Desktop screen-reader and isolated GLB binding checks remain open.

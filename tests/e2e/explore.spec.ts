@@ -33,7 +33,7 @@ for (const guide of pages) {
 
 test('CPU focus links from the memory lab back to its guide in the same mode', async ({ page }) => {
   await page.goto('./#/lab/memory-read?mode=engineering');
-  await page.getByRole('list', { name: 'Components in focus' }).getByRole('link', { name: 'CPU core activity' }).press('Enter');
+  await page.getByRole('list', { name: 'Components in focus' }).getByRole('link', { name: 'CPU core activity, primary focus' }).press('Enter');
   await expect(page).toHaveURL(/\/explore\/cpu\?mode=engineering$/);
   await expect(page.getByText('Dali B1')).toBeVisible();
 });

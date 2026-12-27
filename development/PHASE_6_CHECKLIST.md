@@ -1,6 +1,6 @@
 # Phase 6 · Interactive learning laboratories
 
-**In progress · checkpoint 055**
+**In progress · checkpoint 056**
 
 - [x] Close Phase 5 with owner approval and record the physical GPU memory readings. [Checkpoint 053](../checkpoints/CHECKPOINT_053.md)
 - [x] Launch memory read, Windows startup and thermal fault labs using the approved scenario data.
@@ -11,7 +11,9 @@
 - [x] Verify these seven guides in the browser, including citations, mode switches, reloads and links to the labs. [Checkpoint 054](../checkpoints/CHECKPOINT_054.md)
 - [x] Extend cited teaching pages to all 55 approved catalog entries in both modes. Verify catalog coverage and citation targets. [Checkpoint 055](../checkpoints/CHECKPOINT_055.md)
 - [x] Link the existing labs from their focus components and relevant supporting guides. Keep the lesson paths and component focus unchanged.
-- [ ] Add approved visual bindings and verify accessibility with assistive technology.
+- [x] Bind the three labs to functional component diagrams using the approved scenario focus IDs. [Checkpoint 056](../checkpoints/CHECKPOINT_056.md)
+- [x] Verify keyboard progression, browser accessibility names, text fallback, mode switching and diagram focus at desktop and mobile widths.
+- [ ] Confirm live announcements with a desktop screen reader.
 - [ ] Review Phase 6 with the owner before closure.
 
-The initial version uses manual progression and linked component focus. Diagram highlights, isolated 3D bindings and automated playback remain future work. [Learning design](../architecture/LEARNING_AND_SIMULATION.md)
+Labs use manual progression, linked component focus and functional diagrams. Isolated 3D bindings and automated playback remain future work. [Learning design](../architecture/LEARNING_AND_SIMULATION.md)

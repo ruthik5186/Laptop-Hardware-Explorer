@@ -42,3 +42,29 @@ li, details { margin-top: .5rem; }
 
 .lab button:disabled { cursor: default; opacity: .55; }
 nav[aria-label="Learning mode"] a[aria-current="true"] { font-weight: 700; }
+
+.lab-diagram { margin-block: 1rem; padding: .875rem; border: 1px solid #526570; border-radius: .5rem; }
+.lab-diagram-path { display: flex; gap: .5rem; }
+.lab-diagram-path li { display: flex; flex: 1; align-items: stretch; gap: .5rem; min-width: 0; }
+.lab-diagram-node {
+  display: grid;
+  align-content: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: .4rem;
+  border: 1px solid #526570;
+  border-radius: .375rem;
+  background: #20282f;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.lab-diagram-node[data-focus="primary"] { outline: 2px solid #8ae4eb; background: #18383f; }
+.lab-diagram-node[data-focus="supporting"] { outline: 1px dashed #8ae4eb; background: #18383f; }
+.lab-diagram-node span { font-size: .8125rem; }
+.lab-diagram-arrow { align-self: center; }
+@media (max-width: 640px) {
+  .lab-diagram-path, .lab-diagram-path li { flex-direction: column; }
+  .lab-diagram-path li + li { margin-top: 0; }
+  .lab-diagram-arrow { transform: rotate(90deg); }
+}

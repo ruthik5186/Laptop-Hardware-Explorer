@@ -6,7 +6,7 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 ## Phase 6 laboratories
 
-Open **Explore** for cited guides for all 55 catalog entries in Beginner and Engineering modes. Use **Browse components** for the complete catalog. Relevant guides link to the existing labs. Open **Lessons** for guided labs on memory reads, Windows startup and cooling faults. Beginner and Engineering modes share the same decisions and outcomes. Use the transcript to review your choices and reveal the self-check answer at the end. [Phase 6 checklist](development/PHASE_6_CHECKLIST.md) · [Checkpoint 055](checkpoints/CHECKPOINT_055.md)
+Open **Explore** for cited guides for all 55 catalog entries in Beginner and Engineering modes. Use **Browse components** for the complete catalog. Relevant guides link to the existing labs. Open **Lessons** for guided labs on memory reads, Windows startup and cooling faults. Beginner and Engineering modes share the same decisions and outcomes. Follow the active components in each lab’s functional diagram. Use the transcript to review your choices and reveal the self-check answer at the end. [Phase 6 checklist](development/PHASE_6_CHECKLIST.md) · [Checkpoint 056](checkpoints/CHECKPOINT_056.md)
 
 ## Phase 5 viewer
 

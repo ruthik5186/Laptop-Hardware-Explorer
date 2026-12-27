@@ -1,6 +1,7 @@
+import { ComponentDiagram, componentLabel } from './ComponentDiagram';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { bindings, hardware, lessons, scenarios } from '../../domain/content';
+import { lessons, scenarios } from '../../domain/content';
 
 const evidenceRegister = 'https://github.com/ruthik5186/Laptop-Hardware-Explorer/blob/work/research/EVIDENCE_TABLE.md';
 const modes = { beginner: 'Beginner', engineering: 'Engineering' } as const;
@@ -58,13 +59,18 @@ export function Lab({ lesson, scenario }: { lesson: typeof lessons[number]; scen
       </h2>
       {error && <p role="alert">This transition is unavailable. Go back or restart the lesson.</p>}
       {step ? <>
-        <p aria-live="polite">{step.transcript[mode]}</p>
+        <div aria-live="polite" aria-atomic="true">
+          <p>{step.transcript[mode]}</p>
+          <p className="sr-only">In focus. {step.focus.map(id => componentLabel(id, mode)).join(', ')}.</p>
+        </div>
         <ul aria-label="Components in focus" className="my-3 flex flex-wrap gap-x-4">
-          {step.focus.map(id => <li key={id}>
-            <Link to={{ pathname: `/explore/${id}`, search: query.toString() }}>
-              {bindings.find(item => item.component === id)?.label[mode] ?? hardware.components.find(item => item.id === id)?.label ?? id}
-            </Link>
-          </li>)}
+          {step.focus.map((id, index) => {
+            const label = componentLabel(id, mode);
+            return <li key={id}>
+              <Link to={{ pathname: `/explore/${id}`, search: query.toString() }}
+                aria-label={index === 0 ? `${label}, primary focus` : undefined}>{label}</Link>
+            </li>;
+          })}
         </ul>
         <p className="text-sm text-slate-300">Evidence {step.evidence.join(', ')} · <a href={evidenceRegister}>Evidence register</a></p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -81,6 +87,7 @@ export function Lab({ lesson, scenario }: { lesson: typeof lessons[number]; scen
             onClick={() => setRevealed(value => !value)}>{revealed ? 'Hide answer' : 'Reveal answer'}</button>
           <p id="lab-answer" className="mt-2" hidden={!revealed}>{lesson.answer[mode]}</p>
         </div>}
+        <ComponentDiagram scenario={scenario.id} focus={step.focus} mode={mode} />
       </> : <p role="alert">The starting step is unavailable.</p>}
     </section>
 
