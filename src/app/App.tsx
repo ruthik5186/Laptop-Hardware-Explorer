@@ -1,41 +1,9 @@
+import { Explore } from '../features/explore/Explore';
 import { Lab, ModeLinks } from '../features/labs/Lab';
 import { Viewer } from "../features/viewer/Viewer";
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { hardware, lessons, scenarios } from '../domain/content';
-
-function Explore() {
-  const { id } = useParams();
-  const [query] = useSearchParams();
-  const component = hardware.components.find(item => item.id === (id ?? 'memory'));
-  const related = component ? lessons.filter(lesson => scenarios.some(scenario =>
-    scenario.id === lesson.scenario && scenario.steps.some(step => step.focus.includes(component.id))
-  )) : [];
-  return (
-    <>
-      <h1>{component?.label ?? 'Component unavailable'}</h1>
-      <p>Lenovo E41-55 · {hardware.mtm}</p>
-      {related.length > 0 && <section className="mt-4" aria-labelledby="related-labs">
-        <h2 id="related-labs" className="font-semibold">Related labs</h2>
-        <ul>
-          {related.map(lesson => <li key={lesson.scenario}>
-            <Link to={{ pathname: `/lab/${lesson.scenario}`, search: query.toString() }}>{lesson.title}</Link>
-          </li>)}
-        </ul>
-      </section>}
-      <details>
-        <summary>Browse components</summary>
-        <ul>
-          {hardware.components.map(item => (
-            <li key={item.id}>
-              <Link to={{ pathname: `/explore/${item.id}`, search: query.toString() }}>{item.label}</Link>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </>
-  );
-}
+import { lessons, scenarios } from '../domain/content';
 
 function Lessons() {
   const { id } = useParams();
