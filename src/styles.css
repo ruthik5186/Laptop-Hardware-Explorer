@@ -14,7 +14,7 @@ li, details { margin-top: .5rem; }
 .skip { position: absolute; transform: translateY(-120%); background: #131619; padding: .5rem; }
 .skip:focus { transform: none; }
 
-.viewer button {
+.viewer button, .lab button {
   cursor: pointer;
   min-height: 44px;
   padding: .5rem .875rem;
@@ -23,7 +23,7 @@ li, details { margin-top: .5rem; }
   border-radius: .4rem;
 }
 .viewer button[aria-pressed="true"] { color: #9af7ff; background: #18383f; border-color: #62dce5; }
-.viewer button:hover { border-color: white; }
+.viewer button:hover, .lab button:enabled:hover { border-color: white; }
 .viewer input { accent-color: #62dce5; min-height: 32px; }
 .stage {
   position: relative;
@@ -39,3 +39,6 @@ li, details { margin-top: .5rem; }
   contain: strict;
   transform: translateZ(0);
 }
+
+.lab button:disabled { cursor: default; opacity: .55; }
+nav[aria-label="Learning mode"] a[aria-current="true"] { font-weight: 700; }

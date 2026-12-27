@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**Ready for owner review · checkpoint 052 · Phase 5 open**
+**Closed with owner approval at checkpoint 053**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -8,9 +8,9 @@
 - [x] Pass the [one-minute model orbit on the physical Lenovo](#checkpoint-048-verification) at the reported 1366 × 641 browser viewport.
 - [x] Verify zero idle renders and stable counts in both modes on the [physical Lenovo](#checkpoint-052-verification).
 - [x] Check logical texture storage across three photo load and removal cycles at both viewport widths.
-- [ ] Record [Windows GPU process memory](README.md#windows-gpu-process-sampling) on the physical Lenovo.
-- [ ] Obtain owner acceptance of the [visual limitations](../checkpoints/CHECKPOINT_051.md#visual-review) and decide on closure.
-- [ ] Verify drag, pinch, release and selection on actual touch hardware.
+- [x] Record Windows GPU process memory on the physical Lenovo. See [checkpoint 053](../checkpoints/CHECKPOINT_053.md#physical-gpu-memory).
+- [x] Record owner acceptance of the [visual limitations](../checkpoints/CHECKPOINT_051.md#visual-review) and close Phase 5.
+- [ ] Follow-up accepted at closure. Verify drag, pinch, release and selection on actual touch hardware.
 - [x] Review the internal evidence and build six detached component studies with diagram selection, lift and isolation. Checkpoint 032 integrates them into a service view.
 - [x] Simplify the exterior geometry, verify model budgets, and check on-demand loading and switching between views at desktop and mobile widths.
 - [x] Sample orbit and idle rendering in software Chromium. See the measurement below.
@@ -73,7 +73,7 @@
 - [x] Compare separate idle resource snapshots in model and nine-texture modes in cloud Chromium.
 - [x] Verify three photo cycles, emulated drag and pinch and return to idle at both widths.
 - [x] Review both offline renders against the original portrait and record visual limitations.
-- [ ] Check hidden geometry against additional views and replace the exterior keyboard reference when suitable imagery is available.
+- [ ] Follow-up accepted at closure. Check hidden geometry against additional views and replace the exterior keyboard reference when suitable imagery is available.
 
 ## Overview asset
 

@@ -24,8 +24,8 @@
 | 2 · Architecture | Closed at 026 with owner approval recorded |
 | 3 · UX | Closed at 028 after keyboard walkthroughs and owner approval |
 | 4 · Setup | Closed at 029 after owner approval. [Setup checklist](../development/PHASE_4_CHECKLIST.md) |
-| 5 · Viewer | Orbit, selection, explode and reset work with stable IDs. Confirm 2D parity, model budgets and idle rendering behavior |
-| 6 · Laboratories | Each approved assembly is reachable, cited and explained at both levels. No orphan lessons or inaccessible controls |
+| 5 · Viewer | Closed with owner approval at [053](../checkpoints/CHECKPOINT_053.md). |
+| 6 · Laboratories | Each approved assembly is reachable, cited and explained at both levels. No orphan lessons or inaccessible controls. [Phase 6 checklist](../development/PHASE_6_CHECKLIST.md) |
 | 7 · Simulations | Power, data, startup, thermal and diagnostic scenarios pass repeatable step, pause, fault where applicable and reset tests |
 | 8 · Release | Pass production, accessibility and performance checks against the architecture targets. Verify direct route reloads and asset paths on Pages |
 

@@ -1,0 +1,103 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { bindings, hardware, lessons, scenarios } from '../../domain/content';
+
+const evidenceRegister = 'https://github.com/ruthik5186/Laptop-Hardware-Explorer/blob/work/research/EVIDENCE_TABLE.md';
+const modes = { beginner: 'Beginner', engineering: 'Engineering' } as const;
+
+export function ModeLinks() {
+  const [query] = useSearchParams();
+  const active = query.get('mode') === 'engineering' ? 'engineering' : 'beginner';
+  return <nav aria-label="Learning mode" className="mb-4 flex gap-4">
+    {(Object.keys(modes) as Array<keyof typeof modes>).map(mode => {
+      const next = new URLSearchParams(query);
+      next.set('mode', mode);
+      return <Link key={mode} to={{ search: next.toString() }} preventScrollReset
+        aria-current={active === mode ? 'true' : undefined}>{modes[mode]}</Link>;
+    })}
+  </nav>;
+}
+
+type Scenario = typeof scenarios[number];
+type Choice = Scenario['steps'][number]['choices'][number];
+
+export function Lab({ lesson, scenario }: { lesson: typeof lessons[number]; scenario: Scenario }) {
+  const [query] = useSearchParams();
+  const mode = query.get('mode') === 'engineering' ? 'engineering' : 'beginner';
+  const [history, setHistory] = useState<Choice[]>([]);
+  const [revealed, setRevealed] = useState(false);
+  const [error, setError] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moveFocus = useRef(false);
+  const step = scenario.steps.find(item => item.id === (history.at(-1)?.target ?? scenario.start));
+
+  useEffect(() => {
+    if (moveFocus.current) {
+      heading.current?.focus();
+      moveFocus.current = false;
+    }
+  }, [history]);
+
+  function navigate(next: Choice[]) {
+    moveFocus.current = true;
+    setRevealed(false);
+    setError(false);
+    setHistory(next);
+  }
+
+  return <article className="lab">
+    <Link to={{ pathname: '/lab', search: query.toString() }}>All lessons</Link>
+    <h1>{lesson.title}</h1>
+    <ModeLinks />
+    <p>{lesson.objective[mode]}</p>
+    <p className="mt-2 text-sm text-slate-300">Engineering inference · Guided example</p>
+
+    <section aria-labelledby="lab-step" className="my-5 rounded-lg border border-slate-600 bg-slate-800/40 p-4 sm:p-6">
+      <h2 id="lab-step" ref={heading} tabIndex={-1} className="mb-2 text-lg font-semibold">
+        Step {history.length + 1}
+      </h2>
+      {error && <p role="alert">This transition is unavailable. Go back or restart the lesson.</p>}
+      {step ? <>
+        <p aria-live="polite">{step.transcript[mode]}</p>
+        <ul aria-label="Components in focus" className="my-3 flex flex-wrap gap-x-4">
+          {step.focus.map(id => <li key={id}>
+            <Link to={{ pathname: `/explore/${id}`, search: query.toString() }}>
+              {bindings.find(item => item.component === id)?.label[mode] ?? hardware.components.find(item => item.id === id)?.label ?? id}
+            </Link>
+          </li>)}
+        </ul>
+        <p className="text-sm text-slate-300">Evidence {step.evidence.join(', ')} · <a href={evidenceRegister}>Evidence register</a></p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {step.choices.map(choice => <button type="button" key={choice.action} disabled={error}
+            onClick={() => {
+              if (scenario.steps.some(item => item.id === choice.target)) navigate([...history, choice]);
+              else setError(true);
+            }}>{choice.label[mode]}</button>)}
+        </div>
+        {!step.choices.length && <div className="mt-3">
+          <h3 className="font-semibold">Self-check</h3>
+          <p className="mb-2">{lesson.question[mode]}</p>
+          <button type="button" aria-expanded={revealed} aria-controls="lab-answer"
+            onClick={() => setRevealed(value => !value)}>{revealed ? 'Hide answer' : 'Reveal answer'}</button>
+          <p id="lab-answer" className="mt-2" hidden={!revealed}>{lesson.answer[mode]}</p>
+        </div>}
+      </> : <p role="alert">The starting step is unavailable.</p>}
+    </section>
+
+    <div className="flex flex-wrap gap-2">
+      <button type="button" disabled={!history.length} onClick={() => navigate(history.slice(0, -1))}>Back one step</button>
+      <button type="button" onClick={() => navigate([])}>Restart lesson</button>
+    </div>
+    <details className="mt-4">
+      <summary>Path transcript</summary>
+      <ol className="list-decimal pl-6">
+        {[scenario.start, ...history.map(choice => choice.target)].map((id, index) => (
+          <li key={index}>
+            {index > 0 && <strong className="block">{history[index - 1]?.label[mode]}</strong>}
+            {scenario.steps.find(item => item.id === id)?.transcript[mode]}
+          </li>
+        ))}
+      </ol>
+    </details>
+  </article>;
+}

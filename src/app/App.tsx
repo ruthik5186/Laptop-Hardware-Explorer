@@ -1,16 +1,28 @@
+import { Lab, ModeLinks } from '../features/labs/Lab';
 import { Viewer } from "../features/viewer/Viewer";
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { hardware, lessons } from '../domain/content';
+import { hardware, lessons, scenarios } from '../domain/content';
 
 function Explore() {
   const { id } = useParams();
   const [query] = useSearchParams();
   const component = hardware.components.find(item => item.id === (id ?? 'memory'));
+  const related = component ? lessons.filter(lesson => scenarios.some(scenario =>
+    scenario.id === lesson.scenario && scenario.steps.some(step => step.focus.includes(component.id))
+  )) : [];
   return (
     <>
       <h1>{component?.label ?? 'Component unavailable'}</h1>
       <p>Lenovo E41-55 · {hardware.mtm}</p>
+      {related.length > 0 && <section className="mt-4" aria-labelledby="related-labs">
+        <h2 id="related-labs" className="font-semibold">Related labs</h2>
+        <ul>
+          {related.map(lesson => <li key={lesson.scenario}>
+            <Link to={{ pathname: `/lab/${lesson.scenario}`, search: query.toString() }}>{lesson.title}</Link>
+          </li>)}
+        </ul>
+      </section>}
       <details>
         <summary>Browse components</summary>
         <ul>
@@ -28,12 +40,13 @@ function Explore() {
 function Lessons() {
   const { id } = useParams();
   const [query] = useSearchParams();
-  const mode = query.get('mode') === 'engineering' ? 'engineering' : 'beginner';
   const lesson = lessons.find(item => item.scenario === id);
-  if (lesson) return <><h1>{lesson.title}</h1><p>{lesson.objective[mode]}</p></>;
+  const scenario = scenarios.find(item => item.id === id);
+  if (lesson && scenario) return <Lab key={scenario.id} lesson={lesson} scenario={scenario} />;
   return (
     <>
       <h1>{id ? 'Lesson unavailable' : 'Lessons'}</h1>
+      <ModeLinks />
       <ul>
         {lessons.map(item => (
           <li key={item.scenario}>
