@@ -35,7 +35,7 @@ export function Viewer() {
   const [isolate, setIsolate] = useState(false);
   const [spread, setSpread] = useState(0);
   const [reset, setReset] = useState(0);
-  const photoVisible = internal && (!isolate || ((selected !== 'hdd' || !cutaway) && ['battery', 'hdd', 'fan', 'heatsink', 'heatpipe', 'wifi', 'rtc'].includes(selected)));
+  const photoVisible = internal && (!isolate || (corners === serviceCorners && (selected === 'board' || selected === 'memory')) || ((selected !== 'hdd' || !cutaway) && ['battery', 'hdd', 'fan', 'heatsink', 'heatpipe', 'wifi', 'rtc'].includes(selected)));
   const current = assets[view].nodes.find(part => part.id === selected)!;
 
   function switchView(next: View) {
@@ -146,15 +146,15 @@ export function Viewer() {
                     setReset(r => r + 1);
                   }}>{closeups[key].label}</button>)}
               </div>
-              <p aria-live="polite" className="my-2">{angle === 'power' || angle === 'ribbon' || angle === 'ports'
+              <p aria-live="polite" className="my-2">{angle === 'sockets' || angle === 'bay' || angle === 'power' || angle === 'ribbon' || angle === 'ports'
                 ? closeups[angle].detail : 'Choose a board detail to magnify it.'}</p>
             </div>}
             {internal && !isolate && <OrbitTest stage={stage}
               key={JSON.stringify([reset, spread, selected, cutaway, alignment, opacity, photo?.lastModified])}
-              mode={!photo ? 'Model' : corners === serviceCorners ? 'Seven textures' : 'Projection'} />}
+              mode={!photo ? 'Model' : corners === serviceCorners ? 'Nine textures' : 'Projection'} />}
             {internal && !isolate && <details>
               <summary>Compare an interior photograph</summary>
-              <p>Choose the original portrait service photo or an overhead photo with ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab. The portrait preset extracts seven textures locally and sets their strength to 100%. Lighting and reflections remain active. Inspect the fan, cooling fins, heatpipe, Wi-Fi card, RTC cell, battery and covered drive individually. Isolated board, memory, processor and drive internals keep their reconstructed surfaces.</p>
+              <p>Choose the original portrait service photo or an overhead photo with ports on the right. The viewer projects it onto upward-facing surfaces using a 330 × 230 mm outline. Alignment is approximate. The image stays in this tab. The portrait preset extracts nine textures locally and sets their strength to 100%. Lighting and reflections remain active. Inspect the fan, cooling fins, heatpipe, Wi-Fi card, RTC cell, battery and covered drive individually. The board crop covers the area beside the ribbon socket. The upper edge of the loose module supplies both RAM strips. The labels, processor and drive internals stay reconstructed.</p>
               <input className="max-w-full" type="file" accept="image/jpeg,image/png" aria-label="Interior photograph"
                 onChange={event => {
                   const file = event.target.files?.[0];
@@ -177,7 +177,7 @@ export function Viewer() {
                   if (next === serviceCorners) setOpacity(100);
                   setAlignment({ ...centered, transform });
                 }} />
-                {corners === serviceCorners && <p>Seven local crops selected · Center photo returns to whole-image projection.</p>}
+                {corners === serviceCorners && <p>Nine local crops selected · Center photo returns to whole-image projection.</p>}
                 <label className="grid">Photo strength · {opacity}%
                   <input type="range" value={opacity} onChange={e => setOpacity(+e.target.value)} />
                 </label>

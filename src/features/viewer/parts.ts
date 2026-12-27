@@ -41,6 +41,8 @@ export type View = keyof typeof assets;
 
 export const closeups = {
   power: { label: 'Power stages', x: 121, y: 49, detail: 'The grey blocks represent inductors. They work with switching devices and capacitors to supply regulated voltage.' },
+  sockets: { label: 'RAM sockets', x: 94, y: -62, detail: 'Two spring clips hold each module. Look for the split between contact banks. Contact count and pitch are illustrative.' },
+  bay: { label: 'Drive connector', x: -54, y: -78, detail: 'The contact bridge meets the covered drive beside the mounting ears. The visible pads do not establish a SATA pinout.' },
   ribbon: { label: 'Ribbon connector', x: 19, y: -44, detail: 'The dark latch holds a flat cable against a row of contacts. The pin count here is illustrative.' },
   ports: { label: 'Edge ports', x: 151, y: -45, detail: 'Metal shells surround the external connectors. Look for the smaller USB-C opening beside the two USB-A ports.' },
 } as const;

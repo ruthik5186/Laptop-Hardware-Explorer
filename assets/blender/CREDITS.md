@@ -169,3 +169,13 @@ The 697 × 942 E41-55 portrait shows a short transverse strap, four round marks 
 | Narrowed end | 331, 290 | 72.40, 2.64 |
 
 These values describe the image fit. The photograph cannot establish the exact dimensions, attachment method or internal construction. The raised rims, tip profile and mottled copper colour are illustrative. The colour variation is generated procedurally and does not contain photograph pixels. The private seven-crop preset retains the original photo overlay.
+
+## Board and module inspection · checkpoint 050
+
+The owner supplied one 697 × 942 JPEG in `laptop.zip`. It matches the previous portrait. Neither the image nor the private HTML is distributed with the repository. The [local texture definitions](../../src/features/viewer/serviceTextures.ts) add two regions to the original seven.
+
+- **Board.** The rectangle (478, 354)–(557, 506) covers blue laminate between the memory sockets and wireless card. The chassis transform places the visible pad rows near (516, 377) and (517, 396) and the pale square near (522, 475). Its function is unknown.
+- **RAM.** The loose module has corners near (441, 174), (630, 80), (665, 160) and (479, 250). The separate perspective transform uses the two modules’ existing texture coordinates. Only the upper 19% of the laminate gets the photograph, fading after 15.5%. Both installed modules share this sample. The reconstructed labels and plated contacts remain visible. Chassis sliders do not move the loose module’s independently aligned strip.
+- **Drive bay.** The five visible marks near (578, 640) inform the contact bridge. Three points near (615, 625), (625, 688) and (628, 883) guide the edge brackets. These stay on the chassis when the disk is lifted. The black sheet retains its existing crop. The image cannot establish the hidden drive electronics, fastener profiles or connector pinout.
+
+The [inspection geometry](../../src/features/viewer/interconnects.ts) also adds socket clips and terminated passives. Heights, counts, colours and positions under the modules are estimates. The [tests](../../tests/interconnects.test.ts) check registration to the source, bounds and motion exclusions. They cannot independently verify physical dimensions.

@@ -1,3 +1,4 @@
+import { boardDetails, memoryDetails } from './interconnects';
 import { addClampDetails, copperPatina } from './cooler';
 import { addFanHarness, fanLabel } from './fan';
 import { softwareRasterizer } from './samples';
@@ -8,7 +9,7 @@ import { antennaLead, radioLabel } from './radio';
 import { finishPlatter } from './platter';
 import { batchSolids, behindDriveLid, maxOrbit, onMotionEnd, prepareOrbit } from './motion';
 import { frameCounters } from './OrbitTest';
-import { crops, extractCrop } from './serviceTextures';
+import { crops, extractCrop, moduleWarp } from './serviceTextures';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls as Controls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { WebGLRenderer, FrontSide, Matrix3, Box3, EquirectangularReflectionMapping, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Spherical, SRGBColorSpace, Texture, Vector3, Vector4 } from 'three';
@@ -175,7 +176,10 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
       0, 0, 1,
     );
     const warp = new Matrix3().fromArray(alignment.transform).transpose().multiply(plan);
-    maps?.forEach(patch => patch.projection.multiplyMatrices(patch.transform, warp));
+    maps?.forEach((patch, name) => {
+      const mapping = name === 'study_memory' ? new Matrix3().fromArray(moduleWarp).transpose() : warp;
+      patch.projection.multiplyMatrices(patch.transform, mapping);
+    });
     invalidate();
   }, [alignment, maps, invalidate]);
   useLayoutEffect(() => {
@@ -193,7 +197,9 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
       const finish: MeshStandardMaterial = child.userData.finish ?? child.material;
       const group = child.parent?.name;
       // The service image shows an exposed socket, a loose DIMM and a covered CPU.
-      if (group === 'study_cpu' || group === 'study_memory') return;
+      if (group === 'study_cpu') return;
+      if (group === 'study_memory' && (!maps.has(group) || finish.name !== 'Samsung reconstruction')) return;
+      if (group === 'study_board' && maps.has(group) && finish.name !== 'Blue laminate') return;
       if (group === 'study_hdd' && !finish.name.startsWith('Cover') && finish.name !== 'Bay sheet') return;
       const patch = maps.get('full') ?? maps.get(group ?? '');
       if (!patch) return;
@@ -204,6 +210,7 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
       material.onBeforeCompile = (shader, renderer) => {
         shader.uniforms.referencePhoto = { value: patch.texture };
         original.call(material, shader, renderer);
+        shader.uniforms.modulePatch = { value: patch === maps.get('study_memory') };
         shader.uniforms.photoProjection = { value: patch.projection };
         shader.uniforms.useAlbedo = { value: maps.has('full') ? 0 : 1 };
         shader.uniforms.photoStrength = strength.current;
@@ -211,18 +218,27 @@ function Reference({ scene, extract, file, alignment, opacity, onError }: { extr
         // would warp large triangles across the board and battery.
         shader.vertexShader = `varying vec4 photoCoord;
           uniform mat3 photoProjection;
+          uniform bool modulePatch;
+          varying float stripPosition;
         ` + shader.vertexShader.replace(
           '#include <begin_vertex>', `#include <begin_vertex>
-          vec3 mapped = photoProjection * vec3(position.xz, 1.0);
+          // Both DIMMs reuse the same UVs. The raised printed labels occupy
+          // v = .30 to .69, safely outside the exposed laminate strip.
+          vec2 source = modulePatch ? uv : position.xz;
+          stripPosition = modulePatch ? uv.y : 0.0;
+          vec3 mapped = photoProjection * vec3(source, 1.0);
           photoCoord = vec4(mapped.x, mapped.z - mapped.y, mapped.z, normal.y);`);
         shader.fragmentShader = `varying vec4 photoCoord;
           uniform sampler2D referencePhoto;
+          varying float stripPosition;
           uniform float photoStrength, useAlbedo;
         ` + shader.fragmentShader.replace('#include <map_fragment>', `
           #include <map_fragment>
           vec2 uvPhoto = photoCoord.xy / max(photoCoord.z, 0.00001);
           vec4 sampleColor = texture2D(referencePhoto, uvPhoto);
           if (any(greaterThan(abs(uvPhoto - 0.5), vec2(0.5)))) sampleColor.a = 0.0;
+          // Restrict the loose DIMM to the exposed upper laminate.
+          sampleColor.a *= 1.0 - smoothstep(0.155, 0.19, stripPosition);
           float blend = smoothstep(0.25, 0.9, photoCoord.w) * sampleColor.a * photoStrength;
           diffuseColor.rgb = mix(diffuseColor.rgb, sampleColor.rgb, blend * useAlbedo);
         `).replace('#include <opaque_fragment>', `
@@ -438,13 +454,15 @@ function boardTarget(key: keyof typeof closeups) {
 const targets = {
   power: boardTarget('power'),
   ribbon: boardTarget('ribbon'),
+  sockets: boardTarget('sockets'),
+  bay: boardTarget('bay'),
   ports: boardTarget('ports'),
   overview: new Vector3(0, .09, 0),
   studies: new Vector3(0, .015, 0),
 };
 
 function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 'angle' | 'isolate'>) {
-  const detail = angle === 'power' || angle === 'ribbon' || angle === 'ports';
+  const detail = angle === 'sockets' || angle === 'bay' || angle === 'power' || angle === 'ribbon' || angle === 'ports';
   const target = detail ? targets[angle] : targets[view];
   const controls = useRef<Controls>(null);
   const camera = useThree(state => state.camera);
@@ -625,6 +643,8 @@ export default function Scene(props: Props) {
             }
           }
           batchSolids(node, details, false, software.current);
+          if (part.id === 'board') boardDetails(node);
+          if (part.id === 'memory') memoryDetails(node);
           if (part.id === 'heatpipe') {
             // Detail the inspection mesh after the solid motion copy is complete.
             for (const child of node.children) {

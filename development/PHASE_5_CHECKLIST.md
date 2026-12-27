@@ -1,6 +1,6 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 049**
+**In progress · checkpoint 050**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
@@ -62,6 +62,9 @@
 - [x] Confirm zero model frame and callback gaps over 100 ms on the physical E41-55.
 - [x] Follow the fan wire route from the portrait and fit a plug, guides and illustrative printed strip.
 - [x] Register the heatpipe tip and four clamp marks to the service photograph. Add the short strap and copper surface variation.
+- [x] Fit the loose SO-DIMM separately from the chassis. Add local board and RAM samples to the seven existing photo crops.
+- [x] Model the drive bridge, mounting ears, board pad rows, memory socket clips and module passives. Add two keyboard-accessible board presets.
+- [x] Measure the model and the original portrait in software Chromium for 60 seconds each.
 - [ ] Verify sustained 30 FPS on the physical E41-55 with the original portrait and no gaps over 100 ms.
 - [ ] Check hidden geometry against additional views. Validate the footprint against the full-resolution photograph and replace the exterior keyboard reference when suitable imagery is available.
 
@@ -69,11 +72,11 @@
 
 Run `npm run dev` and choose **Laptop viewer → Open 3D**. The route is `#/viewer`. The default diagram keeps the component controls available without WebGL. Use the arrow keys and plus/minus on the focused canvas, or drag and pinch. The explode slider uses absolute offsets. Reset restores the camera and assembly positions while keeping the selected part.
 
-[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,025 kB minified.
+[Blender source](../assets/blender/overview.py) exports [overview.glb](../public/models/overview.glb) in metres. Rebuild at the repository root with Blender 4.3 using `blender --background --python-exit-code 1 --python assets/blender/overview.py`. The script reads six JPEGs from the repository. [Photo sources, adaptations and licenses](../assets/blender/CREDITS.md) include the CC BY-SA 4.0 terms for the internal model. Initial JS is about 119 kB gzip. Vite flags the optional Three.js chunk at approximately 1,035 kB minified.
 
 The four exterior groups use catalog IDs for selection. The footprint and touch surface use PSREF dimensions. Key layout, screen finish, thicknesses and separation distances are illustrative. The display identity comes from U07, the keyboard and enclosure descriptions from F07 and F09, and the touchpad description from J08. The [layout notes](../assets/blender/CREDITS.md#e41-55-placement-references--checkpoint-032) distinguish service evidence from estimates. This viewer is unsuitable for repair guidance. [Evidence register](../research/EVIDENCE_TABLE.md)
 
-## Asset manifest · revision 049
+## Asset manifest · revision 050
 
 | File | Top-level nodes | Bytes | Triangles |
 |---|---|---:|---:|
@@ -87,6 +90,21 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 050 verification
+
+Choose **Internal parts → System board → Open 3D → Isolate selection**. Select **RAM sockets** to see the contacts and clips or **Drive connector** for the bridge and mounting ears. Select **Memory → Top view** to compare the two populated modules. The new [inspection meshes](../src/features/viewer/interconnects.ts) are excluded from whole-assembly motion batches. Both GLBs are unchanged.
+
+Use the [offline instructions](README.md#offline-laptop-test) with the original JPEG. Choose **Test 30 FPS** while the assembly is visible and leave the tab in front for the full minute. Record the complete **Nine textures** result, including renderer and browser delays. The physical target requires all six rates ≥30 FPS and no draw gap above 100 ms including the boundaries.
+
+**Cloud measurements.** Chromium 156 with SwiftShader at 1366 × 768. After the production build run `npm run benchmark -- --software --sustained` and repeat with `--photo="/path/to/laptop.jpeg"`. These tests count WebGL submissions. The second run uses the owner's original 697 × 942 image. Callback gaps and draw gaps may overlap.
+
+| Mode | Six ten-second rates (FPS) | Mean FPS | Draw gaps >100 ms | Longest draw gap | Callback gaps >100 ms |
+|---|---|---:|---:|---:|---:|
+| Model | 29, 31.6, 25, 24.2, 24.2, 33.3 | 27.9 | 25 | 258.3 ms | 14 |
+| Nine textures | 15.9, 22.8, 21.3, 16.8, 16.3, 31.5 | 20.8 | 63 | 330.3 ms | 40 |
+
+Neither run met the 30 FPS or 100 ms gap target. Both idle samples recorded zero clears in each run and the buffer returned to full width after motion. The [physical pass](#checkpoint-048-verification) covers the 047 model only. The original photo and standalone HTML files stay outside Git.
 
 ## Checkpoint 049 verification
 

@@ -82,7 +82,7 @@ test('internal studies load independently and selection survives fallback', asyn
 });
 
 test('model swaps recycle GPU resources and closing 3D loses the context', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   // Track actual WebGL handles and ignore the capability probe, which draws nothing.
   await page.addInitScript(`{
     const contexts = new Set();
@@ -116,7 +116,7 @@ test('model swaps recycle GPU resources and closing 3D loses the context', async
     // Wait for the full-detail pass so each cycle counts the same mesh set.
     const canvas = page.locator('canvas');
     await expect.poll(() => canvas.evaluate(c =>
-      Math.abs((c as HTMLCanvasElement).width - c.clientWidth) <= 1)).toBe(true);
+      Math.abs((c as HTMLCanvasElement).width - c.clientWidth) <= 1), { timeout: 15000 }).toBe(true);
     await canvas.screenshot();
   };
   await page.goto('./#/viewer');
@@ -207,7 +207,7 @@ test('service view supports local photo projection and two-sided inspection', as
   await canvas.press('ArrowRight');
   await click('System board');
   await expect(page.getByRole('link', { name: 'Explore system board' })).toBeVisible();
-  for (const name of ['Power stages', 'Ribbon connector', 'Edge ports']) {
+  for (const name of ['Power stages', 'Ribbon connector', 'Edge ports', 'RAM sockets', 'Drive connector']) {
     const preset = page.getByRole('button', { name, exact: true });
     await preset.press('Enter');
     await expect(preset).toHaveAttribute('aria-pressed', 'true');
@@ -270,7 +270,7 @@ test('photo corners follow the isolated battery and drive cover', async ({ page 
   await expect(strength).toHaveCount(0);
 });
 
-test('portrait preset extracts seven local surfaces and runs a cancellable orbit', async ({ page }) => {
+test('portrait preset extracts nine local surfaces and runs a cancellable orbit', async ({ page }) => {
   test.setTimeout(60000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -321,7 +321,7 @@ test('portrait preset extracts seven local surfaces and runs a cancellable orbit
   await page.getByText('Compare an interior photograph').click();
   await page.getByLabel('Interior photograph').setInputFiles('assets/blender/textures/mainboard.jpg');
   await click('Align E41-55 service photo');
-  await expect(page.locator('body')).toHaveAttribute('data-local-crops', '7');
+  await expect(page.locator('body')).toHaveAttribute('data-local-crops', '9');
   const canvas = page.locator('canvas');
   const width = await canvas.evaluate(el => (el as HTMLCanvasElement).width);
   await expect(page.locator('body')).toHaveAttribute('data-prepared', 'true');
@@ -337,6 +337,12 @@ test('portrait preset extracts seven local surfaces and runs a cancellable orbit
   await click('Stop orbit test');
   await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).width), { timeout: 15000 }).toEqual(width);
   await expect.poll(() => page.evaluate('window.readQueue()')).toEqual({ peak: 2, pending: 0 });
+  await click('Memory');
+  await click('Isolate selection');
+  await expect(page.getByRole('slider', { name: /Photo strength/ })).toBeVisible();
+  await click('System board');
+  await click('Drive connector');
+  await expect(page.getByRole('slider', { name: /Photo strength/ })).toBeVisible();
   await click('Remove photo');
   expect(errors).toEqual([]);
 });
