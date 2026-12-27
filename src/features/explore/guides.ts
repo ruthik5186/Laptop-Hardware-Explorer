@@ -1,4 +1,6 @@
-type Passage = {
+import { additionalGuides } from './additionalGuides';
+
+export type Passage = {
   heading: string;
   beginner: string;
   engineering: string;
@@ -11,6 +13,7 @@ const storageEvidence = { file: 'TOSHIBA_MQ04ABF100.md#published-ratings', label
 const coolingEvidence = { file: 'ASSEMBLIES.md#moving-heat-from-the-processor-to-the-air', label: 'Cooling assembly research · J01–J03' };
 
 export const guides: Partial<Record<string, readonly Passage[]>> = {
+  ...additionalGuides,
   cpu: [
     {
       heading: 'Processor in this Lenovo',

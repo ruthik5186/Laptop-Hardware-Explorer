@@ -5,6 +5,14 @@ import { coolingParts, guides } from './guides';
 
 const research = 'https://github.com/ruthik5186/Laptop-Hardware-Explorer/blob/work/research/';
 
+// These guides explain a dependency of the listed lab. Step focus stays
+// in the approved scenario graph so these links do not alter its transcript.
+const labContext: Partial<Record<string, string>> = {
+  board: 'startup', system: 'startup', 'bios-flash': 'startup', ec: 'startup',
+  'drive-bay': 'startup', sata: 'startup', adapter: 'startup', 'dc-in': 'startup',
+  'dimm-1': 'memory-read', 'dimm-2': 'memory-read', 'memory-circuits': 'memory-read',
+};
+
 export function Explore() {
   const { id } = useParams();
   const [query] = useSearchParams();
@@ -12,7 +20,7 @@ export function Explore() {
   const mode = query.get('mode') === 'engineering' ? 'engineering' : 'beginner';
   const guide = component && guides[component.id];
   const cooling = coolingParts.some(id => id === component?.id);
-  const related = component ? lessons.filter(lesson => scenarios.some(scenario =>
+  const related = component ? lessons.filter(lesson => lesson.scenario === labContext[component.id] || scenarios.some(scenario =>
     scenario.id === lesson.scenario && scenario.steps.some(step => step.focus.includes(component.id))
   )) : [];
   return (
@@ -47,6 +55,9 @@ export function Explore() {
           </li>)}
         </ul>
       </section>}
+      {guide && related.length === 0 && <p className="mt-4 text-sm text-slate-300">
+        A dedicated lab for this component is pending. <Link to={{ pathname: '/lab', search: query.toString() }}>Browse available labs</Link>
+      </p>}
       <details>
         <summary>Browse components</summary>
         <ul>

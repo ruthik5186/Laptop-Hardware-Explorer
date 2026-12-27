@@ -1,6 +1,6 @@
 # Phase 6 · Interactive learning laboratories
 
-**In progress · checkpoint 054**
+**In progress · checkpoint 055**
 
 - [x] Close Phase 5 with owner approval and record the physical GPU memory readings. [Checkpoint 053](../checkpoints/CHECKPOINT_053.md)
 - [x] Launch memory read, Windows startup and thermal fault labs using the approved scenario data.
@@ -9,8 +9,8 @@
 - [x] Verify all eight paths in both modes at desktop and mobile widths with keyboard input.
 - [x] Publish cited guides for the CPU, RAM, Toshiba drive, fan, heatpipe, heatsink and thermal interface in both modes.
 - [x] Verify these seven guides in the browser, including citations, mode switches, reloads and links to the labs. [Checkpoint 054](../checkpoints/CHECKPOINT_054.md)
-- [ ] Extend cited teaching pages to the remaining approved assemblies.
-- [ ] Review component coverage and navigation between catalogue pages and labs.
+- [x] Extend cited teaching pages to all 55 approved catalog entries in both modes. Verify catalog coverage and citation targets. [Checkpoint 055](../checkpoints/CHECKPOINT_055.md)
+- [x] Link the existing labs from their focus components and relevant supporting guides. Keep the lesson paths and component focus unchanged.
 - [ ] Add approved visual bindings and verify accessibility with assistive technology.
 - [ ] Review Phase 6 with the owner before closure.
 

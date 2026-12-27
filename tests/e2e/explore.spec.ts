@@ -37,3 +37,15 @@ test('CPU focus links from the memory lab back to its guide in the same mode', a
   await expect(page).toHaveURL(/\/explore\/cpu\?mode=engineering$/);
   await expect(page.getByText('Dali B1')).toBeVisible();
 });
+
+test('new guides distinguish existing lab connections from pending lab coverage', async ({ page }) => {
+  await page.goto('./#/explore/dimm-1?mode=engineering');
+  await expect(page.getByText(/M471A1K43EB1-CWE/)).toBeVisible();
+  await page.getByRole('region', { name: 'Related labs' }).getByRole('link').press('Enter');
+  await expect(page).toHaveURL(/\/lab\/memory-read\?mode=engineering$/);
+  await page.goto('./#/explore/usb-c?mode=engineering');
+  await expect(page.getByText(/data only/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Related labs' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Browse available labs' }).press('Enter');
+  await expect(page).toHaveURL(/\/lab\?mode=engineering$/);
+});
