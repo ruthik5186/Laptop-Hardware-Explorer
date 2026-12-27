@@ -74,3 +74,44 @@ test('lesson remains operable without the diagram and honors reduced motion and 
 
   expect(assets).toEqual([]);
 });
+
+test('Chromium exposes the current step and component focus as a live announcement', async ({ page }) => {
+  await page.goto('./#/lab/memory-read?mode=beginner');
+  const session = await page.context().newCDPSession(page);
+  await session.send('Accessibility.enable');
+
+  const step = (number: number) => page.getByRole('region', { name: `Step ${number}`, exact: true });
+  async function expectAnnouncement(number: number, transcript: RegExp, components: string) {
+    await expect(step(number).locator('[aria-live]')).toContainText(transcript);
+    await expect.poll(async () => {
+      const { nodes } = await session.send('Accessibility.getFullAXTree');
+      const live = nodes.find(node => !node.ignored
+        && node.properties?.some(prop => prop.name === 'live' && prop.value.value === 'polite')
+        && node.properties?.some(prop => prop.name === 'atomic' && prop.value.value === true));
+      const byId = new Map(nodes.map(node => [node.nodeId, node]));
+      function textIn(nodeId: string): string {
+        const node = byId.get(nodeId);
+        if (!node) return '';
+        if (node.role?.value === 'StaticText') return String(node.name?.value ?? '');
+        return (node.childIds ?? []).map(textIn).join('');
+      }
+      const payload = live ? textIn(live.nodeId) : '';
+      return [transcript.test(payload), payload.includes(`In focus. ${components}.`)];
+    }).toEqual([true, true]);
+  }
+
+  await expectAnnouncement(1, /The processor needs a value/, 'Processor');
+  await page.getByRole('button', { name: 'Fetch from RAM' }).press('Enter');
+  await expect(step(2).getByRole('heading', { name: 'Step 2' })).toBeFocused();
+  await expectAnnouncement(2, /The memory controller finds/, 'Memory organizer, Working memory');
+
+  const engineering = page.getByRole('link', { name: 'Engineering', exact: true });
+  await engineering.press('Enter');
+  await expect(engineering).toBeFocused();
+  await expectAnnouncement(2, /The controller selects a channel/, 'Memory controller function, DDR4 memory subsystem');
+
+  await page.getByRole('button', { name: 'Restart lesson' }).press('Enter');
+  await expect(step(1).getByRole('heading', { name: 'Step 1' })).toBeFocused();
+  await expectAnnouncement(1, /A load looks for a usable copy/, 'CPU core activity');
+  await session.detach();
+});
