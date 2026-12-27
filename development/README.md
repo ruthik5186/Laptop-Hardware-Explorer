@@ -48,3 +48,17 @@ On Windows, open Task Manager with Ctrl+Shift+Esc. Under **Details**, enable the
 For real touch validation on a touch-capable device, drag with one finger to orbit, pinch to zoom and lift both fingers. Verify that movement stops, the next tap selects the expected component and the page still scrolls outside the canvas.
 
 The [automated resource checks](../tests/e2e/resources.spec.ts) use bundled artwork by default. To test the actual portrait set `LAPTOP_PHOTO` to its local path before running `npm run test:e2e -- resources.spec.ts --workers=1`. Keep any private test artifacts local.
+
+## Windows GPU process sampling
+
+The optional [PowerShell script](../scripts/Measure-ViewerGpu.ps1) reads Windows GPU process counters locally. It prints a table and writes no files. Use Chrome or Edge with one blank tab. Keep other GPU workloads steady. In PowerShell from the repository root, run
+
+```powershell
+.\scripts\Measure-ViewerGpu.ps1
+```
+
+If multiple browser GPU processes are running, use Shift+Esc in the browser to find its GPU process ID and add `-GpuProcessId 1234` with the actual number. If Windows cannot supply these counters or scripts are restricted, use [Task Manager](#idle-and-memory-checks).
+
+The script captures a blank-tab baseline and prompts for two cycles. In the same tab open the existing private 051 HTML, let the assembly settle, then record the loaded sample. Switch **2D diagram → Open 3D** four times, ending in 3D with the photo. Record that sample, navigate to `about:blank` and confirm the 30-second wait. Keep the browser running. Compare the two loaded, switched and closed pairs separately. A persistent rise warrants more cycles. Shared and dedicated usage span the browser GPU process, including caches and unrelated tabs. The script does not assign a leak verdict.
+
+Run `./tests/Measure-ViewerGpu.Tests.ps1` in PowerShell for fixture checks without reading actual counters.

@@ -2,13 +2,13 @@
 
 Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo lists **1 × 8 GB and FreeDOS** for this model. Screenshots show **16 GB** and the owner reports Windows 10.
 
-**Phases 1–4 are closed. Phase 5 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+**Phases 1–4 are closed. Phase 5 is ready for owner review.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
 
 ## Phase 5 viewer
 
 Run `npm ci` and `npm run dev`, then choose **Laptop viewer → Open 3D**. Use **Internal parts** to explore ten selectable groups in an approximate E41-55 service layout. Select one and choose **Isolate selection** to inspect it in detail. Choose **Top view** for the plan or **Underside** while isolated. Isolate **System board** for close-ups of power stages, ribbon contacts, RAM sockets, the drive connector and edge ports. In the complete assembly, use **Compare an interior photograph** to align your own image locally using the E41-55 portrait preset or by marking four corners. The portrait preset extracts nine local textures. Choose **Test 30 FPS** for a one-minute orbit on your device. Choose **Hard drive → Show drive cutaway** to see inside the sealed drive. The exterior supports an exploded view. See the [reference photographs and licenses](assets/blender/CREDITS.md) for the reconstructed internal surfaces, keyboard and studio lighting.
 
-[Viewer checklist and controls](development/PHASE_5_CHECKLIST.md) · [Checkpoint 051](checkpoints/CHECKPOINT_051.md)
+[Viewer checklist and controls](development/PHASE_5_CHECKLIST.md) · [Checkpoint 052](checkpoints/CHECKPOINT_052.md)
 
 ## Phase 4 development
 

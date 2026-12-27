@@ -1,12 +1,15 @@
 # Phase 5 · 3D laptop viewer
 
-**In progress · checkpoint 051**
+**Ready for owner review · checkpoint 052 · Phase 5 open**
 
 - [x] Create a Blender exterior study with four named assemblies. Verify the GLB fits the 3 MiB and 100k triangle budgets.
 - [x] Load the viewer on request and render on demand. Provide orbit, zoom, selection, explosion and reset.
 - [x] Share selection between the diagram, buttons and 3D study. Exercise recovery from missing assets and context loss on desktop and mobile widths.
 - [x] Pass the [one-minute model orbit on the physical Lenovo](#checkpoint-048-verification) at the reported 1366 × 641 browser viewport.
-- [ ] Verify [idle rendering and GPU process memory](README.md#idle-and-memory-checks) on the physical Lenovo.
+- [x] Verify zero idle renders and stable counts in both modes on the [physical Lenovo](#checkpoint-052-verification).
+- [x] Check logical texture storage across three photo load and removal cycles at both viewport widths.
+- [ ] Record [Windows GPU process memory](README.md#windows-gpu-process-sampling) on the physical Lenovo.
+- [ ] Obtain owner acceptance of the [visual limitations](../checkpoints/CHECKPOINT_051.md#visual-review) and decide on closure.
 - [ ] Verify drag, pinch, release and selection on actual touch hardware.
 - [x] Review the internal evidence and build six detached component studies with diagram selection, lift and isolation. Checkpoint 032 integrates them into a service view.
 - [x] Simplify the exterior geometry, verify model budgets, and check on-demand loading and switching between views at desktop and mobile widths.
@@ -94,6 +97,21 @@ Choose **Internal parts** in Diagram or 3D. In 3D, lift a chosen component or is
 ## Stability checks
 
 Run `npm run build` then `npm run test:e2e` with Chromium installed. The [viewer tests](../tests/e2e/viewer.spec.ts) track created and deleted WebGL2 buffers and textures at desktop and 360 px widths. Four round trips returned to the same live counts for each model on one rendering context. Chromium reported context loss after closing each of two sessions. This verifies browser behavior. Physical GPU memory reclamation still needs testing on the target device.
+
+## Checkpoint 052 verification
+
+**Physical idle checks passed.** The owner supplied two screenshots from the 051 viewer. Both modes recorded zero renders over five seconds and 107 → 107 geometries. The model recorded 18 → 18 textures and 20 → 20 shader programs. Nine textures mode recorded 27 → 27 textures and 20 → 20 shader programs. The historical cloud counts below remain separate.
+
+**Texture storage.** The [resource regression test](../tests/e2e/resources.spec.ts) tracked immutable 2D RGBA8 and sRGB8-alpha8 texture allocations in Chromium with SwiftShader. It sums four bytes per texel over the requested mip levels, truncating the level count as WebGL does. Each removal subtracts the deleted texture’s allocation. Run the [browser checks](README.md#idle-and-memory-checks) with the original 697 × 942 JPEG to reproduce the measurements.
+
+| Stage | Live WebGL textures | Tracked texture bytes above baseline |
+|---|---:|---:|
+| Model | 22 | 0 |
+| Whole photograph | 23 | 3,499,344 |
+| Nine crops | 31 | 2,514,440 |
+| After removal | 22 | 0 |
+
+All three cycles at desktop and 360 px widths returned to 32,468,388 tracked bytes after each removal. These logical byte counts exclude other formats, render targets outside the tracked formats, geometry, decoded CPU images and driver overhead. They cannot establish total GPU memory or Windows cache reclamation. The [closure assessment](../checkpoints/CHECKPOINT_052.md) distinguishes the roadmap criteria from outstanding physical checks.
 
 ## Checkpoint 051 verification
 
