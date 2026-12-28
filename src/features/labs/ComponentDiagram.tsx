@@ -1,3 +1,4 @@
+import { diagnostics } from '../../domain/diagnostics';
 import { useId } from 'react';
 import { bindings, hardware } from '../../domain/content';
 
@@ -9,6 +10,12 @@ export function componentLabel(id: string, mode: Mode) {
 }
 
 const diagrams: Partial<Record<string, { title: string; components: string[]; description: string; connector: string }>> = {
+  ...Object.fromEntries(diagnostics.map(item => [item.id, {
+    title: 'Components to consider',
+    components: item.focus,
+    description: 'Highlights show which parts the observation concerns. A highlighted part may still be working.',
+    connector: '',
+  }])),
   power: {
     title: 'Supply and loads',
     components: ['adapter', 'charging', 'battery', 'regulator', 'cpu', 'memory'],

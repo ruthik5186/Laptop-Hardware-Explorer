@@ -75,6 +75,9 @@ export function Lab({ lesson, scenario, simulation = false }: { simulation?: boo
     <p>{lesson.objective[mode]}</p>
     <p className="mt-2 text-sm text-slate-300">Engineering inference · {simulation ? 'Illustrative simulation. Playback does not show actual timing or measure your laptop.' : 'Guided example'}</p>
 
+    {scenario.id.startsWith('diagnose-') && <p className="mt-2 text-sm">
+      Simulated case only. No hardware scan runs. <a href={evidenceRegister.replace('EVIDENCE_TABLE', 'HARDWARE_DIAGNOSTICS')}>Diagnostic research</a>
+    </p>}
     <section aria-labelledby="lab-step" className="my-5 rounded-lg border border-slate-600 bg-slate-800/40 p-4 sm:p-6">
       <h2 id="lab-step" ref={heading} tabIndex={-1} className="mb-2 text-lg font-semibold">
         Step {history.length + 1}

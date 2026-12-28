@@ -1,3 +1,4 @@
+import { diagnosticFlows } from './diagnostics';
 import type { lessons, scenarios } from './content';
 
 type Scenario = typeof scenarios[number];
@@ -180,4 +181,5 @@ export const flows: { lesson: typeof lessons[number]; scenario: Scenario }[] = [
       ],
     },
   },
+  ...diagnosticFlows,
 ];

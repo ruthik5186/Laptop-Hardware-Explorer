@@ -4,7 +4,6 @@ import { Viewer } from "../features/viewer/Viewer";
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { lessons, scenarios } from '../domain/content';
-
 import { flows } from '../domain/flows';
 
 function Simulations() {
@@ -15,10 +14,18 @@ function Simulations() {
   return <>
     <h1>{id ? 'Simulation unavailable' : 'Simulations'}</h1>
     <ModeLinks />
-    <ul>{flows.map(({ lesson }) => <li key={lesson.scenario}>
-      <Link to={{ pathname: '/simulate/' + lesson.scenario, search: query.toString() }}>{lesson.title}</Link>
-      <p>{lesson.objective[query.get('mode') === 'engineering' ? 'engineering' : 'beginner']}</p>
-    </li>)}</ul>
+    {[
+      { title: 'System simulations', diagnostic: false },
+      { title: 'Hardware diagnostics', diagnostic: true },
+    ].map(({ title, diagnostic }) => <section key={title} className="mb-6">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      {diagnostic && <p>Choose a simulated observation. These cases do not scan your laptop or identify a failed part.</p>}
+      <ul>{flows.filter(({ scenario }) => scenario.id.startsWith('diagnose-') === diagnostic)
+        .map(({ lesson }) => <li key={lesson.scenario}>
+          <Link to={{ pathname: '/simulate/' + lesson.scenario, search: query.toString() }}>{lesson.title}</Link>
+          <p>{lesson.objective[query.get('mode') === 'engineering' ? 'engineering' : 'beginner']}</p>
+        </li>)}</ul>
+    </section>)}
   </>;
 }
 

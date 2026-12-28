@@ -10,7 +10,9 @@ Open **Simulations → Power flow** to compare adapter power, battery operation 
 
 Open **CPU heat and cooling** to try light and heavy workloads. Compare poor contact with restricted airflow. The bars show relative CPU and heatsink temperature rise. White marks show the same workload with good contact and clear airflow. Use **Back one step** to change a choice.
 
-[Phase 7 checklist](development/PHASE_7_CHECKLIST.md) · [Checkpoint 060](checkpoints/CHECKPOINT_060.md)
+Under **Simulations → Hardware diagnostics**, choose a blank screen, a memory error, a storage delay, overheating or paused charging. Review the simulated observations and compare the two outcomes with **Back one step**. Each case explains what the evidence supports and which causes remain possible. No scan runs on your device. [Diagnostic research](research/HARDWARE_DIAGNOSTICS.md)
+
+[Phase 7 checklist](development/PHASE_7_CHECKLIST.md) · [Checkpoint 061](checkpoints/CHECKPOINT_061.md)
 
 ## Phase 6 laboratories
 
