@@ -6,9 +6,9 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 ## Phase 7 simulations
 
-Open **Simulations → Power flow** to compare adapter power, battery operation and loss of both sources. Choose **Data flow** to follow a 4 KiB SATA read and compare success with a read error. Use **Next step** or **Play**. Playback pauses for your decisions. You can switch between Beginner and Engineering while keeping the current path. These examples use illustrative timing and do not access your hardware.
+Open **Simulations → Power flow** to compare adapter power, battery operation and loss of both sources. Choose **Data flow** to follow a 4 KiB SATA read and compare success with a read error. Choose **Power-on to Windows startup** directly or continue from a powered system in **Power flow**. Compare a POST halt, a missing boot option and a successful Windows handoff. Use **Next step** or **Play**. Playback pauses for your decisions. You can switch between Beginner and Engineering while keeping the current path. These examples use illustrative timing and do not access your hardware.
 
-[Phase 7 checklist](development/PHASE_7_CHECKLIST.md) · [Checkpoint 058](checkpoints/CHECKPOINT_058.md)
+[Phase 7 checklist](development/PHASE_7_CHECKLIST.md) · [Checkpoint 059](checkpoints/CHECKPOINT_059.md)
 
 ## Phase 6 laboratories
 

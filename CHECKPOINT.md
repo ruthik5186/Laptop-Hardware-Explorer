@@ -1,9 +1,9 @@
-# Inside My Laptop — Current checkpoint 058
+# Inside My Laptop — Current checkpoint 059
 
-[Checkpoint 058](checkpoints/CHECKPOINT_058.md) · 2026-12-27 UTC · **Phases 1–6 closed · Phase 7 in progress**
+[Checkpoint 059](checkpoints/CHECKPOINT_059.md) · 2026-12-28 UTC · **Phases 1–6 closed · Phase 7 in progress**
 
-The owner approved Phase 6 and accepted desktop screen-reader verification as a [follow-up](development/PHASE_6_CHECKLIST.md). Open **Simulations** for power source selection and SATA data transfer in both learning modes.
+The owner approved Phase 6 and accepted desktop screen-reader verification as a [follow-up](development/PHASE_6_CHECKLIST.md). Open **Simulations → Power-on to Windows startup** in either learning mode to trace power availability, POST, UEFI selection and Windows initialization.
 
-Next, connect power availability to the startup sequence. [Phase 7 checklist](development/PHASE_7_CHECKLIST.md)
+Next, simulate relative heat levels under changing load and cooling conditions. [Phase 7 checklist](development/PHASE_7_CHECKLIST.md)
 
 [Research report](research/PHASE_1_REPORT.md) · [Technical architecture](architecture/TECHNICAL_ARCHITECTURE.md) · [Index](README.md)

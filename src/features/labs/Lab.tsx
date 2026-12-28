@@ -104,6 +104,10 @@ export function Lab({ lesson, scenario, simulation = false }: { simulation?: boo
             }}>{choice.label[mode]}</button>)}
         </div>
         {!step.choices.length && <div className="mt-3">
+          {simulation && scenario.id === 'power' && step.id === 'load' &&
+            <Link className="mb-3 block" to={{ pathname: '/simulate/startup', search: query.toString() }}>
+              Continue to power-on and Windows startup
+            </Link>}
           <h3 className="font-semibold">Self-check</h3>
           <p className="mb-2">{lesson.question[mode]}</p>
           <button type="button" aria-expanded={revealed} aria-controls="lab-answer"
