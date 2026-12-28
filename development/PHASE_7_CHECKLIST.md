@@ -1,6 +1,6 @@
 # Phase 7 · Electrical and data flow simulations
 
-**In progress · [checkpoint 059](../checkpoints/CHECKPOINT_059.md)**
+**In progress · [checkpoint 060](../checkpoints/CHECKPOINT_060.md)**
 
 - [x] Close Phase 6 with owner approval. Track desktop speech verification in the [Phase 6 checklist](PHASE_6_CHECKLIST.md).
 - [x] Trace adapter and battery operation through regulation to system loads. Include loss of both sources.
@@ -10,7 +10,8 @@
 - [x] Exercise keyboard controls, mode changes, alternate paths and timer cancellation at desktop and 360 px widths.
 - [x] Connect successful power delivery to POST, UEFI boot selection, Windows Boot Manager, the loader and kernel initialization in both modes.
 - [x] Verify POST halt, missing boot option and successful startup with keyboard playback and recovery at desktop and 360 px widths. Keep the original startup lesson available.
-- [ ] Simulate changes in load and cooling with relative heat levels. Compare restricted airflow and poor contact.
+- [x] Simulate light and heavy CPU workloads, transfer through the interface and heatpipe, and fan cooling in both modes.
+- [x] Compare relative CPU and fin temperature rise across all eight workload, contact and airflow combinations. Verify keyboard playback, branching, mode changes and reset at desktop and 360 px widths.
 - [ ] Build diagnostic scenarios with safe observations and multiple possible causes for each symptom.
 - [ ] Repeat playback, pause, fault and recovery tests across the complete simulation set and review with the owner.
 

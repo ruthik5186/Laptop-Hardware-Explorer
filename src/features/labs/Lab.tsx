@@ -1,3 +1,4 @@
+import { ThermalComparison } from './ThermalComparison';
 import { ComponentDiagram, componentLabel } from './ComponentDiagram';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -82,6 +83,7 @@ export function Lab({ lesson, scenario, simulation = false }: { simulation?: boo
       {step ? <>
         <div aria-live="polite" aria-atomic="true">
           <p>{step.transcript[mode]}</p>
+          {scenario.id === 'thermal' && <ThermalComparison path={history.map(item => item.target)} mode={mode} />}
           <p className="sr-only">In focus. {step.focus.map(id => componentLabel(id, mode)).join(', ')}.</p>
         </div>
         <ul aria-label="Components in focus" className="my-3 flex flex-wrap gap-x-4">

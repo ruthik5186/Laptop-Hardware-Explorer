@@ -47,7 +47,7 @@ export function ComponentDiagram({ scenario, focus, mode }: {
   mode: Mode;
 }) {
   const captionId = useId();
-  const diagram = diagrams[scenario];
+  const diagram = diagrams[scenario === 'thermal' ? 'thermal-fault' : scenario];
   if (!diagram || !focus.length || focus.some(id => !diagram.components.includes(id))) return null;
 
   return <figure aria-labelledby={captionId} className="lab-diagram">

@@ -8,7 +8,9 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 Open **Simulations → Power flow** to compare adapter power, battery operation and loss of both sources. Choose **Data flow** to follow a 4 KiB SATA read and compare success with a read error. Choose **Power-on to Windows startup** directly or continue from a powered system in **Power flow**. Compare a POST halt, a missing boot option and a successful Windows handoff. Use **Next step** or **Play**. Playback pauses for your decisions. You can switch between Beginner and Engineering while keeping the current path. These examples use illustrative timing and do not access your hardware.
 
-[Phase 7 checklist](development/PHASE_7_CHECKLIST.md) · [Checkpoint 059](checkpoints/CHECKPOINT_059.md)
+Open **CPU heat and cooling** to try light and heavy workloads. Compare poor contact with restricted airflow. The bars show relative CPU and heatsink temperature rise. White marks show the same workload with good contact and clear airflow. Use **Back one step** to change a choice.
+
+[Phase 7 checklist](development/PHASE_7_CHECKLIST.md) · [Checkpoint 060](checkpoints/CHECKPOINT_060.md)
 
 ## Phase 6 laboratories
 
