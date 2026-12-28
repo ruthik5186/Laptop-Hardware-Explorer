@@ -1,3 +1,4 @@
+import { medianRates } from './orbitMetrics';
 import { IdleCheck } from './IdleCheck';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
@@ -22,6 +23,7 @@ export function OrbitTest({ stage, mode }: { stage: RefObject<HTMLDivElement | n
     const rates = Array<number>(6).fill(0);
     const start = performance.now() + 2000;
     const gaps: number[] = [];
+    const frameTimes: number[] = [];
     let previous = 0;
     let lastCallback = 0;
     let callbackStalls = 0;
@@ -58,13 +60,15 @@ export function OrbitTest({ stage, mode }: { stage: RefObject<HTMLDivElement | n
               `${gaps.filter(gap => gap > 100).length} over 100 ms`]
           : ['Too few frames to measure gaps'];
         return finish([pass ? (gaps.at(-1)! <= 100 ? '30 FPS sustained' : '30 FPS with hitches') : 'Below 30 FPS', mode, viewport,
-          rates.map(count => (count / 10).toFixed(1)).join(' / ') + ' FPS', ...timing,
+          rates.map(count => (count / 10).toFixed(1)).join(' / ') + ' FPS',
+          'Median FPS per 10 s ' + medianRates(frameTimes, rates.length).join(' / '), ...timing,
           `${callbackStalls} browser callback gaps over 100 ms (longest ${Math.ceil(longestCallback)} ms)`,
           renderer].join(' · '));
       }
       // Count at most one new render per animation frame, including after stalls.
       if (index >= 0 && current > last) {
         rates[index] = rates[index]! + 1;
+        frameTimes.push(elapsed);
         gaps.push(elapsed - previous);
         previous = elapsed;
       }

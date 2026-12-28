@@ -7,7 +7,7 @@ const executablePath = process.env.LAPTOP_CHROMIUM;
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: hosted ? '**/release.spec.ts' : '**/*.spec.ts',
+  testMatch: hosted ? ['**/release.spec.ts', '**/pages-viewer.spec.ts'] : '**/*.spec.ts',
   use: { baseURL, launchOptions: executablePath ? { executablePath } : {} },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
