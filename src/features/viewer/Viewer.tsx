@@ -193,8 +193,8 @@ export function Viewer() {
             <p className="text-sm text-slate-300">Drag to orbit. When isolated, right-drag to pan. Scroll or pinch to zoom. With the view focused, use arrows and + or −.</p>
           </>}
         </div>
-        <aside>
-          <h2 className="font-semibold mb-3">{internal ? 'Internal assemblies' : 'Exterior assemblies'}</h2>
+        <section aria-labelledby="assembly-heading">
+          <h2 id="assembly-heading" className="font-semibold mb-3">{internal ? 'Internal assemblies' : 'Exterior assemblies'}</h2>
           <div className="grid grid-cols-2 gap-2">
             {assets[view].nodes.map(part => <button key={part.id} aria-pressed={selected === part.id}
               onClick={() => {
@@ -214,7 +214,7 @@ export function Viewer() {
             <p>Internal surfaces use original artwork and the owner’s E41-55 photo as a layout reference. Board routing and labels are illustrative. The study model retains its <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> license.</p>
             <p>Lighting from <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08 by Sergej Majboroda</a> (CC0).</p>
           </details>}
-        </aside>
+        </section>
       </div>
     </section>
   );

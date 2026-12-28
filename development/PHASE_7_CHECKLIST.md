@@ -1,6 +1,6 @@
 # Phase 7 · Electrical and data flow simulations
 
-**In progress · [checkpoint 061](../checkpoints/CHECKPOINT_061.md)**
+**Closed with owner approval at [checkpoint 062](../checkpoints/CHECKPOINT_062.md)**
 
 - [x] Close Phase 6 with owner approval. Track desktop speech verification in the [Phase 6 checklist](PHASE_6_CHECKLIST.md).
 - [x] Trace adapter and battery operation through regulation to system loads. Include loss of both sources.
@@ -14,6 +14,6 @@
 - [x] Compare relative CPU and fin temperature rise across all eight workload, contact and airflow combinations. Verify keyboard playback, branching, mode changes and reset at desktop and 360 px widths.
 - [x] Build five diagnostic cases covering startup, memory, storage, overheating and charging. Provide two observations per case, competing explanations, component focus and safe follow-up in both modes.
 - [x] Run the simulation regression suite across all nine cases at desktop and 360 px widths. All 32 Chromium checks passed.
-- [ ] Review Phase 7 with the owner before closure.
+- [x] Record owner approval of Phase 7 after [checkpoint 061](../checkpoints/CHECKPOINT_061.md). Continue with the [Phase 8 release checklist](PHASE_8_CHECKLIST.md).
 
 [Roadmap](../architecture/PHASE_2_CHECKLIST.md) · [Playback contract](../architecture/LEARNING_AND_SIMULATION.md)

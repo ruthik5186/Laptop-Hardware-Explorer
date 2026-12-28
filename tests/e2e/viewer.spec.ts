@@ -381,5 +381,5 @@ test('system board clicks ignore the hidden main battery', async ({ page }) => {
   await expect(button('System board')).toHaveAttribute('aria-pressed', 'true');
   await expect(button('Power stages')).toBeVisible();
   await page.getByRole('link', { name: 'Explore system board' }).click();
-  await expect(page.getByRole('heading', { name: 'Motherboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Motherboard', level: 1, exact: true })).toBeVisible();
 });

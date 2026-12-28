@@ -25,8 +25,8 @@
 | 3 · UX | Closed at 028 after keyboard walkthroughs and owner approval |
 | 4 · Setup | Closed at 029 after owner approval. [Setup checklist](../development/PHASE_4_CHECKLIST.md) |
 | 5 · Viewer | Closed with owner approval at [053](../checkpoints/CHECKPOINT_053.md). |
-| 6 · Laboratories | Each approved assembly is reachable, cited and explained at both levels. No orphan lessons or inaccessible controls. [Phase 6 checklist](../development/PHASE_6_CHECKLIST.md) |
-| 7 · Simulations | Power, data, startup, thermal and diagnostic scenarios pass repeatable step, pause, fault where applicable and reset tests |
-| 8 · Release | Pass production, accessibility and performance checks against the architecture targets. Verify direct route reloads and asset paths on Pages |
+| 6 · Laboratories | Closed with owner approval at [058](../checkpoints/CHECKPOINT_058.md). Each approved assembly is reachable, cited and explained at both levels. No orphan lessons or inaccessible controls. [Phase 6 checklist](../development/PHASE_6_CHECKLIST.md) |
+| 7 · Simulations | Closed with owner approval at [062](../checkpoints/CHECKPOINT_062.md). Power, data, startup, thermal and diagnostic scenarios pass repeatable step, pause, fault where applicable and reset tests |
+| 8 · Release | Pass production, accessibility and performance checks against the architecture targets. Verify direct route reloads and asset paths on Pages. [Phase 8 checklist](../development/PHASE_8_CHECKLIST.md) |
 
 Review each major module before advancing. This roadmap records targets, not passing runtime tests.

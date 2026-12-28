@@ -2,7 +2,13 @@
 
 Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo lists **1 × 8 GB and FreeDOS** for this model. Screenshots show **16 GB** and the owner reports Windows 10.
 
-**Phases 1–6 are closed. Phase 7 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+**Phases 1–7 are closed. Phase 8 is in progress.** The owner accepted the [research limitations](research/PHASE_1_REPORT.md#unresolved-hardware-details-and-review-decision) at [checkpoint 023](checkpoints/CHECKPOINT_023.md).
+
+## Phase 8 release testing
+
+Run `npm ci`, `npm run build` and `npm test`. With Chromium installed for Playwright, run `npm run test:e2e -- release.spec.ts` to check direct routes, accessibility, deferred model loading and size budgets on the local production preview. The hosted Pages check is separate.
+
+[Phase 8 checklist](development/PHASE_8_CHECKLIST.md) · [Checkpoint 062](checkpoints/CHECKPOINT_062.md)
 
 ## Phase 7 simulations
 
