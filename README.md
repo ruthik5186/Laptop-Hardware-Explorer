@@ -8,7 +8,7 @@ Educational hardware laboratory for Lenovo E41-55, MTM **82FJ00A0IH**. Lenovo li
 
 Run `npm ci`, `npm run build` and `npm test`. With Chromium installed for Playwright, run `npm run test:e2e -- release.spec.ts` to check direct routes, accessibility, deferred model loading and size budgets on the local production preview. The hosted Pages check is separate.
 
-[Phase 8 checklist](development/PHASE_8_CHECKLIST.md) · [Checkpoint 062](checkpoints/CHECKPOINT_062.md)
+[Phase 8 checklist](development/PHASE_8_CHECKLIST.md) · [Checkpoint 063](checkpoints/CHECKPOINT_063.md) · [Pages preparation](development/PAGES_RELEASE.md)
 
 ## Phase 7 simulations
 
@@ -26,7 +26,7 @@ Open **Explore** for cited guides for all 55 catalog entries in Beginner and Eng
 
 ## Phase 5 viewer
 
-Run `npm ci` and `npm run dev`, then choose **Laptop viewer → Open 3D**. Use **Internal parts** to explore ten selectable groups in an approximate E41-55 service layout. Select one and choose **Isolate selection** to inspect it in detail. Choose **Top view** for the plan or **Underside** while isolated. Isolate **System board** for close-ups of power stages, ribbon contacts, RAM sockets, the drive connector and edge ports. In the complete assembly, use **Compare an interior photograph** to align your own image locally using the E41-55 portrait preset or by marking four corners. The portrait preset extracts nine local textures. Choose **Test 30 FPS** for a one-minute orbit on your device. Choose **Hard drive → Show drive cutaway** to see inside the sealed drive. The exterior supports an exploded view. See the [reference photographs and licenses](assets/blender/CREDITS.md) for the reconstructed internal surfaces, keyboard and studio lighting.
+Run `npm ci` and `npm run dev`, then choose **Laptop viewer → Open 3D**. Use **Internal parts** to explore ten selectable groups in an approximate E41-55 service layout. Select one and choose **Isolate selection** to inspect it in detail. With an isolated part and the canvas focused, use **Shift + arrow keys** to pan. Choose **Top view** for the plan or **Underside** while isolated. Isolate **System board** for close-ups of power stages, ribbon contacts, RAM sockets, the drive connector and edge ports. In the complete assembly, use **Compare an interior photograph** to align your own image locally using the E41-55 portrait preset or by marking four corners. The portrait preset extracts nine local textures. Choose **Test 30 FPS** for a one-minute orbit on your device. Choose **Hard drive → Show drive cutaway** to see inside the sealed drive. The exterior supports an exploded view. See the [reference photographs and licenses](assets/blender/CREDITS.md) for the reconstructed internal surfaces, keyboard and studio lighting.
 
 [Viewer checklist and controls](development/PHASE_5_CHECKLIST.md) · [Checkpoint 053](checkpoints/CHECKPOINT_053.md)
 

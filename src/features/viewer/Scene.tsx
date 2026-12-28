@@ -61,6 +61,25 @@ function modelUrl(file: string) {
   return embedded?.[file] ?? import.meta.env.BASE_URL + 'models/' + file;
 }
 
+async function modelBytes(file: string, signal: AbortSignal) {
+  const url = modelUrl(file);
+  if (import.meta.env.PROD && import.meta.env.VITE_OFFLINE !== 'true' && typeof DecompressionStream === 'function') {
+    try {
+      const packed = await fetch(url + '.gz.bin', { signal });
+      if (packed.ok && packed.body) {
+        const stream = packed.body.pipeThrough(new DecompressionStream('gzip'));
+        return await new Response(stream).arrayBuffer();
+      }
+    } catch (error) {
+      // Older deployments may lack the compressed copy. Never retry a cancelled view.
+      if (signal.aborted) throw error;
+    }
+  }
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('Model unavailable');
+  return response.arrayBuffer();
+}
+
 // Canvas can restore its configured DPR on scroll while the orbit is still
 // running. Watch the actual DPR as well as changes in the performance factor.
 function MotionResolution() {
@@ -524,10 +543,19 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', 'Orbit laptop with arrow keys and zoom with plus or minus');
+    canvas.setAttribute('aria-label', 'Orbit laptop with arrow keys and zoom with plus or minus' +
+      (isolate ? '. Pan with Shift and arrow keys.' : ''));
     const angle = new Spherical();
     const offset = new Vector3();
     function move(e: KeyboardEvent) {
+      if (e.altKey || e.metaKey || e.ctrlKey) return;
+      if (isolate && e.shiftKey && e.key.startsWith('Arrow')) {
+        e.preventDefault();
+        const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft');
+        const y = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp');
+        controls.current?.pan(x * 12, y * 12);
+        return;
+      }
       const pivot = controls.current?.target ?? target;
       angle.setFromVector3(offset.copy(camera.position).sub(pivot));
       switch (e.key) {
@@ -546,7 +574,7 @@ function Camera({ reset, view, angle, isolate }: Pick<Props, 'reset' | 'view' | 
     }
     canvas.addEventListener('keydown', move);
     return () => canvas.removeEventListener('keydown', move);
-  }, [camera, gl, target]);
+  }, [camera, gl, target, isolate]);
 
   return null;
 }
@@ -575,9 +603,9 @@ export default function Scene(props: Props) {
     let loaded: Group | undefined;
     const controller = new AbortController();
     async function load() {
-      const response = await fetch(modelUrl(asset.file), { signal: controller.signal });
-      if (!response.ok) throw new Error('Model unavailable');
-      const { scene } = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
+      const bytes = await modelBytes(asset.file, controller.signal);
+      if (!active) return;
+      const { scene } = await new GLTFLoader().parseAsync(bytes, '');
       if (!active) return release(scene);
       loaded = scene;
       if (scene.children.length !== asset.nodes.length || asset.nodes.some(part =>

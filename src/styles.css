@@ -68,3 +68,20 @@ nav[aria-label="Learning mode"] a[aria-current="true"] { font-weight: 700; }
   .lab-diagram-path li + li { margin-top: 0; }
   .lab-diagram-arrow { transform: rotate(90deg); }
 }
+
+/* Honor the user's high-contrast palette, including nested utility text colors. */
+@media (forced-colors: active) {
+  :root, .text-slate-300 { color: CanvasText; }
+  :root { background: Canvas; }
+  a { color: LinkText; }
+  .lab button, .viewer button, .viewer button[aria-pressed="true"] {
+    color: ButtonText;
+    background: ButtonFace;
+    border-color: ButtonText;
+  }
+  :focus-visible { outline-color: Highlight; }
+  .viewer button[aria-pressed="true"] { text-decoration: underline; }
+}
+
+/* Keep the keyboard focus ring inside the clipped 3D viewport. */
+.stage canvas:focus-visible { outline-offset: -4px; }

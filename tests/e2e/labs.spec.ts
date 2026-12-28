@@ -59,7 +59,7 @@ for (const mode of ['beginner', 'engineering'] as const) {
 
 test('lesson remains operable without the diagram and honors reduced motion and forced colors', async ({ page }) => {
   const assets: string[] = [];
-  await page.route('**/*.glb', route => { assets.push(route.request().url()); return route.abort(); });
+  await page.route('**/*.glb*', route => { assets.push(route.request().url()); return route.abort(); });
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await page.goto('./#/lab/memory-read?mode=engineering');
   await expect(page.getByText('Primary focus', { exact: true })).toBeVisible();

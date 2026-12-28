@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 declare const axe: typeof import('axe-core');
 
 const routes = [
@@ -20,7 +20,7 @@ test('cold 2D entry stays within the script budget and defers models', async ({ 
   const models: string[] = [];
   page.on('request', request => {
     if (request.resourceType() === 'script') scripts.add(request.url());
-    if (/\.(glb|hdr)(\?|$)/i.test(request.url())) models.push(request.url());
+    if (/\.(glb(?:\.gz\.bin)?|hdr)(\?|$)/i.test(request.url())) models.push(request.url());
   });
   await page.goto('./#/explore/memory');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('System memory');
@@ -49,6 +49,11 @@ test('project model URLs serve valid assets within overview budgets', async ({ p
       expect(bytes.subarray(0, 80).toString()).toMatch(/^#\?RADIANCE[\s\S]*-Y 512 \+X 1024/);
       continue;
     }
+    const packed = await request.get('./models/' + name + '.gz.bin');
+    expect(packed.status()).toBe(200);
+    const payload = await packed.body();
+    expect(payload.length).toBeLessThan(bytes.length);
+    expect(gunzipSync(payload).equals(bytes)).toBe(true);
     expect(bytes.subarray(0, 4).toString()).toBe('glTF');
     expect(bytes.readUInt32LE(8)).toBe(bytes.length);
     if (name !== 'overview.glb') continue;
@@ -118,4 +123,23 @@ test('direct routes reload without WebGL and pass automated accessibility checks
     expect.soft(issues, route).toEqual([]);
   }
   expect(errors).toEqual([]);
+});
+
+test('keyboard-only diagnostic result remains accessible in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await page.goto('./#/simulate/diagnose-charging');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  for (const name of ['Review observations', '97% after a full charge', 'Reveal answer']) {
+    const button = page.getByRole('button', { name, exact: true });
+    for (let i = 0; i < 20 && !await button.evaluate(el => el === document.activeElement); i++) {
+      await page.keyboard.press('Tab');
+    }
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.locator('#lab-answer')).toBeVisible();
+  await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+  expect(await page.evaluate(async () => (await axe.run()).violations.map(v => v.id))).toEqual([]);
 });

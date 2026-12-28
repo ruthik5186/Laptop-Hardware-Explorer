@@ -16,7 +16,7 @@ async function expectModelReady(page: Page) {
 test('overview loads on request and preserves selection across views', async ({ page }) => {
   const models: string[] = [];
   page.on('request', request => {
-    if (request.url().endsWith('.glb')) models.push(request.url());
+    if (request.url().includes('.glb')) models.push(request.url());
   });
   await page.goto('./#/viewer');
   await page.getByRole('button', { name: 'Keyboard' }).click();
@@ -42,7 +42,7 @@ test('overview loads on request and preserves selection across views', async ({ 
 });
 
 test('a missing model leaves the diagram usable', async ({ page }) => {
-  await page.route('**/overview.glb', route => route.fulfill({ status: 404 }));
+  await page.route('**/overview.glb*', route => route.fulfill({ status: 404 }));
   await page.goto('./#/viewer');
   await page.getByText('Open 3D').click();
   await expect(page.getByRole('alert')).toBeVisible();
@@ -53,7 +53,7 @@ test('a missing model leaves the diagram usable', async ({ page }) => {
 test('internal studies load independently and selection survives fallback', async ({ page }) => {
   const models: string[] = [];
   page.on('request', request => {
-    if (request.url().endsWith('.glb')) models.push(request.url());
+    if (request.url().includes('.glb')) models.push(request.url());
   });
   await page.goto('./#/viewer');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
@@ -63,7 +63,7 @@ test('internal studies load independently and selection survives fallback', asyn
   expect(models).toHaveLength(0);
   await button('Open 3D').click();
   await expectModelReady(page);
-  expect(models.every(url => url.endsWith('/studies.glb'))).toBe(true);
+  expect(models.map(url => new URL(url).pathname.split('/').pop())).toEqual(['studies.glb.gz.bin']);
   await button('Isolate selection').click();
   await button('Hard drive').click();
   await expect(page.getByRole('link', { name: 'Explore hard drive' })).toBeVisible();
@@ -323,8 +323,12 @@ test('portrait preset extracts nine local surfaces and runs a cancellable orbit'
   await click('Align E41-55 service photo');
   await expect(page.locator('body')).toHaveAttribute('data-local-crops', '9');
   const canvas = page.locator('canvas');
-  const width = await canvas.evaluate(el => (el as HTMLCanvasElement).width);
   await expect(page.locator('body')).toHaveAttribute('data-prepared', 'true');
+  // Alignment moves the camera. Capture the full-resolution baseline only
+  // after the temporary motion buffer has been restored.
+  await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) =>
+    c.clientWidth > 0 && c.width >= c.clientWidth - 1), { timeout: 15000 }).toBe(true);
+  const width = await canvas.evaluate(el => (el as HTMLCanvasElement).width);
   const scissored = () => canvas.evaluate(el => {
     const gl = (el as HTMLCanvasElement).getContext('webgl2')!;
     return gl.isEnabled(gl.SCISSOR_TEST);
@@ -382,4 +386,71 @@ test('system board clicks ignore the hidden main battery', async ({ page }) => {
   await expect(button('Power stages')).toBeVisible();
   await page.getByRole('link', { name: 'Explore system board' }).click();
   await expect(page.getByRole('heading', { name: 'Motherboard', level: 1, exact: true })).toBeVisible();
+});
+
+declare const axe: typeof import('axe-core');
+
+test('isolated parts support keyboard pan and focus recovery after context loss', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/viewer');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Internal parts').press('Enter');
+  await button('Open 3D').press('Enter');
+  await expectModelReady(page);
+  await button('Isolate selection').press('Enter');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveAccessibleName(/Pan with Shift/);
+  await canvas.focus();
+  const settle = async () => {
+    await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width >= c.clientWidth - 1),
+      { timeout: 15000 }).toBe(true);
+  };
+  await settle();
+  const before = await canvas.screenshot();
+  await canvas.press('Shift+ArrowRight');
+  await settle();
+  expect((await canvas.screenshot()).equals(before)).toBe(false);
+  await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+  const scan = () => page.evaluate(async () => (await axe.run()).violations.map(v => [v.id, v.nodes.map(n => n.target)]));
+  expect.soft(await scan()).toEqual([]);
+  await canvas.dispatchEvent('webglcontextlost');
+  await expect(button('Retry 3D')).toBeFocused();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('img')).toHaveAccessibleName(/Processor/);
+  expect(await scan()).toEqual([]);
+});
+
+test('missing compressed overview falls back to the original GLB', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('overview.glb')) requests.push(new URL(request.url()).pathname.split('/').pop()!);
+  });
+  await page.route('**/overview.glb.gz.bin', route => route.fulfill({ status: 404 }));
+  await page.goto('./#/viewer');
+  await page.getByRole('button', { name: 'Open 3D' }).press('Enter');
+  await expectModelReady(page);
+  expect(requests).toEqual(['overview.glb.gz.bin', 'overview.glb']);
+});
+
+test('orbit and idle measurements stop on visibility changes', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.goto('./#/viewer');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Internal parts').press('Enter');
+  await button('Open 3D').press('Enter');
+  await expectModelReady(page);
+  const hide = () => page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Reflect.deleteProperty(document, 'hidden');
+  });
+  await button('Test 30 FPS').press('Enter');
+  await expect(button('Stop orbit test')).toBeVisible();
+  await hide();
+  await expect(page.getByText(/Test interrupted/)).toBeVisible();
+  await button('Check idle resources').press('Enter');
+  await expect(button('Cancel idle check')).toBeVisible();
+  await hide();
+  await expect(page.getByText(/Check interrupted/)).toBeVisible();
 });

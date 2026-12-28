@@ -50,7 +50,11 @@ export function Viewer() {
     setFailed(false);
   }
 
+  const retry = useRef<HTMLButtonElement>(null);
+  const viewerControls = useRef<HTMLDivElement>(null);
   function fallback() {
+    // Move focus only if the failing view is about to remove the focused control.
+    if (viewerControls.current?.contains(document.activeElement)) retry.current?.focus();
     setActive(false);
     setFailed(true);
   }
@@ -66,13 +70,13 @@ export function Viewer() {
       {internal && <p className="mb-3 text-slate-300">Underside · Front edge at top in plan view. Layout fitted to the E41-55 service photo and <a href="https://download.lenovo.com/consumer/mobiles_pub/e41_55_hmm.pdf#page=40">Lenovo’s service manual</a>. Memory is exposed. Isolate the hard drive to see beneath the black bay sheet. Labels are reconstructed.</p>}
       <div className="flex gap-2 mb-4">
         <button aria-pressed={!active} onClick={() => setActive(false)}>2D diagram</button>
-        <button aria-pressed={active} onClick={() => { setFailed(false); setActive(true); }}>
+        <button ref={retry} aria-pressed={active} onClick={() => { setFailed(false); setActive(true); }}>
           {failed ? 'Retry 3D' : 'Open 3D'}
         </button>
       </div>
       {failed && <p role="alert">3D unavailable. Continue with the diagram or retry.</p>}
       <div className="grid gap-5 md:grid-cols-[2fr_1fr]">
-        <div className="min-w-0">
+        <div ref={viewerControls} className="min-w-0">
           <div ref={stage} className="stage">
             {active ? (
               <SceneBoundary onError={fallback}>
@@ -190,7 +194,7 @@ export function Viewer() {
                 <button onClick={() => setPhoto(undefined)}>Remove photo</button>
               </>}
             </details>}
-            <p className="text-sm text-slate-300">Drag to orbit. When isolated, right-drag to pan. Scroll or pinch to zoom. With the view focused, use arrows and + or −.</p>
+            <p className="text-sm text-slate-300">Drag to orbit. When isolated, right-drag or press Shift and the arrow keys to pan. Scroll or pinch to zoom. With the view focused, use arrows and + or −.</p>
           </>}
         </div>
         <section aria-labelledby="assembly-heading">

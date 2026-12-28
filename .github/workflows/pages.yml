@@ -1,0 +1,88 @@
+name: Prepare or publish GitHub Pages
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this verified work revision to GitHub Pages
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    outputs:
+      index_sha: ${{ steps.index.outputs.sha }}
+    if: github.ref == 'refs/heads/work'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --workers=1
+      - run: node scripts/check-pages.mjs
+      - id: index
+        run: echo "sha=$(sha256sum dist/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - if: inputs.publish
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: prepare
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy verified artifact
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+  verify:
+    needs: [prepare, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Confirm the live HTML matches the tested build
+        env:
+          EXPECTED: ${{ needs.prepare.outputs.index_sha }}
+        run: |
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --max-time 15 \
+              "https://ruthik5186.github.io/Laptop-Hardware-Explorer/?revision=$GITHUB_SHA" -o live.html &&
+              echo "$EXPECTED  live.html" | sha256sum --check; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - run: npm run test:e2e
+        env:
+          LAPTOP_VERIFY_PAGES: '1'
